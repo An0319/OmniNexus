@@ -57,8 +57,16 @@ openalex_key.local
 Thumbs.db
 .DS_Store
 
-# 临时脉络稿（本地思考用，永不入库）
+# 临时脉络稿（本地思考用，永不入库）；2026-11-29 已统一收纳到 `临时文件-归档/`
 临时文件-*
+
+# HTML 分享包（Trae 导出的一次性副本，可再生；ERR-056 曾险被 git add -A 误加）
+.trae-html-share-packages/
+
+# 概念版预览页：非最终产物、内嵌已消耗样本的旧口径（rules_v2-zh.3）输出，
+# 公开易被误读为产物或可引用结论；仅本地留存。若日后要公开发布，删掉这两行再 git add。
+app/preview/
+app/ui/
 
 # 接手者行为约束（本地文件，永不入库）
 AGENTS.md
