@@ -24,7 +24,7 @@
 | **主线最后人工提交** | 2026-11-28 `61cd6eb`「docs: record title-level cost and publish criteria audit」（`70d9908` 补写 §13；`61cd6eb` 把 `criteria_audit.md` 入库） |
 | **主线出口** | 见 §2；五条同时满足才算到站，未达到不许换主线 |
 | **最近 48 小时人工提交去向** | 11-27 共 3 条，全部不在判据出口上（日更降级记录、哨兵、取数↔判定契约）；11-28 共 13 条，其中直接服务出口 3 条（`8fcc0f6` 冻结 128 条、`70d9908` 判据补写、`61cd6eb` 审计入库），其余 10 条为取数层、视图层、日更/CI 与支线登记 |
-| **当前在制品（未提交）** | `zh_fresh_20261128/labels_a.json`、`labels_b.json` 仍是 `??`（git 未跟踪）；`event_definition_hierarchy.md` 已于 `b39a372` 入库；`agreement.md`、`criteria_audit.md` 已入库，前者已标「已用掉」 |
+| **当前在制品（未提交）** | 无。128 条的 A/B 标注已于 `11096a1` 入库（此前为 `??`）；`event_definition_hierarchy.md` 于 `b39a372` 入库；`agreement.md`、`criteria_audit.md` 已入库，前者已标「已用掉」。三处「未跟踪」的重复表述就此收口，判定口径见 §8 未核实项 |
 | **下一步唯一动作** | 冻结 → 代码追文档 → 采样第三批 → 再动 M2 之后的批量修；在 80 条与 128 条上不再报任何数字 |
 
 ### 1.1 为什么 11-28 看起来在推进，出口却没动
@@ -39,7 +39,7 @@
 |---|---|
 | 日更数据流水线与监控 | 仓库里没有独立的「监控支线」；哨兵、心跳、验证通道、`paths` 检查与日更流水线是同一组文件、同一条提交链（`tools/daily_sentinel.py`、`heartbeat_ping.py`、`.github/workflows/`），本表合并为一条 |
 | 界面与桌面壳 | 实物是两段：M2 看板 2026-10-01→10-20，Tauri 桌面壳 2026-11-08；不是一条连续支线，本表合并但注明两段 |
-| 真值锚来源调查 | `anchor_sources.md`、`anchor_check_b.md` 存在，但 `git status` 显示未跟踪；文件系统时间为 2026-11-08/09，**提交时间未核实**，不能当已入库证据 |
+| 真值锚来源调查 | `anchor_sources.md`、`anchor_check_b.md` 内容时间为 2026-11-08/09，已于 2026-11-29 随 `11096a1` 入库；「提交时间未核实」这一缺口关闭，但入库 ≠ 复核过其结论 |
 | 语言规则集分离 | 已于 2026-11-08 完成，不是待办支线；本表保留为「已关闭」条目，防止被重新当成新工作 |
 | 视图筛选层 | 不在委托清单里，但 11-28 实际占用了主线时间，并把 80 条开发集重判后降级为回归集；不单列就会漏掉最近一次时间去向，故新增一条 |
 
@@ -230,7 +230,7 @@ flowchart LR
   - 支线：`phase0/timeline/支线-未验证-外部检索与抽取工具.md`、`phase0/timeline/anchor_sources.md`、`phase0/timeline/anchor_check_b.md`、`phase0/timeline/zh_source_access.md`、`phase0/timeline/contract_fetch_to_judge.md`、`phase0/timeline/view_filter_definition_zh.md`、`phase0/数据口径-降级接受记录.md`
   - 历史：`docs/错账-已发现的错与被推翻的判断.md`（ERR-069 记 18 天空窗；ERR-054/059 记 `docs/` 无版本历史；ERR-066 记 B 池 118 条无实物）
 - **未核实项**（不编）：
-  - `anchor_sources.md`、`anchor_check_b.md`、`zh_fresh_20261128/labels_a.json`、`labels_b.json`、`event_definition_hierarchy.md` 均为 git 未跟踪；其日期只能取文件系统时间，**提交时间未核实**。
+  - `anchor_sources.md`、`anchor_check_b.md`、`zh_fresh_20261128/labels_a.json`、`labels_b.json` 原为 git 未跟踪（同条事实曾在 §1、§1.2 各写一遍，已合并至此）；2026-11-29 随 `11096a1` 入库。其内容日期仍只能取文件系统时间（2026-11-08/09 与 11-28），入库不改变这一点。
   - `docs/` 整体被 `.gitignore` 排除，`docs/` 内文档的改动时间无 git 历史可核。
   - 11-28 之后若 HEAD 继续前进，本文件的「最后人工提交」与「当前卡点」会立即过期；使用前先跑 `git log -5 --date=iso` 对照。
 
