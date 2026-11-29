@@ -224,6 +224,7 @@ flowchart LR
 
 - **日期口径**：`git log --date=short`，人工提交按作者 `An0319` 计；截至 `61cd6eb`，有 25 个自然日出现人工提交，机器人 `github-actions[bot]` 169 条（本文件自身的两次提交不计入）。11-07→11-28 抽查作者时间与提交时间一致；更早的提交未逐条比对，跨时区可能差一天。
 - **「人工提交日」**：一天只计一次，同一天多条提交不重复计；同一天服务两条线的，两条线各计一次，所以各行相加会大于总天数。
+- **AI 整理提交（2026-11-29 起登记）**：`1323c3a`、`e959723`、`2a8ba56` 为 AI 做的仓库整理（入库 4 个漏跟踪文件、收口重复表述、回填提交号），作者同为 `An0319`，无法按作者名与人工提交区分；**不计入「人工提交日」，也不算主线推进**。
 - **主线与支线归属**：按提交实际改动的路径与文件判定，不按提交信息里的「docs/feat」字样判定。同一提交跨两条线的，归到它直接服务的那条；无法判定的不强行归属。
 - **实物来源**：
   - 主线：`phase0/timeline/event_definition_zh.md`、`rulesets/zh.json`、`phase0/timeline/benchmark.md`、`phase0/timeline/zh_fresh_20261128/`（`README.md`、`manifest.json`、`agreement.md`、`criteria_audit.md`、`labels_a.json`、`labels_b.json`）
