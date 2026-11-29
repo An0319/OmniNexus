@@ -1,7 +1,7 @@
 {
   "_comment": "中文规则集：按 phase0/timeline/event_definition_zh.md 的判据写成数据（动词表、门槛、拒绝码、正反例）。引擎不认语言，只认本文件。v1 只覆盖 A 类快讯 + B 类公告；C 类深度稿暂不接（规则在 C 类一致率 90%，低于『全判不是』基准 95%，负贡献）。",
   "lang": "zh",
-  "version": "rules_v2-zh.4",
+  "version": "rules_v2-zh.5",
   "extract_method": "rules_v2-zh",
   "default_sources": {
     "topic": ["eastmoney_news", "sina_roll", "wallstreetcn", "kr36", "google_news", "cninfo"],
@@ -80,11 +80,11 @@
     ["deal", ["收购", "并购", "重组", "出售", "转让", "竞得", "中标", "签署合同", "签订合同", "重大合同", "摘牌", "买入"]],
     ["partnership", ["战略合作", "合作", "签约", "协议", "合资", "联手", "携手"]],
     ["funding", ["融资", "募资", "增资", "定增", "配股", "发行", "注资", "获投", "募得"]],
-    ["policy", ["降准", "降息", "加息", "印发", "出台", "落地", "施行", "实施", "征求意见", "调控", "下调", "上调"]],
+    ["policy", ["降准", "降息", "加息", "印发", "出台", "落地", "施行", "实施", "征求意见", "调控", "下调", "上调", "立标准", "定标尺"]],
     ["registration", ["登记", "备案", "注册", "申报", "受理"]],
     ["publication", ["发布", "披露", "公告", "公示", "通报", "发表", "刊发", "刊登", "公布"]],
     ["personnel", ["任命", "聘任", "辞职", "辞任", "离职", "免职", "当选", "换届", "选任"]],
-    ["other", ["涨价", "降价", "调涨", "调降", "提价", "处罚", "罚款", "起诉", "诉讼", "裁定", "判决", "立案", "留置", "召回", "整改", "约谈", "问询", "并网投运"]]
+    ["other", ["涨价", "降价", "调涨", "调降", "提价", "处罚", "罚款", "起诉", "诉讼", "裁定", "判决", "立案", "留置", "召回", "整改", "约谈", "问询", "并网投运", "发射成功", "并网发电", "拦截", "摧毁", "上线国家超算", "票房破亿", "进入紧急状态"]]
   ],
   "value_patterns": [
     {"kind": "money", "pattern": "([\\d][\\d,\\.]*)\\s?([亿万]元|亿元|万元|亿|万|元)", "number_group": 1, "unit_group": 2, "unit": "money"},
@@ -144,7 +144,7 @@
     "missing_url": "missing_url",
     "missing_excerpt": "insufficient_evidence",
     "subject_not_in_text": "subject_not_in_text",
-    "unparsed_action": "insufficient_evidence",
+    "unparsed_action": "not_an_event",
     "unparsed_subject": "unparsed_subject",
     "not_an_event": "not_an_event",
     "zh_explainer_format": "zh_explainer_format",
