@@ -143,6 +143,13 @@ class TrackingStateTest(unittest.TestCase):
 class GenreRulingTest(unittest.TestCase):
     """2026-12-01 三条体裁裁决：程序性 / 拟议方案 / 统计发布。"""
 
+    def test_unknown_doc_form_falls_through(self):
+        """开放集未命中：不进入程序性分支，继续后续判定。"""
+        _ev, code = timeline.build_event(
+            make_item("XX公司关于若干事项的说明"), START, END
+        )
+        self.assertNotEqual(code, "zh_procedural_disclosure")
+
     def test_procedural_notice_is_not_event(self):
         _ev, code = timeline.build_event(
             make_item("XX公司关于召开2026年第二次临时股东会的通知"), START, END
