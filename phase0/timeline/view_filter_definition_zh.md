@@ -47,6 +47,8 @@ reference_only := 标题的实质动作只出现在引述文件名内（《…�
                   或标题只有「就某文件发表意见/说明」，而事实没有在引号外展开
 ```
 
+**命名约束（2026-12-02）**：`self_contained` 只在本视图层使用。`is_event` 层的程序性闸门另有一个判定 `proposition_complete`（标题命题完整度，见 [event_definition_zh.md](event_definition_zh.md) §7.1.4），**两者不是同一判定，不得互相替代**：本维度不改变 `is_event`，`proposition_complete` 也不得称作「自足」。
+
 - `identifiable_object` 不要求专名：具名主体 + 比例/数量/项目/子公司关系等可指认信息即可（见 §5 边界 2）。
 - `substantive_action` 指交易、批复、处罚、任免、投产、政策生效等改变状态的动词；「发表意见/出具报告/作出说明」不算。
 
