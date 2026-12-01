@@ -144,6 +144,54 @@ class Ruleset:
             if fc
             else None
         )
+        pd = data.get("procedural_disclosure") or {}
+        self.procedural_disclosure = (
+            {
+                "doc_form": re.compile(pd["doc_form_pattern"]) if pd.get("doc_form_pattern") else None,
+                "decision": re.compile(pd["decision_pattern"])
+                if pd.get("decision_pattern")
+                else None,
+                "completed_state": re.compile(pd["completed_state_pattern"])
+                if pd.get("completed_state_pattern")
+                else None,
+                "matter": re.compile(pd["matter_pattern"]) if pd.get("matter_pattern") else None,
+                "reject_code": pd.get("reject_code", "zh_procedural_disclosure"),
+            }
+            if pd
+            else None
+        )
+        pp = data.get("proposal_disclosure") or {}
+        self.proposal_disclosure = (
+            {
+                "marker": re.compile(pp["marker_pattern"]) if pp.get("marker_pattern") else None,
+                "collective": re.compile(pp["collective_pattern"])
+                if pp.get("collective_pattern")
+                else None,
+                "question": re.compile(pp["question_pattern"])
+                if pp.get("question_pattern")
+                else None,
+                "schedule": re.compile(pp["schedule_pattern"])
+                if pp.get("schedule_pattern")
+                else None,
+                "matter": re.compile(pp["matter_pattern"]) if pp.get("matter_pattern") else None,
+            }
+            if pp
+            else None
+        )
+        st = data.get("statistical_release") or {}
+        self.statistical_release = (
+            {
+                "publisher": re.compile(st["publisher_pattern"])
+                if st.get("publisher_pattern")
+                else None,
+                "data": re.compile(st["data_pattern"]) if st.get("data_pattern") else None,
+                "decision": re.compile(st["decision_pattern"])
+                if st.get("decision_pattern")
+                else None,
+            }
+            if st
+            else None
+        )
 
     def code(self, key: str) -> str:
         return self.reject_codes[key]
@@ -968,6 +1016,67 @@ def future_commitment_candidate(title: str, rs: Ruleset) -> bool:
     return True
 
 
+def proposal_candidate(title: str, rs: Ruleset) -> bool:
+    """2026-12-01 裁决：具名主体的拟议/方案，披露已完成，按 D1 延伸判事件（future=true）。
+
+    只做「具名主体 + 拟议标记 + 事项」的结构判断，不枚举文种；调度类（召开/举行/举办）不算拟议。
+    """
+    cfg = rs.proposal_disclosure
+    if not cfg or not cfg["marker"]:
+        return False
+    m = cfg["marker"].search(title)
+    if not m:
+        return False
+    prefix = title[: m.start()]
+    head = re.split(r"关于", prefix)[0].strip()
+    head = re.split(r"[：:，,；;、|｜]", head)[0].strip()
+    if not (2 <= len(head) <= rs.gates["subject_max_len"]):
+        return False
+    if cfg["collective"] and cfg["collective"].search(head):
+        return False
+    if cfg["question"] and cfg["question"].search(head):
+        return False
+    if cfg["schedule"] and cfg["schedule"].search(title):
+        return False
+    rest = title[len(head) :]
+    if cfg["matter"] and cfg["matter"].search(rest):
+        return True
+    tail = title[m.end() :]
+    return len(re.findall(r"[\u4e00-\u9fff]", tail)) >= 4
+
+
+def procedural_disclosure(title: str, rs: Ruleset) -> bool:
+    """2026-12-01 裁决：以发布本身为内容、不含决定动作的公告 → 不是。
+
+    结构性代理：文种形态 + 无决定内容 + 无已完成状态改变。反例条款优先：
+    标题披露了已完成的状态改变时，本函数返回 False，交给实质判定。
+    """
+    cfg = rs.procedural_disclosure
+    if not cfg or not cfg["doc_form"] or not cfg["doc_form"].search(title):
+        return False
+    if cfg["completed_state"] and cfg["completed_state"].search(title):
+        return False
+    decision = cfg["decision"].search(title) if cfg["decision"] else None
+    if decision and cfg["matter"] and cfg["matter"].search(title):
+        return False
+    return True
+
+
+def statistical_release(title: str, rs: Ruleset) -> bool:
+    """2026-12-01 裁决：主体是记账人（测算并公布）而非当事人（作出决定）→ 不是。
+
+    决定类（央行利率决议、监管新规等）命中 decision_pattern 时不适用。
+    """
+    cfg = rs.statistical_release
+    if not cfg or not cfg["publisher"] or not cfg["publisher"].search(title):
+        return False
+    if not cfg["data"] or not cfg["data"].search(title):
+        return False
+    if cfg["decision"] and cfg["decision"].search(title):
+        return False
+    return True
+
+
 def build_event(
     item: dict,
     start: dt.date,
@@ -995,13 +1104,19 @@ def build_event(
     text = f"{title}. {excerpt}"
     if entity and entity.lower() not in text.lower():
         return None, rs.code("subject_not_in_text")
-    future_candidate = future_commitment_candidate(title, rs)
-    key = apply_filters(
-        "title",
-        title.strip(),
-        rs,
-        skip={"zh_future_not_happened"} if future_candidate else None,
-    )
+    proposal = proposal_candidate(title, rs)
+    future_candidate = future_commitment_candidate(title, rs) or proposal
+    if not proposal:
+        if statistical_release(title, rs):
+            return None, rs.code("zh_statistical_release")
+        if procedural_disclosure(title, rs):
+            return None, rs.code("zh_procedural_disclosure")
+    skip = set()
+    if future_candidate:
+        skip.add("zh_future_not_happened")
+    if proposal:
+        skip.add("zh_plan_proposal")
+    key = apply_filters("title", title.strip(), rs, skip=skip or None)
     if key:
         return None, rs.code(key)
     key = apply_filters("text", text, rs)
@@ -1013,6 +1128,10 @@ def build_event(
     action_start = None
     if action is None:
         action, anchor, action_start = detect_action(text, rs)
+        if proposal and (action is None or action == "publication"):
+            m = rs.proposal_disclosure["marker"].search(title)
+            if m:
+                action, anchor, action_start = "proposal", m.group(0), m.start()
         if action is None:
             return None, rs.code(
                 "zh_future_not_happened" if future_candidate else "unparsed_action"

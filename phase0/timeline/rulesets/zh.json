@@ -1,7 +1,7 @@
 {
   "_comment": "中文规则集：按 phase0/timeline/event_definition_zh.md 的判据写成数据（动词表、门槛、拒绝码、正反例）。引擎不认语言，只认本文件。v1 只覆盖 A 类快讯 + B 类公告；C 类深度稿暂不接（规则在 C 类一致率 90%，低于『全判不是』基准 95%，负贡献）。",
   "lang": "zh",
-  "version": "rules_v2-zh.5",
+  "version": "rules_v2-zh.6",
   "extract_method": "rules_v2-zh",
   "default_sources": {
     "topic": ["eastmoney_news", "sina_roll", "wallstreetcn", "kr36", "google_news", "cninfo"],
@@ -40,6 +40,28 @@
     "question_pattern": "^(谁|什么|如何|为何|哪些|哪家|是否)",
     "schedule_pattern": "(召开|举行|举办|发布|披露|公布|生效|实施|上线)"
   },
+  "procedural_disclosure": {
+    "_comment": "2026-12-01 裁决：以发布本身为内容、不含决定动作的公告，是记账不是事件。此处用结构性代理（文种形态 + 无决定内容），不是文种清单；反例：已完成状态改变按实质判，不因文种豁免。",
+    "doc_form_pattern": "(公告|通知|意见书|意见|报告|说明书|摘要|议案|文件|章程|回复|答复)",
+    "decision_pattern": "(决定|审议通过|批准|核准|否决|驳回|任命|聘任|辞职|辞任|离任|免职|选举|换届|更换|改聘|续聘|届满|收购|出售|转让|签署|签订|中标|发行|回购|增持|减持|注销|终止|撤回|立案|处罚|罚款|判决|裁定|完成|过户|交割|变更|解除|质押|冻结|解冻|变动|划转|受让|竞得|注册|备案|修订|修改|收到|获得|取得|投产|开工|竣工|并网|投运|上线|启动|验收|交付)",
+    "completed_state_pattern": "(已完成|完成|已过户|过户完成|交割|变更完成|注销完成|登记完成|控制权.{0,6}完成|股份.{0,6}过户)",
+    "matter_pattern": "(公司|集团|银行|证券|基金|股权|股份|资产|业务|项目|产能|产品|专利|土地|矿|电站|航线|许可|董事|监事|总裁|总经理|董事长|子公司|标的|合同|协议|交易|权益|政策|会计|审计|业绩|补助|补贴|奖励|资质|订单|诉讼|仲裁|调查|标准|[0-9]+(\\.[0-9]+)?\\s*%|[0-9]+\\s*(亿|万|千|元))",
+    "reject_code": "zh_procedural_disclosure"
+  },
+  "proposal_disclosure": {
+    "_comment": "2026-12-01 裁决：拟议/方案类是 D1 的延伸适用，当前判为事件，future=true。披露已发生与事项本身未发生分开记，不合并。",
+    "marker_pattern": "(拟|计划|方案|预案|筹划|拟议)",
+    "collective_pattern": "^(我国|全国|行业|业内|全市场|A股|多家|多股|机构|专家|分析师|巨头|龙头|这些|有关部门|某)",
+    "question_pattern": "^(谁|什么|如何|为何|哪些|哪家|是否)",
+    "schedule_pattern": "(召开|举行|举办)",
+    "matter_pattern": "(公司|集团|银行|证券|基金|股权|股份|资产|业务|项目|产能|产品|专利|土地|矿|电站|航线|许可|董事|监事|总裁|总经理|董事长|子公司|标的|合同|协议|收购|回购|增持|减持|投资|建设|发行|合并|分立|出售|转让|签署|中标|业绩|[0-9]+(\\.[0-9]+)?\\s*%|[0-9]+\\s*(亿|万|千|元))"
+  },
+  "statistical_release": {
+    "_comment": "2026-12-01 裁决：主体是记账人（测算并公布）而非当事人（作出决定）的，不算事件。决定类（央行利率决议、监管新规等）不受影响。",
+    "publisher_pattern": "(统计局|统计署|统计部门|统计中心|调查局|普查|联储|央行|财务省|财政部|商务部|海关|研究院|协会|交易所)",
+    "data_pattern": "(发布|公布|披露|测算|统计|数据|指数|CPI|PPI|GDP|PMI|同比|环比|进出口|贸易额|销售额|产量|增加值|失业率|通胀率)",
+    "decision_pattern": "(决定|决议|宣布|出台|印发|调整|下调|上调|降准|降息|加息|批准|核准|否决|任命|处罚|立案|签署|收购|出售|转让|终止|撤回|新规|规则|办法|细则|制度|标准|规范|准则|指引)"
+  },
   "view": {
     "_comment": "视图层（自足/增量），按 view_filter_definition_zh.md §2 写成数据。只产 view.* 标记，不改变 is_event，不含任何分值。",
     "quote_pairs": [["《", "》"], ["「", "」"], ["『", "』"], ["“", "”"], ["\"", "\""], ["（", "）"], ["(", ")"]],
@@ -68,6 +90,7 @@
     "registration",
     "publication",
     "personnel",
+    "proposal",
     "other"
   ],
   "action_patterns": [
@@ -160,7 +183,9 @@
     "zh_generalized_subject": "zh_generalized_subject",
     "zh_aggregate_unverifiable": "zh_aggregate_unverifiable",
     "zh_topic_nominalization": "zh_topic_nominalization",
-    "zh_activity_no_allocation": "zh_activity_no_allocation"
+    "zh_activity_no_allocation": "zh_activity_no_allocation",
+    "zh_procedural_disclosure": "zh_procedural_disclosure",
+    "zh_statistical_release": "zh_statistical_release"
   },
   "vocab_provenance": {
     "zh_plan_proposal": "预案：由 80 条样本的失败项 B19 暴露后补入，不是从判据本身推导；除本条外，词表条目均按 event_definition_zh.md 的判据写",

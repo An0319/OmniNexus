@@ -1,9 +1,12 @@
-"""rules_v2-zh.4 的最小测试：载体闸门、R3 ②/④、③ 归属。
+"""rules_v2-zh.6 的最小测试：载体闸门、R3 ②/④、③ 归属、三类体裁裁决。
 
-覆盖用户在 2026-11-28 裁决里写死的三条：
+覆盖用户在 2026-11-28 / 2026-12-01 裁决里写死的条目：
 1. 载体不核时 is_event 不被否决（只改 data_quality）；
 2. R3 ②/④ 缺失时判不了，而不是判不是；
-3. ③ 归属不在代码里，不影响 is_event。
+3. ③ 归属不在代码里，不影响 is_event；
+4. 程序性公告判不是，已完成状态改变按实质判；
+5. 拟议/方案类按 D1 延伸判是（future=true）；
+6. 统计发布判不是，决定类不受影响。
 """
 
 import datetime as dt
@@ -52,23 +55,25 @@ class CarrierGateTest(unittest.TestCase):
 class R3ExceptionTest(unittest.TestCase):
     def test_missing_time_or_unit_is_undecidable_not_reject(self):
         """①过、②缺 → 判不了（zh_aggregate_unverifiable），不是不是。"""
-        _ev, code = timeline.build_event(make_item("光伏协会发布装机数据"), START, END)
+        _ev, code = timeline.build_event(make_item("光伏协会：签约光伏装机项目"), START, END)
         self.assertEqual(code, "zh_aggregate_unverifiable")
 
     def test_missing_scope_is_undecidable_not_reject(self):
         """①过、②过、④缺 → 判不了。"""
-        _ev, code = timeline.build_event(make_item("多家企业协会发布10月数据"), START, END)
+        _ev, code = timeline.build_event(
+            make_item("多家企业协会：签约装机8000万千瓦（10月）"), START, END
+        )
         self.assertEqual(code, "zh_aggregate_unverifiable")
 
     def test_no_publisher_is_not_event(self):
         """①不过 → 不算（zh_generalized_subject）。"""
-        _ev, code = timeline.build_event(make_item("我国光伏装机发布数据"), START, END)
+        _ev, code = timeline.build_event(make_item("我国光伏装机签约8000万千瓦"), START, END)
         self.assertEqual(code, "zh_generalized_subject")
 
     def test_all_three_conditions_pass(self):
         """①②④齐备 → 例外成立，产出事件。"""
         ev, code = timeline.build_event(
-            make_item("我国光伏装机发布8000万千瓦数据，协会统计"), START, END
+            make_item("我国光伏协会：签约装机8000万千瓦（10月）"), START, END
         )
         self.assertIsNone(code, f"R3 例外应通过，实际 code={code}")
         self.assertIsNotNone(ev)
@@ -133,6 +138,54 @@ class TrackingStateTest(unittest.TestCase):
         self.assertFalse(state["default_tracking"])
         self.assertEqual(state["items"], {})
         self.assertFalse(state["items"].get("not-exist", {}).get("tracking", False))
+
+
+class GenreRulingTest(unittest.TestCase):
+    """2026-12-01 三条体裁裁决：程序性 / 拟议方案 / 统计发布。"""
+
+    def test_procedural_notice_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("XX公司关于召开2026年第二次临时股东会的通知"), START, END
+        )
+        self.assertEqual(code, "zh_procedural_disclosure")
+
+    def test_bare_resolution_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("XX公司第十届董事会第二十四次会议决议公告"), START, END
+        )
+        self.assertEqual(code, "zh_procedural_disclosure")
+
+    def test_completed_state_change_is_judged_by_substance(self):
+        """反例条款：披露已完成的状态改变，不因文种豁免。"""
+        ev, code = timeline.build_event(
+            make_item("XX公司关于控制权转让完成的公告"), START, END
+        )
+        self.assertIsNone(code, f"已完成状态改变应按实质判，实际 code={code}")
+        self.assertIsNotNone(ev)
+
+    def test_proposal_is_event_with_future_flag(self):
+        ev, code = timeline.build_event(
+            make_item("XX公司关于回购方案的公告"), START, END
+        )
+        self.assertIsNone(code, f"拟议/方案类应算事件，实际 code={code}")
+        self.assertIsNotNone(ev)
+        self.assertTrue(ev["future"])
+
+    def test_statistical_release_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("国家统计局：10月CPI同比上涨2.1%"), START, END
+        )
+        self.assertEqual(code, "zh_statistical_release")
+
+    def test_rate_decision_is_still_event(self):
+        ev, code = timeline.build_event(make_item("央行决定降息"), START, END)
+        self.assertIsNone(code, f"利率决议应仍算事件，实际 code={code}")
+        self.assertIsNotNone(ev)
+
+    def test_regulatory_new_rule_is_still_event(self):
+        ev, code = timeline.build_event(make_item("交易所发布新规"), START, END)
+        self.assertIsNone(code, f"监管新规发布应仍算事件，实际 code={code}")
+        self.assertIsNotNone(ev)
 
 
 if __name__ == "__main__":
