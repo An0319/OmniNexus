@@ -1,7 +1,7 @@
 {
   "_comment": "中文规则集：按 phase0/timeline/event_definition_zh.md 的判据写成数据（动词表、门槛、拒绝码、正反例）。引擎不认语言，只认本文件。v1 只覆盖 A 类快讯 + B 类公告；C 类深度稿暂不接（规则在 C 类一致率 90%，低于『全判不是』基准 95%，负贡献）。",
   "lang": "zh",
-  "version": "rules_v2-zh.6",
+  "version": "rules_v2-zh.7",
   "extract_method": "rules_v2-zh",
   "default_sources": {
     "topic": ["eastmoney_news", "sina_roll", "wallstreetcn", "kr36", "google_news", "cninfo"],
@@ -41,12 +41,14 @@
     "schedule_pattern": "(召开|举行|举办|发布|披露|公布|生效|实施|上线)"
   },
   "procedural_disclosure": {
-    "_comment": "2026-12-01 裁决：以发布本身为内容、不含决定动作的公告，是记账不是事件。此处用结构性代理（文种形态 + 无决定内容），不是文种清单；反例：已完成状态改变按实质判，不因文种豁免。",
+    "_comment": "2026-12-01 裁决 + 2026-12-02 §7.1.4 标题自足度细化：以发布本身为内容、不含决定动作的公告，是记账不是事件。标题只给出文种/进展/提示/情况/名单/摘要，或仅写「收到某文书」而未写处分结果的，按命题不完整判「不是」；标题已含结果（判赔/已完成过户/具体金额比例）的按实质判。工程名 proposition_complete，不与视图层 self_contained 混用。",
     "_open_set": true,
-    "_fallback": "doc_form_pattern 未命中时不进入程序性分支，继续后续判定；不得因未命中直接判「不是」。扩充本词表属于实现维护，不算改判据，不需要重走冻结流程。",
+    "_fallback": "doc_form_pattern 未命中时不进入程序性分支，继续后续判定；不得因未命中直接判「不是」。non_substantive_pattern / result_evidence_pattern 同属开放集，未命中回退到原 decision+matter 判断。扩充词表属于实现维护，不算改判据。",
     "doc_form_pattern": "(公告|通知|意见书|意见|报告|说明书|摘要|议案|文件|章程|回复|答复)",
     "decision_pattern": "(决定|审议通过|批准|核准|否决|驳回|任命|聘任|辞职|辞任|离任|免职|选举|换届|更换|改聘|续聘|届满|收购|出售|转让|签署|签订|中标|发行|回购|增持|减持|注销|终止|撤回|立案|处罚|罚款|判决|裁定|完成|过户|交割|变更|解除|质押|冻结|解冻|变动|划转|受让|竞得|注册|备案|修订|修改|收到|获得|取得|投产|开工|竣工|并网|投运|上线|启动|验收|交付)",
     "completed_state_pattern": "(已完成|完成|已过户|过户完成|交割|变更完成|注销完成|登记完成|控制权.{0,6}完成|股份.{0,6}过户)",
+    "non_substantive_pattern": "(进展|提示性|提示公告|情况|名单|摘要|收到.{0,12}(判决书|裁定书|通知书|决定书|报告书|受理通知书|告知书)|核查意见|法律意见书|持股情况|股东情况|决议公告)",
+    "result_evidence_pattern": "(已完成|完成|已过户|过户完成|交割|变更完成|注销完成|登记完成|控制权.{0,6}完成|股份.{0,6}过户|判赔|判处|判.{0,4}(刑|死缓|无期)|罚款.{0,6}[0-9一二三四五六七八九十]|解除质押|质押.{0,4}(完成|登记)|增持.{0,6}(至|触及)|持股.{0,6}(降至|升至)|[0-9]+(\\.[0-9]+)?\\s*(亿|万|元|%|股)|同意注册|注册批复|减资|注销)",
     "matter_pattern": "(公司|集团|银行|证券|基金|股权|股份|资产|业务|项目|产能|产品|专利|土地|矿|电站|航线|许可|董事|监事|总裁|总经理|董事长|子公司|标的|合同|协议|交易|权益|政策|会计|审计|业绩|补助|补贴|奖励|资质|订单|诉讼|仲裁|调查|标准|[0-9]+(\\.[0-9]+)?\\s*%|[0-9]+\\s*(亿|万|千|元))",
     "reject_code": "zh_procedural_disclosure"
   },
@@ -60,8 +62,8 @@
   },
   "statistical_release": {
     "_comment": "2026-12-01 裁决：主体是记账人（测算并公布）而非当事人（作出决定）的，不算事件。决定类（央行利率决议、监管新规等）不受影响。",
-    "publisher_pattern": "(统计局|统计署|统计部门|统计中心|调查局|普查|联储|央行|财务省|财政部|商务部|海关|研究院|协会|交易所)",
-    "data_pattern": "(发布|公布|披露|测算|统计|数据|指数|CPI|PPI|GDP|PMI|同比|环比|进出口|贸易额|销售额|产量|增加值|失业率|通胀率)",
+    "publisher_pattern": "(统计局|统计署|统计部门|统计中心|调查局|普查|联储|央行|财务省|财政部|商务部|海关总署|工信部|发改委|能源局|住建部|交通运输部|农业农村部|水利部|民航局|研究院|协会|交易所)",
+    "data_pattern": "(发布|公布|披露|测算|统计|数据|指数|CPI|PPI|GDP|PMI|同比|环比|进出口|贸易额|销售额|营业收入|业务收入|收入|利润总额|产值|增加值|用电量|出货量|交付量|投资额|产量|失业率|通胀率)",
     "decision_pattern": "(决定|决议|宣布|出台|印发|调整|下调|上调|降准|降息|加息|批准|核准|否决|任命|处罚|立案|签署|收购|出售|转让|终止|撤回|新规|规则|办法|细则|制度|标准|规范|准则|指引)"
   },
   "view": {
@@ -111,6 +113,7 @@
     ["personnel", ["任命", "聘任", "辞职", "辞任", "离职", "免职", "当选", "换届", "选任"]],
     ["other", ["涨价", "降价", "调涨", "调降", "提价", "处罚", "罚款", "起诉", "诉讼", "裁定", "判决", "立案", "留置", "召回", "整改", "约谈", "问询", "并网投运", "发射成功", "并网发电", "拦截", "摧毁", "上线国家超算", "票房破亿", "进入紧急状态"]]
   ],
+  "action_negation": "(未|不|没|无|非)$",
   "value_patterns": [
     {"kind": "money", "pattern": "([\\d][\\d,\\.]*)\\s?([亿万]元|亿元|万元|亿|万|元)", "number_group": 1, "unit_group": 2, "unit": "money"},
     {"kind": "percent", "pattern": "([\\d][\\d\\.]*)\\s?%", "number_group": 1, "unit": "percent"},
@@ -119,18 +122,23 @@
   ],
   "filters": [
     {"key": "zh_explainer_format", "stage": "title", "where": "title_prefix", "pattern": "^(一文读懂|一文看懂|一文了解|一文理清|什么是|如何|怎么|为何|图解|科普|实测|横评|评测|选购|攻略|指南|排行)"},
-    {"key": "zh_research_opinion", "stage": "title", "where": "contains", "pattern": "(研报|评级|目标价|首次覆盖|机构观点|券商观点)"},
-    {"key": "zh_market_snapshot", "stage": "title", "where": "contains", "pattern": "(午评|收评|早盘|盘中|尾盘|行情快照|涨幅达|跌幅达|打开跌停|涨停|跌停|主力资金|换手率|龙虎榜)"},
+    {"key": "zh_research_opinion", "stage": "title", "where": "contains", "pattern": "(研报|评级|目标价|首次覆盖|机构观点|券商观点|所长|首席分析师|研究所所长)"},
+    {"key": "zh_market_snapshot", "stage": "title", "where": "contains", "pattern": "(午评|收评|早盘|盘中|尾盘|行情快照|涨幅达|跌幅达|打开跌停|涨停|跌停|主力资金|换手率|龙虎榜|南向资金|北向资金|资金净买|资金净卖|净买入|净卖出|主力净流入|主力净流出)"},
     {"key": "zh_multi_event_aggregate", "stage": "title", "where": "contains", "pattern": "(一览|汇总|名单|本周披露|超[0-9]+家|多股|答问|周报|要闻)"},
     {"key": "zh_speculation_question", "stage": "title", "where": "title_suffix", "pattern": "[？?]\\s*$", "unless_patterns": ["(宣布|发布|完成|获批|签署|中标|辞职|召回|收购)"]},
     {"key": "zh_future_not_happened", "stage": "title", "where": "contains", "pattern": "(将|拟|有望|或将|计划|预计|在即|酝酿|剑指|谋求)", "unless_patterns": ["(公告|披露|决议|审议通过|董事会|股东大会|印发)"]},
     {"key": "zh_plan_proposal", "stage": "title", "where": "contains", "pattern": "预案", "unless_patterns": []},
-    {"key": "zh_unconfirmed_rumor", "stage": "title", "where": "contains", "pattern": "(突传|网传|据传|传闻|被曝|曝出|曝：|消息称|知情人士)", "unless_patterns": ["(公告|回应|确认|证实)"]},
-    {"key": "zh_trend_or_evaluation", "stage": "title", "where": "contains", "pattern": "(爆发|承压|遇冷|火爆|领涨|领跌|强势|疲软|腰斩|超预期|遇阻|亮眼|暴涨|暴跌)", "unless_patterns": ["[0-9]+(\\.[0-9]+)?%", "[0-9]+亿", "[0-9]+万"]},
+    {"key": "zh_unconfirmed_rumor", "stage": "title", "where": "contains", "pattern": "(突传|网传|据传|传闻|被曝|曝出|曝：|消息称|据悉|消息人士|据说|知情人士)", "unless_patterns": ["(公告|回应|确认|证实)"]},
+    {"key": "zh_trend_or_evaluation", "stage": "title", "where": "contains", "pattern": "(爆发|承压|遇冷|火爆|领涨|领跌|强势|疲软|腰斩|超预期|遇阻|亮眼|暴涨|暴跌|供应偏紧|供应紧张|需求.{0,4}不确定|存不确定性|风险提示)", "unless_patterns": ["[0-9]+(\\.[0-9]+)?%", "[0-9]+亿", "[0-9]+万"]},
     {"key": "zh_third_party_commentary", "stage": "text", "where": "contains", "pattern": "(分析师|专家|券商|机构)(认为|称|表示|预计|指出|解读|评)"},
     {"key": "zh_generalized_subject", "stage": "subject", "where": "contains", "pattern": "^(我国|全国|行业|业内|全市场|A股|多家|多股|机构|专家|分析师|巨头|龙头|这些|有关部门|某|存储芯片|芯片|半导体|新能源|光伏|锂电|白酒|医药|地产|汽车)", "unless_patterns": ["(统计局|协会|交易所|委员会|研究院|公司|集团|银行|证券)"]},
     {"key": "zh_topic_nominalization", "stage": "subject", "where": "contains", "pattern": "(涨价潮|降价潮|内卷|扩产潮|量产潮)"},
-    {"key": "zh_activity_no_allocation", "stage": "title", "where": "contains", "pattern": "(会见|座谈|报告会|作专题报告|(举办|举行|开展)[^，。；！？]{0,12}活动)", "unless_patterns": ["(签署|签订|签约|中标|竞得|收购|并购|重组|出售|转让|获批|批准|核准|许可|备案|投产|开工|动工|并网|处罚|罚款|立案|留置|召回|整改|约谈|任命|聘任|免职|辞职|当选|换届|降准|降息|加息|印发|出台|施行|发行|募资|增资|定增|配股)"]}
+    {"key": "zh_activity_no_allocation", "stage": "title", "where": "contains", "pattern": "(会见|会谈|座谈|发布会|新闻发布会|报告会|作专题报告|(举办|举行|开展)[^，。；！？]{0,12}活动|(嘉年华|电影节|音乐节|展览|展会|论坛|峰会|专场)[^，。；！？]{0,10}(启动|开幕|举办|举行))", "unless_patterns": ["(签署|签订|签约|中标|竞得|收购|并购|重组|出售|转让|获批|批准|核准|许可|备案|投产|开工|动工|并网|处罚|罚款|立案|留置|召回|整改|约谈|任命|聘任|免职|辞职|当选|换届|降准|降息|加息|印发|出台|施行|发行|募资|增资|定增|配股)"]},
+    {"key": "zh_statement_opinion", "stage": "title", "where": "contains", "pattern": "(称|表示|回应|表态|认为)[^。；]{0,40}(不应|不会|不能|反对|支持|呼吁|谴责|必须|应该)", "unless_patterns": ["(签署|签订|签约|中标|获批|批准|核准|处罚|罚款|立案|判决|裁定|收购|出售|转让|回购|增持|减持|发行|上市|成立|注册|备案|投产|开工|降准|降息|加息|印发|出台)"]},
+    {"key": "zh_symbolic_rename", "stage": "title", "where": "contains", "pattern": "(资料|展陈|表述|措辞|名称|标题|称谓|命名)[^，。；]{0,10}(改为|改成|改称)", "unless_patterns": []},
+    {"key": "zh_court_process", "stage": "title", "where": "contains", "pattern": "(开庭|庭审|受审|出庭|不认罪|认罪|答辩)", "unless_patterns": ["(判决|判赔|判处|裁定|罚金|有期徒刑|死刑|死缓|无期)"]},
+    {"key": "zh_negative_clarification", "stage": "title", "where": "contains", "pattern": "(未|并未|未曾|尚未|没有|无)[^，。；]{0,20}(与|就|开展|达成|签署|合作|参与|供货)", "unless_patterns": ["(获批|批准|中标|完成|处罚|立案|判决|裁定)"]},
+    {"key": "zh_thin_partnership", "stage": "title", "where": "contains", "pattern": "(与|和)[^，。；]{0,20}(合作|联手|携手)", "unless_patterns": ["(签署|签约|协议|合同|合资|成立|投资|中标|[0-9]+(\\.[0-9]+)?\\s*(亿|万|元))"]}
   ],
   "subject": {
     "anchor_prefix": true,
@@ -187,7 +195,12 @@
     "zh_topic_nominalization": "zh_topic_nominalization",
     "zh_activity_no_allocation": "zh_activity_no_allocation",
     "zh_procedural_disclosure": "zh_procedural_disclosure",
-    "zh_statistical_release": "zh_statistical_release"
+    "zh_statistical_release": "zh_statistical_release",
+    "zh_statement_opinion": "zh_statement_opinion",
+    "zh_symbolic_rename": "zh_symbolic_rename",
+    "zh_court_process": "zh_court_process",
+    "zh_negative_clarification": "zh_negative_clarification",
+    "zh_thin_partnership": "zh_thin_partnership"
   },
   "vocab_provenance": {
     "zh_plan_proposal": "预案：由 80 条样本的失败项 B19 暴露后补入，不是从判据本身推导；除本条外，词表条目均按 event_definition_zh.md 的判据写",

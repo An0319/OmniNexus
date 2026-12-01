@@ -52,6 +52,10 @@ class Ruleset:
         self.action_patterns = [
             (action, [re.compile(p, re.I) for p in pats]) for action, pats in data["action_patterns"]
         ]
+        # 否定前置：动作词紧跟在「未/不/没/无/非」之后时不算命中（开放集，未命中回退）。
+        self.action_negation = (
+            re.compile(data["action_negation"]) if data.get("action_negation") else None
+        )
         self.value_patterns = [
             (p["kind"], re.compile(p["pattern"], re.I), p) for p in data["value_patterns"]
         ]
@@ -153,6 +157,12 @@ class Ruleset:
                 else None,
                 "completed_state": re.compile(pd["completed_state_pattern"])
                 if pd.get("completed_state_pattern")
+                else None,
+                "non_substantive": re.compile(pd["non_substantive_pattern"])
+                if pd.get("non_substantive_pattern")
+                else None,
+                "result_evidence": re.compile(pd["result_evidence_pattern"])
+                if pd.get("result_evidence_pattern")
                 else None,
                 "matter": re.compile(pd["matter_pattern"]) if pd.get("matter_pattern") else None,
                 "reject_code": pd.get("reject_code", "zh_procedural_disclosure"),
@@ -795,6 +805,9 @@ def detect_action(text: str, rs: Ruleset) -> tuple[str | None, str | None, int |
             m = pat.search(text)
             if not m:
                 continue
+            if rs.action_negation and rs.action_negation.search(text[max(0, m.start() - 2) : m.start()]):
+                # 「未签署」「不合作」：否定前置时不得命中正向动作词
+                continue
             key = (m.start(), order, action, m.group(0))
             if best is None or key[:2] < best[:2]:
                 best = key
@@ -1046,16 +1059,24 @@ def proposal_candidate(title: str, rs: Ruleset) -> bool:
 
 
 def procedural_disclosure(title: str, rs: Ruleset) -> bool:
-    """2026-12-01 裁决：以发布本身为内容、不含决定动作的公告 → 不是。
+    """2026-12-01 裁决 + 2026-12-02 §7.1.4：标题只有文种外壳 → 不是。
 
-    结构性代理：文种形态 + 无决定内容 + 无已完成状态改变。反例条款优先：
-    标题披露了已完成的状态改变时，本函数返回 False，交给实质判定。
+    判的是标题命题是否完整（工程名 proposition_complete），不与视图层
+    `view.self_contained` 混用：那个标记只挂在 is_event=是 上、不改变 is_event。
+
+    顺序：先看结果反例（已完成状态改变 / 判赔 / 具体金额比例），命中即按实质判；
+    再看非实质标记（进展/提示/情况/名单/摘要/收到某文书）；都未命中时回退原
+    decision+matter 判断。三张词表都是开放集。
     """
     cfg = rs.procedural_disclosure
     if not cfg or not cfg["doc_form"] or not cfg["doc_form"].search(title):
         return False
     if cfg["completed_state"] and cfg["completed_state"].search(title):
         return False
+    if cfg["result_evidence"] and cfg["result_evidence"].search(title):
+        return False
+    if cfg["non_substantive"] and cfg["non_substantive"].search(title):
+        return True
     decision = cfg["decision"].search(title) if cfg["decision"] else None
     if decision and cfg["matter"] and cfg["matter"].search(title):
         return False
