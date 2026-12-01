@@ -195,5 +195,137 @@ class GenreRulingTest(unittest.TestCase):
         self.assertIsNotNone(ev)
 
 
+class TitleSelfContainedTest(unittest.TestCase):
+    """2026-12-02 §7.1.4：标题只有文种/进展/提示/情况/名单/摘要/收到文书 → 不是。"""
+
+    def test_progress_only_disclosure_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("XX公司：关于回购公司股份进展的公告"), START, END
+        )
+        self.assertEqual(code, "zh_procedural_disclosure")
+
+    def test_roster_disclosure_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("XX公司：关于回购股份事项前十名股东持股情况的公告"), START, END
+        )
+        self.assertEqual(code, "zh_procedural_disclosure")
+
+    def test_receipt_without_outcome_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("XX公司：关于公司诉讼收到民事判决书的公告"), START, END
+        )
+        self.assertEqual(code, "zh_procedural_disclosure")
+
+    def test_result_bearing_progress_is_not_procedural(self):
+        """反例：进展标题里已含结果（完成注销），不按程序性判。"""
+        _ev, code = timeline.build_event(
+            make_item("XX公司：关于回购股份进展暨完成注销的公告"), START, END
+        )
+        self.assertNotEqual(code, "zh_procedural_disclosure")
+
+
+class FilterWordFormTest(unittest.TestCase):
+    """组 1（12 条）：补齐过滤器词形；未命中一律回退，不直接判不是。"""
+
+    def test_meeting_is_activity(self):
+        _ev, code = timeline.build_event(
+            make_item("A党与B党举行领导人会谈，取得重大进展"), START, END
+        )
+        self.assertEqual(code, "zh_activity_no_allocation")
+
+    def test_press_conference_is_activity(self):
+        _ev, code = timeline.build_event(
+            make_item("省委举行新闻发布会介绍和解读党代会精神"), START, END
+        )
+        self.assertEqual(code, "zh_activity_no_allocation")
+
+    def test_carnival_launch_is_activity(self):
+        _ev, code = timeline.build_event(
+            make_item("CMG电影文化嘉年华·青岛专场启动"), START, END
+        )
+        self.assertEqual(code, "zh_activity_no_allocation")
+
+    def test_juxi_is_unconfirmed_rumor(self):
+        _ev, code = timeline.build_event(
+            make_item("日本央行官员据悉认为12月加息的可能性很高"), START, END
+        )
+        self.assertEqual(code, "zh_unconfirmed_rumor")
+
+    def test_message_person_is_unconfirmed_rumor(self):
+        _ev, code = timeline.build_event(
+            make_item("消息人士称SpaceX被踢出天基拦截器项目"), START, END
+        )
+        self.assertEqual(code, "zh_unconfirmed_rumor")
+
+    def test_institute_head_is_research_opinion(self):
+        _ev, code = timeline.build_event(
+            make_item("华鑫证券研究所所长谭倩：稳市组合加码"), START, END
+        )
+        self.assertEqual(code, "zh_research_opinion")
+
+    def test_southbound_net_buy_is_market_snapshot(self):
+        _ev, code = timeline.build_event(
+            make_item("南向资金净买逾13亿港元"), START, END
+        )
+        self.assertEqual(code, "zh_market_snapshot")
+
+    def test_southbound_net_sell_is_market_snapshot(self):
+        _ev, code = timeline.build_event(
+            make_item("中芯国际遭南向资金净卖出9.40亿港元"), START, END
+        )
+        self.assertEqual(code, "zh_market_snapshot")
+
+    def test_miit_statistics_is_statistical_release(self):
+        _ev, code = timeline.build_event(
+            make_item("工信部：前10个月集成电路设计收入同比增长22.4%"), START, END
+        )
+        self.assertEqual(code, "zh_statistical_release")
+
+    def test_statement_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("特朗普称以色列完成组阁前不应打击伊朗"), START, END
+        )
+        self.assertEqual(code, "zh_statement_opinion")
+
+    def test_tight_supply_is_trend(self):
+        _ev, code = timeline.build_event(
+            make_item("长飞光纤：光纤光缆供应偏紧，但未来需求存不确定性"), START, END
+        )
+        self.assertEqual(code, "zh_trend_or_evaluation")
+
+
+class ActionSemanticsTest(unittest.TestCase):
+    """组 3（4 条）：否定前置与语义过宽。"""
+
+    def test_symbolic_rename_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("日本将展陈资料改为南京事件，外交部回应"), START, END
+        )
+        self.assertEqual(code, "zh_symbolic_rename")
+
+    def test_court_arraignment_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("审判开庭，杜特尔特回答：我不认罪"), START, END
+        )
+        self.assertEqual(code, "zh_court_process")
+
+    def test_negative_clarification_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("证通电子：未与华为就昇腾、欧拉业务领域开展合作"), START, END
+        )
+        self.assertEqual(code, "zh_negative_clarification")
+
+    def test_thin_partnership_is_not_event(self):
+        _ev, code = timeline.build_event(
+            make_item("AI芯片公司Cerebras与英伟达合作加速智能体推理"), START, END
+        )
+        self.assertEqual(code, "zh_thin_partnership")
+
+    def test_negated_action_does_not_hit_positive_word(self):
+        rs = timeline.load_ruleset("zh")
+        action, _anchor, _pos = timeline.detect_action("A公司未签署合同", rs)
+        self.assertNotEqual(action, "deal")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
