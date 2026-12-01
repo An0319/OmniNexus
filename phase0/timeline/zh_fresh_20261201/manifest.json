@@ -1,0 +1,122 @@
+{
+  "sample_version": "zh_fresh_20261201",
+  "frozen_at_utc": "2026-12-01T10:19:04Z",
+  "window_start_utc": "2026-11-30T15:38:32Z",
+  "window_end_utc": "2026-12-01T10:18:31Z",
+  "sampling_command": "python phase0/timeline/sample_fresh_zh.py --start 2026-11-30T15:38:32Z --end 2026-12-01T10:18:31Z --out-dir phase0/timeline/zh_fresh_20261201 --target 0",
+  "sources_requested": [
+    "eastmoney_news",
+    "sina_roll",
+    "wallstreetcn",
+    "kr36",
+    "google_news",
+    "cninfo"
+  ],
+  "source_stats": {
+    "eastmoney_news": {
+      "fetched": 50,
+      "in_window": 50,
+      "undated": 0,
+      "out_of_window": 0,
+      "tz_assumed": 50,
+      "tz_unmarked_band": 0,
+      "elapsed_s": 5.28
+    },
+    "sina_roll": {
+      "fetched": 0,
+      "in_window": 0,
+      "undated": 0,
+      "out_of_window": 0,
+      "tz_assumed": 0,
+      "tz_unmarked_band": 0,
+      "elapsed_s": 7.47
+    },
+    "wallstreetcn": {
+      "fetched": 0,
+      "in_window": 0,
+      "undated": 0,
+      "out_of_window": 0,
+      "elapsed_s": 0.1,
+      "error": "ConnectionError: HTTPSConnectionPool(host='api-one.wallstcn.com', port=443): Max retries exceeded with url: /apiv1/content/lives?channel=global-channel&limit=50 (Caused by NameResolutionError(\"HTTPSConnection(host='api-one.wallstcn.com', port=443): Failed to resolve 'api-one.wallstcn.com' ([Errno 11001] getaddrinfo "
+    },
+    "kr36": {
+      "fetched": 30,
+      "in_window": 30,
+      "undated": 0,
+      "out_of_window": 0,
+      "tz_assumed": 0,
+      "tz_unmarked_band": 0,
+      "elapsed_s": 6.26
+    },
+    "google_news": {
+      "fetched": 26,
+      "in_window": 25,
+      "undated": 0,
+      "out_of_window": 1,
+      "tz_assumed": 0,
+      "tz_unmarked_band": 0,
+      "elapsed_s": 6.23
+    },
+    "cninfo": {
+      "fetched": 30,
+      "in_window": 30,
+      "undated": 0,
+      "out_of_window": 0,
+      "tz_assumed": 0,
+      "tz_unmarked_band": 0,
+      "elapsed_s": 0.69
+    }
+  },
+  "raw_fetched_total": 136,
+  "in_window_total": 135,
+  "undated_excluded": 0,
+  "out_of_window_excluded": 1,
+  "tz_assumed_items": 50,
+  "tz_unmarked_band_items": 0,
+  "before_dedupe": 135,
+  "duplicates_merged": 8,
+  "after_dedupe": 127,
+  "target": 0,
+  "sampled_out": 0,
+  "random_seed": null,
+  "items_count": 127,
+  "items_sha256": "271394eaf30fe3a3ba346bf34efddc9d5e2b7e4d47fb0140b00d1435ac304e6d",
+  "items_bytes": 94190,
+  "per_source_items": {
+    "cninfo": 30,
+    "eastmoney_news": 50,
+    "google_news_zh": 25,
+    "kr36": 22
+  },
+  "fetched_at_utc_first": "2026-12-01T10:18:37Z",
+  "fetched_at_utc_last": "2026-12-01T10:19:04Z",
+  "dedupe": {
+    "params": {
+      "merge_sources": [
+        "google_news_zh",
+        "eastmoney_news",
+        "sina_roll",
+        "wallstreetcn",
+        "kr36"
+      ],
+      "day_tolerance": 3,
+      "jaccard_min": 0.6
+    },
+    "note": "沿用 rulesets/zh.json 的 dedupe 参数；动作锚点只作标题同一事的文本特征，不产生 is_event 判定"
+  },
+  "engine_results_included": false,
+  "freeze_rule": "此后不得增删；任何改动必须新建版本（新目录 + 新 manifest + 新 SHA-256）",
+  "window_mode": "rolling_24h_at_collection",
+  "window_start_basis": "previous_batch_end",
+  "window_start_previous_batch_end_utc": "2026-11-30T15:38:32Z",
+  "window_closed_at_collection": true,
+  "window_hours": 18.67,
+  "sample_status": {
+    "state": "sealed_pending_annotation",
+    "frozen_at_utc": "2026-12-01T10:19:04Z",
+    "purpose": "validate 2026-12-01 genre rulings (rules_v2-zh.6)"
+  },
+  "coverage_disclosure": "本批各源只覆盖其最新一批条目的时段，非完整窗口；东财受 50 条上限、巨潮受 30 条上限约束；本批不得表述为「全天样本」。",
+  "usage_restriction": "只能用于「最近一批条目上的准确率/召回」，不得外推为全天比例。",
+  "rolling_window_note": "起点 = 上一批（zh_fresh_20261130_rolling）终点 2026-11-30T15:38:32Z，不是 now-24h；终点 = 本次采集时刻。"
+}
