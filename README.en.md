@@ -2,8 +2,10 @@
 
 [中文](README.md) | English
 
-> **A minimal and stable cross-domain reasoning operating system**: data sources, calculation formulas, transmission chains, panels, and notifications are all hot-swappable plugins.
-> It only finds cross-domain transmission relations; validation is done with the user's own budget.
+> **Product positioning**: the single source of truth is [POSITION.md](POSITION.md) (Chinese; not duplicated here).
+> The product only finds cross-domain transmission relations; validation is done with the user's own budget.
+>
+> **In one sentence**: OmniNexus (脉络) turns cross-domain transmission relations into pre-registered, checkable verdicts; its positioning is governed solely by [POSITION.md](POSITION.md).
 
 This is an open-source experiment that turns "pre-registered verdicts" into an engineering artifact: **the decision threshold is fixed before the data, every revision leaves a trace, and failure must be loud**. Falsification is a normal output, not an accident.
 

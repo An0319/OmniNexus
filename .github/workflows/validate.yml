@@ -56,3 +56,16 @@ jobs:
 
       - name: 文档一致性守卫
         run: python tests/run_docs_consistency_test.py
+
+      # 行号引用（文件.md:123 / 见某文件第 123 行）会随文件变动腐烂；这里只提示不阻断。
+      - name: 行号引用检查（仅警告）
+        continue-on-error: true
+        run: python tests/check_line_refs.py
+
+      # 定位唯一正本（POSITION.md）：出现异文、第二 owner 或未标注全文副本即红灯；只读，不写仓库。
+      # CI 覆盖边界：公开库的定位引用面只有 README.md、README.en.md、ROADMAP.md 三份会被扫到
+      # （POSITION.md 是基准，DECISIONS.md 仅「原文」列可复制整句）。
+      # AGENTS.md 与 docs/ 被 .gitignore 排除、不入库，本地运行时才会全量比对；
+      # 缺失时脚本显式打印跳过原因，不静默通过。
+      - name: 定位口径一致性守卫
+        run: python tests/check_positioning_consistency.py
