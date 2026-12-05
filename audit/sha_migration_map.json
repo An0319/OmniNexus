@@ -1,0 +1,3658 @@
+{
+  "_meta": {
+    "generated_from": ".git/filter-repo/commit-map",
+    "method": "git filter-repo --invert-paths --prune-empty=never --force (10 fixed paths)",
+    "total_entries": 532,
+    "zero_mappings_skipped": 0,
+    "legacy_head": "9dcd1b32c042e7799344f382019ca6f0d81f9cd3",
+    "new_head": "7d32b17da95aab3de89db3b96c73b0c973f6d4b4",
+    "generated_at_local": "2026-12-05T23:39:08.921290+09:00",
+    "historical_mappings": {
+      "b5328a6dabc312393a55c5d0bcb43adf1631543f": "2536e888205e3d849308135864afee5141815ad3",
+      "3390df27efbef87d1c5cfd2288a907b674c5d560": "2572b19f54e827b50613631ddba596cbf91cd448",
+      "74b969a139f9610c5563603548f1a1f954d0e270": "eb714db3e62f2fdb47e9dbc7cfc87415f3e89539",
+      "9dcd1b32c042e7799344f382019ca6f0d81f9cd3": "7d32b17da95aab3de89db3b96c73b0c973f6d4b4",
+      "8b63fb1c58df7120321d1bd8d78a25eb93d6a724": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724"
+    },
+    "migration_breakpoint": {
+      "legacy_head": "9dcd1b32c042e7799344f382019ca6f0d81f9cd3",
+      "new_head": "7d32b17da95aab3de89db3b96c73b0c973f6d4b4",
+      "migrated_at": "2026-12-05T23:43:53.083495+09:00",
+      "reason": "strip-third-party-news-text",
+      "legacy_last_commit_sha": "b5328a6dabc312393a55c5d0bcb43adf1631543f",
+      "note": "顶层 last_commit_sha 置 null，新库首日按 bootstrap 起链；hash_chain 的历史值保持原样，不伪装连续。"
+    }
+  },
+  "commits": [
+    {
+      "legacy_sha": "9633f9847e12a97ab1f37e42cc1ecf92ca7f8fc5",
+      "new_sha": "9633f9847e12a97ab1f37e42cc1ecf92ca7f8fc5",
+      "subject": "init: 脉络(OmniNexus)概念存档与阶段0验证管线（概念文档+lead-lag脚本+预注册协议+诊断脚本+自检）",
+      "authored_utc": "2026-09-25T09:58:03Z"
+    },
+    {
+      "legacy_sha": "c018f414430f2434acc42112879309754ba362cd",
+      "new_sha": "c018f414430f2434acc42112879309754ba362cd",
+      "subject": "init: 脉络(OmniNexus)概念存档与阶段0验证管线（概念文档+lead-lag脚本+预注册协议+诊断脚本+自检）",
+      "authored_utc": "2026-09-25T09:58:03Z"
+    },
+    {
+      "legacy_sha": "2f79375ede2f1e3b3474fa1077c680b38a2f8bdf",
+      "new_sha": "2f79375ede2f1e3b3474fa1077c680b38a2f8bdf",
+      "subject": "phase0: 首链判定完成——AI学术→光模块双指标无传导(尝试1/3)；修复缓存续抓与周索引对齐；协议修订记录登记",
+      "authored_utc": "2026-09-25T12:23:35Z"
+    },
+    {
+      "legacy_sha": "cea81e89d8cb05db292f7f0270ef18a59e10da82",
+      "new_sha": "cea81e89d8cb05db292f7f0270ef18a59e10da82",
+      "subject": "phase0: 首链判定完成——AI学术→光模块双指标无传导(尝试1/3)；修复缓存续抓与周索引对齐；协议修订记录登记",
+      "authored_utc": "2026-09-25T12:23:35Z"
+    },
+    {
+      "legacy_sha": "6faf8d2073889407abd8a04a33cf5551c2d1932f",
+      "new_sha": "6faf8d2073889407abd8a04a33cf5551c2d1932f",
+      "subject": "phase0: 换链#1链10端到端——预注册v1.1修订、判定未通过(尝试2/3)、脚本v3参数化改造",
+      "authored_utc": "2026-09-25T13:12:05Z"
+    },
+    {
+      "legacy_sha": "fa72d8855d762419072666e5f09f1bd1344a30c8",
+      "new_sha": "fa72d8855d762419072666e5f09f1bd1344a30c8",
+      "subject": "phase0: 换链#1链10端到端——预注册v1.1修订、判定未通过(尝试2/3)、脚本v3参数化改造",
+      "authored_utc": "2026-09-25T13:12:05Z"
+    },
+    {
+      "legacy_sha": "46458c1c05b9a06d044a8eeb242de8f183a31660",
+      "new_sha": "46458c1c05b9a06d044a8eeb242de8f183a31660",
+      "subject": "content+docs: T3证伪复盘正文与大纲；T1工具化设计v1（数据适配+计算判定+看板三层，M0-M3分期）",
+      "authored_utc": "2026-09-25T13:25:50Z"
+    },
+    {
+      "legacy_sha": "e929ba8ea2f5d9085f3af894c896fb6f3336effe",
+      "new_sha": "e929ba8ea2f5d9085f3af894c896fb6f3336effe",
+      "subject": "content+docs: T3证伪复盘正文与大纲；T1工具化设计v1（数据适配+计算判定+看板三层，M0-M3分期）",
+      "authored_utc": "2026-09-25T13:25:50Z"
+    },
+    {
+      "legacy_sha": "d03ec81883305e376604ec23713c5c6326716c3c",
+      "new_sha": "d03ec81883305e376604ec23713c5c6326716c3c",
+      "subject": "M0泛化: omninexus包(core计算判定+sources适配)+链YAML配置驱动CLI+回归校验逐位一致(离线)",
+      "authored_utc": "2026-09-25T13:48:41Z"
+    },
+    {
+      "legacy_sha": "ecdcae798febd67df3349ccc9464318ee2131317",
+      "new_sha": "ecdcae798febd67df3349ccc9464318ee2131317",
+      "subject": "M0泛化: omninexus包(core计算判定+sources适配)+链YAML配置驱动CLI+回归校验逐位一致(离线)",
+      "authored_utc": "2026-09-25T13:48:41Z"
+    },
+    {
+      "legacy_sha": "5bb7d0b7dc65ad75491ec3b210ccebf3459d2c5d",
+      "new_sha": "5bb7d0b7dc65ad75491ec3b210ccebf3459d2c5d",
+      "subject": "M1判定引擎: guard纪律锁(参数指纹+修订强制+尝试记账)接入CLI，6场景测试通过",
+      "authored_utc": "2026-09-25T13:57:35Z"
+    },
+    {
+      "legacy_sha": "c3ec5c861e11bac2fcfb1761cc86301bf83130e4",
+      "new_sha": "c3ec5c861e11bac2fcfb1761cc86301bf83130e4",
+      "subject": "M1判定引擎: guard纪律锁(参数指纹+修订强制+尝试记账)接入CLI，6场景测试通过",
+      "authored_utc": "2026-09-25T13:57:35Z"
+    },
+    {
+      "legacy_sha": "24a24d65320e0419e3016d277f25c01841c23184",
+      "new_sha": "24a24d65320e0419e3016d277f25c01841c23184",
+      "subject": "产品设计v2: 概念文档新增第17章(用户分层连续谱+参数权限矩阵+双引擎+三族配对)；T1设计增补第10-11节(方法过滤器/事件源/M2需求更新)",
+      "authored_utc": "2026-09-25T14:40:49Z"
+    },
+    {
+      "legacy_sha": "fe42c39b891267d134806de92c9fbd9245f6d854",
+      "new_sha": "fe42c39b891267d134806de92c9fbd9245f6d854",
+      "subject": "产品设计v2: 概念文档新增第17章(用户分层连续谱+参数权限矩阵+双引擎+三族配对)；T1设计增补第10-11节(方法过滤器/事件源/M2需求更新)",
+      "authored_utc": "2026-09-25T14:40:49Z"
+    },
+    {
+      "legacy_sha": "01e26a8c317e60c376d4aa8641d4c8515328b4f9",
+      "new_sha": "01e26a8c317e60c376d4aa8641d4c8515328b4f9",
+      "subject": "产品设计v2.1: 概念文档新增第18章(用户旅程两端+双出口+内容飞轮+报告生成器M3后排期)；T1设计增补第12节",
+      "authored_utc": "2026-09-25T15:00:59Z"
+    },
+    {
+      "legacy_sha": "7de5d62d37b0d99960da0f392c629a7dd7397dae",
+      "new_sha": "7de5d62d37b0d99960da0f392c629a7dd7397dae",
+      "subject": "产品设计v2.1: 概念文档新增第18章(用户旅程两端+双出口+内容飞轮+报告生成器M3后排期)；T1设计增补第12节",
+      "authored_utc": "2026-09-25T15:00:59Z"
+    },
+    {
+      "legacy_sha": "50a819e11c33c492403b1058b239d26a26d7407b",
+      "new_sha": "50a819e11c33c492403b1058b239d26a26d7407b",
+      "subject": "docs: record user-persona derivation + docs: add post-launch validation obligation",
+      "authored_utc": "2026-09-25T17:15:51Z"
+    },
+    {
+      "legacy_sha": "8172aebff7876ff7d0af25a0574023ef21d6309c",
+      "new_sha": "8172aebff7876ff7d0af25a0574023ef21d6309c",
+      "subject": "新增 docs/用户画像推演.md: 18个画像(A独立研究者6/B创作者与散户6/C AI量化爱好者6)+跨群体结论+上线后真实行为数据校验义务(每群判定线+证伪后动作)",
+      "authored_utc": "2026-09-25T17:15:51Z"
+    },
+    {
+      "legacy_sha": "09764b488beefa9150ae0c90703256a718dba956",
+      "new_sha": "09764b488beefa9150ae0c90703256a718dba956",
+      "subject": "P0 初检验：P0-3 guard 加固(判定线禁止技术性豁免/额度不可回退/台账不可删/运行日志只追加)+对抗测试4类作弊路径全被拒；P0-1 零假设校准脚本；P0-2 云IP连通性探针与GHA工作流；chain01/10 台账初始化",
+      "authored_utc": "2026-09-25T17:34:17Z"
+    },
+    {
+      "legacy_sha": "c438662cf7747a268f2b5cc8a5a58cde573a184d",
+      "new_sha": "c438662cf7747a268f2b5cc8a5a58cde573a184d",
+      "subject": "P0 初检验：P0-3 guard 加固(判定线禁止技术性豁免/额度不可回退/台账不可删/运行日志只追加)+对抗测试4类作弊路径全被拒；P0-1 零假设校准脚本；P0-2 云IP连通性探针与GHA工作流；chain01/10 台账初始化",
+      "authored_utc": "2026-09-25T17:34:17Z"
+    },
+    {
+      "legacy_sha": "4bbb1609d25c54ddbb7034f7ed93d778ff15b2a8",
+      "new_sha": "4bbb1609d25c54ddbb7034f7ed93d778ff15b2a8",
+      "subject": "P0-2 修复：探针脚本补仓库根目录到 sys.path（GHA 上 ModuleNotFoundError）",
+      "authored_utc": "2026-09-25T17:35:59Z"
+    },
+    {
+      "legacy_sha": "91b3bca7630756b00fa4701a98e1963b053424e9",
+      "new_sha": "91b3bca7630756b00fa4701a98e1963b053424e9",
+      "subject": "P0-2 修复：探针脚本补仓库根目录到 sys.path（GHA 上 ModuleNotFoundError）",
+      "authored_utc": "2026-09-25T17:35:59Z"
+    },
+    {
+      "legacy_sha": "5773947068e40db43f99745d787eb33dae2c0f6d",
+      "new_sha": "5773947068e40db43f99745d787eb33dae2c0f6d",
+      "subject": "P0-2b 探针增补：东财K线接口对照实验(现状/+Referer/+ut)辨别缺头还是IP风控；结果分支排除__pycache__",
+      "authored_utc": "2026-09-25T17:47:17Z"
+    },
+    {
+      "legacy_sha": "8dae9cdc033e382b1731cc0fac57b5006d34408f",
+      "new_sha": "8dae9cdc033e382b1731cc0fac57b5006d34408f",
+      "subject": "P0-2b 探针增补：东财K线接口对照实验(现状/+Referer/+ut)辨别缺头还是IP风控；结果分支排除__pycache__",
+      "authored_utc": "2026-09-25T17:47:17Z"
+    },
+    {
+      "legacy_sha": "4dd70892e488445b2b1f2d4dd9a8cb1742582864",
+      "new_sha": "4dd70892e488445b2b1f2d4dd9a8cb1742582864",
+      "subject": "P0-2c 探针：靶子板块重试+固定代码兜底（上次clist返502致对照实验未执行）；结果分支清理__pycache__",
+      "authored_utc": "2026-09-25T17:51:28Z"
+    },
+    {
+      "legacy_sha": "ce3d9ae7a6840c20edf9026068271e46fb5c204f",
+      "new_sha": "ce3d9ae7a6840c20edf9026068271e46fb5c204f",
+      "subject": "P0-2c 探针：靶子板块重试+固定代码兜底（上次clist返502致对照实验未执行）；结果分支清理__pycache__",
+      "authored_utc": "2026-09-25T17:51:28Z"
+    },
+    {
+      "legacy_sha": "5954f7109362ae30c1a883f5e2b8ff2eb2537d91",
+      "new_sha": "5954f7109362ae30c1a883f5e2b8ff2eb2537d91",
+      "subject": "P0-2d 探针：隔离请求头与时间跨度（长/短K线对照）；实测板块列表搜索重试能否救回路径2",
+      "authored_utc": "2026-09-25T17:55:38Z"
+    },
+    {
+      "legacy_sha": "d908e7d4b2098ddeebe9f4c0df045a7811bdb566",
+      "new_sha": "d908e7d4b2098ddeebe9f4c0df045a7811bdb566",
+      "subject": "P0-2d 探针：隔离请求头与时间跨度（长/短K线对照）；实测板块列表搜索重试能否救回路径2",
+      "authored_utc": "2026-09-25T17:55:38Z"
+    },
+    {
+      "legacy_sha": "04c04677b61a7459ee34afa7249e6db4d8cc2d3b",
+      "new_sha": "04c04677b61a7459ee34afa7249e6db4d8cc2d3b",
+      "subject": "P0-1 收尾：零假设校准结论与判定线定价登记入预注册协议第8节；校准脚本改为每臂独立种子并披露三次运行",
+      "authored_utc": "2026-09-25T17:56:04Z"
+    },
+    {
+      "legacy_sha": "ff5a0494adef37a8faa92e57a07eb7f59aa41b94",
+      "new_sha": "ff5a0494adef37a8faa92e57a07eb7f59aa41b94",
+      "subject": "P0-1 收尾：零假设校准结论与判定线定价登记入预注册协议第8节；校准脚本改为每臂独立种子并披露三次运行",
+      "authored_utc": "2026-09-25T17:56:04Z"
+    },
+    {
+      "legacy_sha": "4e752e595214f9aac4f96e8e84ed95805e92f690",
+      "new_sha": "4e752e595214f9aac4f96e8e84ed95805e92f690",
+      "subject": "P0-1 归档：零假设校准结论文件入库（协议第8节引用的可审计产出，含三次运行披露）",
+      "authored_utc": "2026-09-25T17:57:49Z"
+    },
+    {
+      "legacy_sha": "52573647d008f0f845c1567f46e044e3bc731bd6",
+      "new_sha": "52573647d008f0f845c1567f46e044e3bc731bd6",
+      "subject": "P0-1 归档：零假设校准结论文件入库（协议第8节引用的可审计产出，含三次运行披露）",
+      "authored_utc": "2026-09-25T17:57:49Z"
+    },
+    {
+      "legacy_sha": "1cfd72913098d728f0a2b2c7c7100c897272c942",
+      "new_sha": "1cfd72913098d728f0a2b2c7c7100c897272c942",
+      "subject": "判定线定价写死 + 路径2 数据管道修复（证据驱动，均不回溯已判定链）",
+      "authored_utc": "2026-09-25T18:08:55Z"
+    },
+    {
+      "legacy_sha": "bbc617c39e26206e2057f45282b5cb6c5f865fe2",
+      "new_sha": "bbc617c39e26206e2057f45282b5cb6c5f865fe2",
+      "subject": "判定线定价写死 + 路径2 数据管道修复（证据驱动，均不回溯已判定链）",
+      "authored_utc": "2026-09-25T18:08:55Z"
+    },
+    {
+      "legacy_sha": "372cd79015612d865f35244f100e3ba2e6fc2645",
+      "new_sha": "372cd79015612d865f35244f100e3ba2e6fc2645",
+      "subject": "复验未通过并更正上一轮结论；探针改轻量版（东财请求 80 次 → 9 次）",
+      "authored_utc": "2026-09-25T18:16:17Z"
+    },
+    {
+      "legacy_sha": "99b1e7c1847968221434b753928d6816e9965ac2",
+      "new_sha": "99b1e7c1847968221434b753928d6816e9965ac2",
+      "subject": "复验未通过并更正上一轮结论；探针改轻量版（东财请求 80 次 → 9 次）",
+      "authored_utc": "2026-09-25T18:16:17Z"
+    },
+    {
+      "legacy_sha": "0f632483c782346e4c501a715db03500fbc93e05",
+      "new_sha": "0f632483c782346e4c501a715db03500fbc93e05",
+      "subject": "P0-3 二次加固：项目级尝试账本堵住跨链洗白 + 云 IP 复验第二轮结论更正",
+      "authored_utc": "2026-09-25T18:20:38Z"
+    },
+    {
+      "legacy_sha": "d9f62195d4c6a67588cf92ea883885b5398ab7b9",
+      "new_sha": "d9f62195d4c6a67588cf92ea883885b5398ab7b9",
+      "subject": "P0-3 二次加固：项目级尝试账本堵住跨链洗白 + 云 IP 复验第二轮结论更正",
+      "authored_utc": "2026-09-25T18:20:38Z"
+    },
+    {
+      "legacy_sha": "5966be008f6048e883e86aefc8c78889c2d1d45e",
+      "new_sha": "5966be008f6048e883e86aefc8c78889c2d1d45e",
+      "subject": "P0-4 新源探针：验第三条链领先面（美股半导体）+ 指数代理层候选",
+      "authored_utc": "2026-09-25T18:26:41Z"
+    },
+    {
+      "legacy_sha": "8161ca64504ff0744de8fb1d908efc2f4d7f22b1",
+      "new_sha": "8161ca64504ff0744de8fb1d908efc2f4d7f22b1",
+      "subject": "P0-4 新源探针：验第三条链领先面（美股半导体）+ 指数代理层候选",
+      "authored_utc": "2026-09-25T18:26:41Z"
+    },
+    {
+      "legacy_sha": "4efd18dc64a02032c0df6c4a7f7986114bd71b03",
+      "new_sha": "4efd18dc64a02032c0df6c4a7f7986114bd71b03",
+      "subject": "P0-4 新源探针结果（run 36173473013）",
+      "authored_utc": "2026-09-25T18:27:25Z"
+    },
+    {
+      "legacy_sha": "377a76bb3c0c912498ec60dd41ef732df3848415",
+      "new_sha": "377a76bb3c0c912498ec60dd41ef732df3848415",
+      "subject": "chain20 判定收口：换链#2 ⚠️ 未通过；尝试预算 3/3 用尽",
+      "authored_utc": "2026-09-26T15:35:03Z"
+    },
+    {
+      "legacy_sha": "c26dab0fa4235b551d509e902767a8edc82de1a1",
+      "new_sha": "c26dab0fa4235b551d509e902767a8edc82de1a1",
+      "subject": "chain20 判定收口：换链#2 ⚠️ 未通过；尝试预算 3/3 用尽",
+      "authored_utc": "2026-09-26T15:35:03Z"
+    },
+    {
+      "legacy_sha": "364823db7db3c86001a715154d3fecc3327f3f32",
+      "new_sha": "364823db7db3c86001a715154d3fecc3327f3f32",
+      "subject": "T1 点火：日更作业（只监控不判定）+ 30 天验收规则锁定",
+      "authored_utc": "2026-09-26T16:54:46Z"
+    },
+    {
+      "legacy_sha": "e276563a53eab0e7c5b119e4655fd7216ab3fa00",
+      "new_sha": "e276563a53eab0e7c5b119e4655fd7216ab3fa00",
+      "subject": "T1 点火：日更作业（只监控不判定）+ 30 天验收规则锁定",
+      "authored_utc": "2026-09-26T16:54:46Z"
+    },
+    {
+      "legacy_sha": "210866b9f182cac2df95080e9daf638da53c595f",
+      "new_sha": "210866b9f182cac2df95080e9daf638da53c595f",
+      "subject": "T3 定稿：正文加入工具披露声明",
+      "authored_utc": "2026-09-26T16:55:16Z"
+    },
+    {
+      "legacy_sha": "f3bc18635a53acfbe9228eb9a085912a469cb3ce",
+      "new_sha": "f3bc18635a53acfbe9228eb9a085912a469cb3ce",
+      "subject": "T3 定稿：正文加入工具披露声明",
+      "authored_utc": "2026-09-26T16:55:16Z"
+    },
+    {
+      "legacy_sha": "150280a5b0a96499fda8e41ab1ae0800f7f0f6a5",
+      "new_sha": "150280a5b0a96499fda8e41ab1ae0800f7f0f6a5",
+      "subject": "日更快照 2026-09-26T16:59Z",
+      "authored_utc": "2026-09-26T16:59:47Z"
+    },
+    {
+      "legacy_sha": "33250ebff0de91af00778b9e477b7d8f17deabf3",
+      "new_sha": "33250ebff0de91af00778b9e477b7d8f17deabf3",
+      "subject": "日更快照 2026-09-26T16:59Z",
+      "authored_utc": "2026-09-26T16:59:47Z"
+    },
+    {
+      "legacy_sha": "78fe14296ff92cf83448b2c31513a74577fa197b",
+      "new_sha": "78fe14296ff92cf83448b2c31513a74577fa197b",
+      "subject": "日更快照 2026-09-27T05:33Z",
+      "authored_utc": "2026-09-27T05:33:03Z"
+    },
+    {
+      "legacy_sha": "f97d404bd05c08b7d67ce8f19228af720b9883ea",
+      "new_sha": "f97d404bd05c08b7d67ce8f19228af720b9883ea",
+      "subject": "日更快照 2026-09-27T05:33Z",
+      "authored_utc": "2026-09-27T05:33:03Z"
+    },
+    {
+      "legacy_sha": "ccb2c7a59483cc2bed4ea131cf52edd24bd737ef",
+      "new_sha": "ccb2c7a59483cc2bed4ea131cf52edd24bd737ef",
+      "subject": "日更快照 2026-09-27T17:16Z",
+      "authored_utc": "2026-09-27T17:16:39Z"
+    },
+    {
+      "legacy_sha": "ee403849e03ddf82554958023af1ca704047b59c",
+      "new_sha": "ee403849e03ddf82554958023af1ca704047b59c",
+      "subject": "日更快照 2026-09-27T17:16Z",
+      "authored_utc": "2026-09-27T17:16:39Z"
+    },
+    {
+      "legacy_sha": "0189a2d6c8fc20dff9e1f8935e8a01a3c46f1294",
+      "new_sha": "0189a2d6c8fc20dff9e1f8935e8a01a3c46f1294",
+      "subject": "日更快照 2026-09-28T05:41Z",
+      "authored_utc": "2026-09-28T05:41:39Z"
+    },
+    {
+      "legacy_sha": "f3628bccae67e33a85b12c6cece7897966e60cd3",
+      "new_sha": "f3628bccae67e33a85b12c6cece7897966e60cd3",
+      "subject": "日更快照 2026-09-28T05:41Z",
+      "authored_utc": "2026-09-28T05:41:39Z"
+    },
+    {
+      "legacy_sha": "0997da86a269674b8e2530d3d600953854a943ed",
+      "new_sha": "0997da86a269674b8e2530d3d600953854a943ed",
+      "subject": "日更快照 2026-09-28T19:52Z",
+      "authored_utc": "2026-09-28T19:52:39Z"
+    },
+    {
+      "legacy_sha": "4f21b402e4f9d35c076f44fc544a233c08a181c1",
+      "new_sha": "4f21b402e4f9d35c076f44fc544a233c08a181c1",
+      "subject": "日更快照 2026-09-28T19:52Z",
+      "authored_utc": "2026-09-28T19:52:39Z"
+    },
+    {
+      "legacy_sha": "83b57fd65049da284c4a3747f7073af41e76cec9",
+      "new_sha": "83b57fd65049da284c4a3747f7073af41e76cec9",
+      "subject": "日更快照 2026-09-29T06:02Z",
+      "authored_utc": "2026-09-29T06:02:22Z"
+    },
+    {
+      "legacy_sha": "89dc815120276b8ccbfd36096d020c311abe55c8",
+      "new_sha": "89dc815120276b8ccbfd36096d020c311abe55c8",
+      "subject": "日更快照 2026-09-29T06:02Z",
+      "authored_utc": "2026-09-29T06:02:22Z"
+    },
+    {
+      "legacy_sha": "7a59a0d3079329d2f86b5f0d77703dd3a3e6ae01",
+      "new_sha": "7a59a0d3079329d2f86b5f0d77703dd3a3e6ae01",
+      "subject": "日更快照 2026-09-29T18:16Z",
+      "authored_utc": "2026-09-29T18:16:47Z"
+    },
+    {
+      "legacy_sha": "f5506e6d4c2debcd0b98dc9c070b25d2b6d11318",
+      "new_sha": "f5506e6d4c2debcd0b98dc9c070b25d2b6d11318",
+      "subject": "日更快照 2026-09-29T18:16Z",
+      "authored_utc": "2026-09-29T18:16:47Z"
+    },
+    {
+      "legacy_sha": "6653388c079fadf454b6f494654e7bf96aa5a95d",
+      "new_sha": "6653388c079fadf454b6f494654e7bf96aa5a95d",
+      "subject": "日更快照 2026-09-30T05:47Z",
+      "authored_utc": "2026-09-30T05:47:35Z"
+    },
+    {
+      "legacy_sha": "c5973906d0c4223e5d6ef895e97ef266209ca2df",
+      "new_sha": "c5973906d0c4223e5d6ef895e97ef266209ca2df",
+      "subject": "日更快照 2026-09-30T05:47Z",
+      "authored_utc": "2026-09-30T05:47:35Z"
+    },
+    {
+      "legacy_sha": "ee0e3b2f2c9670b0d9d711c83b8a8322d50c7b4d",
+      "new_sha": "ee0e3b2f2c9670b0d9d711c83b8a8322d50c7b4d",
+      "subject": "T1 运维修订：空响应降级修复 + streak 口径修正 + 主动重置计时",
+      "authored_utc": "2026-09-30T08:13:24Z"
+    },
+    {
+      "legacy_sha": "f5cbf7a46cc89f7b681fad0dd214612f66995cf1",
+      "new_sha": "f5cbf7a46cc89f7b681fad0dd214612f66995cf1",
+      "subject": "T1 运维修订：空响应降级修复 + streak 口径修正 + 主动重置计时",
+      "authored_utc": "2026-09-30T08:13:24Z"
+    },
+    {
+      "legacy_sha": "5f3b5baf0f23e95d1c855c1987ad4bad68f111e0",
+      "new_sha": "5f3b5baf0f23e95d1c855c1987ad4bad68f111e0",
+      "subject": "日更快照 2026-09-30T08:19Z",
+      "authored_utc": "2026-09-30T08:19:14Z"
+    },
+    {
+      "legacy_sha": "dc28eb52f91dd5fdcf8e9bff0647360741692bda",
+      "new_sha": "dc28eb52f91dd5fdcf8e9bff0647360741692bda",
+      "subject": "日更快照 2026-09-30T08:19Z",
+      "authored_utc": "2026-09-30T08:19:14Z"
+    },
+    {
+      "legacy_sha": "5e592acf5159056962df8941e9aefee797cca00c",
+      "new_sha": "5e592acf5159056962df8941e9aefee797cca00c",
+      "subject": "T3 定稿：并入 chain20 第三条链结论，统一三链口径并压缩",
+      "authored_utc": "2026-09-30T08:33:41Z"
+    },
+    {
+      "legacy_sha": "70348882c03fac9ca0374c9315724eb67f06dc32",
+      "new_sha": "70348882c03fac9ca0374c9315724eb67f06dc32",
+      "subject": "T3 定稿：并入 chain20 第三条链结论，统一三链口径并压缩",
+      "authored_utc": "2026-09-30T08:33:41Z"
+    },
+    {
+      "legacy_sha": "1500ac5757a3bb3dee75b47d6b937850f9dcdce5",
+      "new_sha": "1500ac5757a3bb3dee75b47d6b937850f9dcdce5",
+      "subject": "新增看板设计需求清单 v0.3：一期四页组件契约 + 运行态工作台架构登记",
+      "authored_utc": "2026-09-30T16:39:54Z"
+    },
+    {
+      "legacy_sha": "4bf883ecf137fd2ccebe9731be08237517cce848",
+      "new_sha": "4bf883ecf137fd2ccebe9731be08237517cce848",
+      "subject": "新增看板设计需求清单 v0.3：一期四页组件契约 + 运行态工作台架构登记",
+      "authored_utc": "2026-09-30T16:39:54Z"
+    },
+    {
+      "legacy_sha": "7ff7ea9048b2fcc16757225a7c6a22e02cb3014c",
+      "new_sha": "7ff7ea9048b2fcc16757225a7c6a22e02cb3014c",
+      "subject": "日更快照 2026-09-30T18:09Z",
+      "authored_utc": "2026-09-30T18:09:35Z"
+    },
+    {
+      "legacy_sha": "b40c70cc669c754ab83f636a6259b0688fecab12",
+      "new_sha": "b40c70cc669c754ab83f636a6259b0688fecab12",
+      "subject": "日更快照 2026-09-30T18:09Z",
+      "authored_utc": "2026-09-30T18:09:35Z"
+    },
+    {
+      "legacy_sha": "0f9ebace188b7593c048db26bdc444148dc8e0c6",
+      "new_sha": "0f9ebace188b7593c048db26bdc444148dc8e0c6",
+      "subject": "日更快照 2026-10-01T06:19Z",
+      "authored_utc": "2026-10-01T06:19:27Z"
+    },
+    {
+      "legacy_sha": "166f451f9f46abb07e8fb123c085e1486349bab6",
+      "new_sha": "166f451f9f46abb07e8fb123c085e1486349bab6",
+      "subject": "日更快照 2026-10-01T06:19Z",
+      "authored_utc": "2026-10-01T06:19:27Z"
+    },
+    {
+      "legacy_sha": "38731980108faa91afab6845db91c66841bbb34a",
+      "new_sha": "38731980108faa91afab6845db91c66841bbb34a",
+      "subject": "设计需求清单 v0.5：C18 登记、Agent 接入拍板（MCP 优先）、账本 schema、七源灵感登记表与防四不像防线；概念文档去冗余",
+      "authored_utc": "2026-10-01T14:13:41Z"
+    },
+    {
+      "legacy_sha": "97870167ae625fff73dd68424d6272223c0638b9",
+      "new_sha": "97870167ae625fff73dd68424d6272223c0638b9",
+      "subject": "设计需求清单 v0.5：C18 登记、Agent 接入拍板（MCP 优先）、账本 schema、七源灵感登记表与防四不像防线；概念文档去冗余",
+      "authored_utc": "2026-10-01T14:13:41Z"
+    },
+    {
+      "legacy_sha": "9be478eb2b3cd117525ce8ce0b4785d27b62881e",
+      "new_sha": "9be478eb2b3cd117525ce8ce0b4785d27b62881e",
+      "subject": "日更快照 2026-10-01T18:36Z",
+      "authored_utc": "2026-10-01T18:36:42Z"
+    },
+    {
+      "legacy_sha": "e6662913df32f3f6f426f58a3b0d98eb70d7e9f4",
+      "new_sha": "e6662913df32f3f6f426f58a3b0d98eb70d7e9f4",
+      "subject": "日更快照 2026-10-01T18:36Z",
+      "authored_utc": "2026-10-01T18:36:42Z"
+    },
+    {
+      "legacy_sha": "2f9bc6da3d1eb5df9b7f849012885c44e9ee0e7d",
+      "new_sha": "2f9bc6da3d1eb5df9b7f849012885c44e9ee0e7d",
+      "subject": "feat: add internal design reference package",
+      "authored_utc": "2026-10-02T04:40:20Z"
+    },
+    {
+      "legacy_sha": "a4997aaa4fdf1ab4c875f064797ef703f7b1d8c3",
+      "new_sha": "a4997aaa4fdf1ab4c875f064797ef703f7b1d8c3",
+      "subject": "入库设计系统（Figma Make 导出，改名 design-system）：AGENTS.md 契约 + 22 section specimen 站，含 fixture 史实修正",
+      "authored_utc": "2026-10-02T04:40:20Z"
+    },
+    {
+      "legacy_sha": "6a0abab03439d8e6479a0112f50f80582c6b39a7",
+      "new_sha": "6a0abab03439d8e6479a0112f50f80582c6b39a7",
+      "subject": "日更快照 2026-10-02T05:59Z",
+      "authored_utc": "2026-10-02T05:59:25Z"
+    },
+    {
+      "legacy_sha": "921ce2fc9b3b51541f313a68fab917ff2164770c",
+      "new_sha": "921ce2fc9b3b51541f313a68fab917ff2164770c",
+      "subject": "日更快照 2026-10-02T05:59Z",
+      "authored_utc": "2026-10-02T05:59:25Z"
+    },
+    {
+      "legacy_sha": "206da74f5f66116e9843d8a9338dafe118b528bb",
+      "new_sha": "206da74f5f66116e9843d8a9338dafe118b528bb",
+      "subject": "入库 M2 看板第 0~2 步：profile.json 物化脚本（三链判定与史实逐条对账）+ dashboard 总览页（T1 计时条/链状态卡/预算条接真数据，data 与 chains 只读）",
+      "authored_utc": "2026-10-02T14:47:10Z"
+    },
+    {
+      "legacy_sha": "3c7415f8e106e514f03a63bc69310f722652c4a8",
+      "new_sha": "3c7415f8e106e514f03a63bc69310f722652c4a8",
+      "subject": "入库 M2 看板第 0~2 步：profile.json 物化脚本（三链判定与史实逐条对账）+ dashboard 总览页（T1 计时条/链状态卡/预算条接真数据，data 与 chains 只读）",
+      "authored_utc": "2026-10-02T14:47:10Z"
+    },
+    {
+      "legacy_sha": "0f9057f5c3820a7eb10d19a747313e606b758dbb",
+      "new_sha": "0f9057f5c3820a7eb10d19a747313e606b758dbb",
+      "subject": "入库 M2 看板第 3~5 步：链详情页 / 时间线页 / 说明页 + 第7节验收自检",
+      "authored_utc": "2026-10-02T15:26:53Z"
+    },
+    {
+      "legacy_sha": "3eb6385eacd75a55b5e712825b488c05250f4622",
+      "new_sha": "3eb6385eacd75a55b5e712825b488c05250f4622",
+      "subject": "入库 M2 看板第 3~5 步：链详情页 / 时间线页 / 说明页 + 第7节验收自检",
+      "authored_utc": "2026-10-02T15:26:53Z"
+    },
+    {
+      "legacy_sha": "8e8b6a44be8dc789db90740c0137aa7a5217f463",
+      "new_sha": "8e8b6a44be8dc789db90740c0137aa7a5217f463",
+      "subject": "docs：M2 六步状态落账瘦身 + 需求清单 v0.6 登记 §10 终端形态决议",
+      "authored_utc": "2026-10-02T16:07:04Z"
+    },
+    {
+      "legacy_sha": "c95a05fe1c48d0eff7ea575c61fbb5e80f1b463a",
+      "new_sha": "c95a05fe1c48d0eff7ea575c61fbb5e80f1b463a",
+      "subject": "docs：M2 六步状态落账瘦身 + 需求清单 v0.6 登记 §10 终端形态决议",
+      "authored_utc": "2026-10-02T16:07:04Z"
+    },
+    {
+      "legacy_sha": "7a464605a876fa2aaad0a865d3fc968ca2841ffd",
+      "new_sha": "7a464605a876fa2aaad0a865d3fc968ca2841ffd",
+      "subject": "日更快照 2026-10-02T18:03Z",
+      "authored_utc": "2026-10-02T18:03:25Z"
+    },
+    {
+      "legacy_sha": "af19135252048135a76b1c5fd83b75d3d253a4dc",
+      "new_sha": "af19135252048135a76b1c5fd83b75d3d253a4dc",
+      "subject": "日更快照 2026-10-02T18:03Z",
+      "authored_utc": "2026-10-02T18:03:25Z"
+    },
+    {
+      "legacy_sha": "7abe44b586a3d90a316abf0f166bd3d15ec06aad",
+      "new_sha": "7abe44b586a3d90a316abf0f166bd3d15ec06aad",
+      "subject": "日更快照 2026-10-03T05:33Z",
+      "authored_utc": "2026-10-03T05:33:58Z"
+    },
+    {
+      "legacy_sha": "9fe93be30b355c15c42401ee93a5e3e5e3983b60",
+      "new_sha": "9fe93be30b355c15c42401ee93a5e3e5e3983b60",
+      "subject": "日更快照 2026-10-03T05:33Z",
+      "authored_utc": "2026-10-03T05:33:58Z"
+    },
+    {
+      "legacy_sha": "522a71ddb8f67020763dd84d2e98300ca84d62f6",
+      "new_sha": "522a71ddb8f67020763dd84d2e98300ca84d62f6",
+      "subject": "docs：需求清单 v0.7 —— §10 增补刷新路径裁决与阶段一暂缓裁定，压缩合并冗余",
+      "authored_utc": "2026-10-03T12:12:56Z"
+    },
+    {
+      "legacy_sha": "a0291bc202dcc35387ac0f7ee716adfb29bbcd8c",
+      "new_sha": "a0291bc202dcc35387ac0f7ee716adfb29bbcd8c",
+      "subject": "docs：需求清单 v0.7 —— §10 增补刷新路径裁决与阶段一暂缓裁定，压缩合并冗余",
+      "authored_utc": "2026-10-03T12:12:56Z"
+    },
+    {
+      "legacy_sha": "5feaacbfe1514dbd40f9d6c5130c4a3bbce7508a",
+      "new_sha": "5feaacbfe1514dbd40f9d6c5130c4a3bbce7508a",
+      "subject": "日更快照 2026-10-03T16:41Z",
+      "authored_utc": "2026-10-03T16:41:36Z"
+    },
+    {
+      "legacy_sha": "77b0ad4081d69617ad035583c496051501404651",
+      "new_sha": "77b0ad4081d69617ad035583c496051501404651",
+      "subject": "日更快照 2026-10-03T16:41Z",
+      "authored_utc": "2026-10-03T16:41:36Z"
+    },
+    {
+      "legacy_sha": "517f460206e732e157cadf97e1a5e331692f827e",
+      "new_sha": "517f460206e732e157cadf97e1a5e331692f827e",
+      "subject": "日更快照 2026-10-04T06:08Z",
+      "authored_utc": "2026-10-04T06:08:29Z"
+    },
+    {
+      "legacy_sha": "fe234a08a2fc2bcb880de11294eb0954ecbfde47",
+      "new_sha": "fe234a08a2fc2bcb880de11294eb0954ecbfde47",
+      "subject": "日更快照 2026-10-04T06:08Z",
+      "authored_utc": "2026-10-04T06:08:29Z"
+    },
+    {
+      "legacy_sha": "21d9e2334b1d6afe6c097d9941ae1d63e398ec05",
+      "new_sha": "21d9e2334b1d6afe6c097d9941ae1d63e398ec05",
+      "subject": "日更快照 2026-10-04T17:01Z",
+      "authored_utc": "2026-10-04T17:01:01Z"
+    },
+    {
+      "legacy_sha": "31ddb915f9cf3df1675d7606586fd8f8c983a22d",
+      "new_sha": "31ddb915f9cf3df1675d7606586fd8f8c983a22d",
+      "subject": "日更快照 2026-10-04T17:01Z",
+      "authored_utc": "2026-10-04T17:01:01Z"
+    },
+    {
+      "legacy_sha": "7a61ddd87cd1a8466867b810c3acc871977006bf",
+      "new_sha": "7a61ddd87cd1a8466867b810c3acc871977006bf",
+      "subject": "日更快照 2026-10-05T06:01Z",
+      "authored_utc": "2026-10-05T06:01:23Z"
+    },
+    {
+      "legacy_sha": "90465012bc8abf3b4530214b115cde334537f583",
+      "new_sha": "90465012bc8abf3b4530214b115cde334537f583",
+      "subject": "日更快照 2026-10-05T06:01Z",
+      "authored_utc": "2026-10-05T06:01:23Z"
+    },
+    {
+      "legacy_sha": "d7873399b4b688a04f3ecbbc405ed7d3f98c18ff",
+      "new_sha": "d7873399b4b688a04f3ecbbc405ed7d3f98c18ff",
+      "subject": "日更快照 2026-10-06T06:38Z",
+      "authored_utc": "2026-10-06T06:38:53Z"
+    },
+    {
+      "legacy_sha": "f47570e07148fb13cd6a30e903929d63adfe9241",
+      "new_sha": "f47570e07148fb13cd6a30e903929d63adfe9241",
+      "subject": "日更快照 2026-10-06T06:38Z",
+      "authored_utc": "2026-10-06T06:38:53Z"
+    },
+    {
+      "legacy_sha": "28438eef32e06a322bbd6bf6ea55073e1abbccf2",
+      "new_sha": "28438eef32e06a322bbd6bf6ea55073e1abbccf2",
+      "subject": "日更快照 2026-10-06T18:37Z",
+      "authored_utc": "2026-10-06T18:37:51Z"
+    },
+    {
+      "legacy_sha": "dc9344cd652264cd75d49b3aad1173c864e99f69",
+      "new_sha": "dc9344cd652264cd75d49b3aad1173c864e99f69",
+      "subject": "日更快照 2026-10-06T18:37Z",
+      "authored_utc": "2026-10-06T18:37:51Z"
+    },
+    {
+      "legacy_sha": "a18b53b216705d4531c1dddc54e180fd84801fcf",
+      "new_sha": "a18b53b216705d4531c1dddc54e180fd84801fcf",
+      "subject": "日更快照 2026-10-07T06:17Z",
+      "authored_utc": "2026-10-07T06:17:03Z"
+    },
+    {
+      "legacy_sha": "abb85d950852ef3fab6e5d8d1888aebd53619e60",
+      "new_sha": "abb85d950852ef3fab6e5d8d1888aebd53619e60",
+      "subject": "日更快照 2026-10-07T06:17Z",
+      "authored_utc": "2026-10-07T06:17:03Z"
+    },
+    {
+      "legacy_sha": "10ae6ee3b9810e77c6ef2314788a2092567c2953",
+      "new_sha": "10ae6ee3b9810e77c6ef2314788a2092567c2953",
+      "subject": "日更快照 2026-10-07T19:06Z",
+      "authored_utc": "2026-10-07T19:06:53Z"
+    },
+    {
+      "legacy_sha": "1e1d272e607f410ae6d2e44787a7dfa8b4235bb8",
+      "new_sha": "1e1d272e607f410ae6d2e44787a7dfa8b4235bb8",
+      "subject": "日更快照 2026-10-07T19:06Z",
+      "authored_utc": "2026-10-07T19:06:53Z"
+    },
+    {
+      "legacy_sha": "951b2933005c7fed6054742163ba04300d1bf08b",
+      "new_sha": "951b2933005c7fed6054742163ba04300d1bf08b",
+      "subject": "日更快照 2026-10-08T19:02Z",
+      "authored_utc": "2026-10-08T19:02:43Z"
+    },
+    {
+      "legacy_sha": "b93416c6569dfc4c9f707249b307fd04d2eac5ae",
+      "new_sha": "b93416c6569dfc4c9f707249b307fd04d2eac5ae",
+      "subject": "日更快照 2026-10-08T19:02Z",
+      "authored_utc": "2026-10-08T19:02:43Z"
+    },
+    {
+      "legacy_sha": "1b16f5de3a8e6025fc91aa6e976993e20f017996",
+      "new_sha": "1b16f5de3a8e6025fc91aa6e976993e20f017996",
+      "subject": "日更快照 2026-10-09T06:27Z",
+      "authored_utc": "2026-10-09T06:27:18Z"
+    },
+    {
+      "legacy_sha": "5bfefbbb6c779c5405f2ee0b9433e9b80ff3ac20",
+      "new_sha": "5bfefbbb6c779c5405f2ee0b9433e9b80ff3ac20",
+      "subject": "日更快照 2026-10-09T06:27Z",
+      "authored_utc": "2026-10-09T06:27:18Z"
+    },
+    {
+      "legacy_sha": "0f974508e35b598abeb6fcb4705398017aff52c4",
+      "new_sha": "0f974508e35b598abeb6fcb4705398017aff52c4",
+      "subject": "日更快照 2026-10-09T18:32Z",
+      "authored_utc": "2026-10-09T18:32:36Z"
+    },
+    {
+      "legacy_sha": "1197612e5b76d570be8b82c59dee3a417eb2f2d2",
+      "new_sha": "1197612e5b76d570be8b82c59dee3a417eb2f2d2",
+      "subject": "日更快照 2026-10-09T18:32Z",
+      "authored_utc": "2026-10-09T18:32:36Z"
+    },
+    {
+      "legacy_sha": "45de3c51010ba99c60431f3914809520ccf08d16",
+      "new_sha": "45de3c51010ba99c60431f3914809520ccf08d16",
+      "subject": "日更快照 2026-10-10T06:09Z",
+      "authored_utc": "2026-10-10T06:09:05Z"
+    },
+    {
+      "legacy_sha": "6372ee7754bf2b4d4563f7283547d5111b34050e",
+      "new_sha": "6372ee7754bf2b4d4563f7283547d5111b34050e",
+      "subject": "日更快照 2026-10-10T06:09Z",
+      "authored_utc": "2026-10-10T06:09:05Z"
+    },
+    {
+      "legacy_sha": "004371ea5426b29160f50f0d53734c48184ef76d",
+      "new_sha": "004371ea5426b29160f50f0d53734c48184ef76d",
+      "subject": "日更快照 2026-10-10T17:30Z",
+      "authored_utc": "2026-10-10T17:30:09Z"
+    },
+    {
+      "legacy_sha": "24d7968874371bee3f68659829a5454ad8d9cbba",
+      "new_sha": "24d7968874371bee3f68659829a5454ad8d9cbba",
+      "subject": "日更快照 2026-10-10T17:30Z",
+      "authored_utc": "2026-10-10T17:30:09Z"
+    },
+    {
+      "legacy_sha": "cead1032d73f6a56e0187264cdfe0d5b88d3cd1d",
+      "new_sha": "cead1032d73f6a56e0187264cdfe0d5b88d3cd1d",
+      "subject": "日更快照 2026-10-11T06:06Z",
+      "authored_utc": "2026-10-11T06:06:20Z"
+    },
+    {
+      "legacy_sha": "ea80b16220149ffb7fffaaf16f2f9d76c167bc6d",
+      "new_sha": "ea80b16220149ffb7fffaaf16f2f9d76c167bc6d",
+      "subject": "日更快照 2026-10-11T06:06Z",
+      "authored_utc": "2026-10-11T06:06:20Z"
+    },
+    {
+      "legacy_sha": "0d3c533dbd875a66c9a2249bc792d5c53ff3e876",
+      "new_sha": "0d3c533dbd875a66c9a2249bc792d5c53ff3e876",
+      "subject": "日更快照 2026-10-11T17:49Z",
+      "authored_utc": "2026-10-11T17:49:25Z"
+    },
+    {
+      "legacy_sha": "ba2f83cebd4d81a5724009dbe1d836bfa0f7c303",
+      "new_sha": "ba2f83cebd4d81a5724009dbe1d836bfa0f7c303",
+      "subject": "日更快照 2026-10-11T17:49Z",
+      "authored_utc": "2026-10-11T17:49:25Z"
+    },
+    {
+      "legacy_sha": "385962307c964c8e0ddfc60298b7cd3c5d6f8572",
+      "new_sha": "385962307c964c8e0ddfc60298b7cd3c5d6f8572",
+      "subject": "日更快照 2026-10-12T06:15Z",
+      "authored_utc": "2026-10-12T06:15:40Z"
+    },
+    {
+      "legacy_sha": "c1a997810504a1bab16e065870bc1d76ebe0db02",
+      "new_sha": "c1a997810504a1bab16e065870bc1d76ebe0db02",
+      "subject": "日更快照 2026-10-12T06:15Z",
+      "authored_utc": "2026-10-12T06:15:40Z"
+    },
+    {
+      "legacy_sha": "31c2510f04ee3979a977038236f2b5f505c695b8",
+      "new_sha": "31c2510f04ee3979a977038236f2b5f505c695b8",
+      "subject": "日更快照 2026-10-12T21:26Z",
+      "authored_utc": "2026-10-12T21:26:07Z"
+    },
+    {
+      "legacy_sha": "343e4d678043d61563502054f01602d49708a3ae",
+      "new_sha": "343e4d678043d61563502054f01602d49708a3ae",
+      "subject": "日更快照 2026-10-12T21:26Z",
+      "authored_utc": "2026-10-12T21:26:07Z"
+    },
+    {
+      "legacy_sha": "5f0665464f36f0197bd99758aea272bb477274eb",
+      "new_sha": "5f0665464f36f0197bd99758aea272bb477274eb",
+      "subject": "日更快照 2026-10-13T06:57Z",
+      "authored_utc": "2026-10-13T06:57:02Z"
+    },
+    {
+      "legacy_sha": "9647f1fe7b3474c708d82638be12e9248d1be77c",
+      "new_sha": "9647f1fe7b3474c708d82638be12e9248d1be77c",
+      "subject": "日更快照 2026-10-13T06:57Z",
+      "authored_utc": "2026-10-13T06:57:02Z"
+    },
+    {
+      "legacy_sha": "6dac9d74e4d3e3858ec6ceafab61e033e1d9ddce",
+      "new_sha": "6dac9d74e4d3e3858ec6ceafab61e033e1d9ddce",
+      "subject": "日更快照 2026-10-13T19:29Z",
+      "authored_utc": "2026-10-13T19:29:54Z"
+    },
+    {
+      "legacy_sha": "d0921873dbb56ffb632ae5e8f679f76d4f4add4a",
+      "new_sha": "d0921873dbb56ffb632ae5e8f679f76d4f4add4a",
+      "subject": "日更快照 2026-10-13T19:29Z",
+      "authored_utc": "2026-10-13T19:29:54Z"
+    },
+    {
+      "legacy_sha": "14b3ea0ba79d1f8d281d3d8ddb9e6f10ed17fed3",
+      "new_sha": "14b3ea0ba79d1f8d281d3d8ddb9e6f10ed17fed3",
+      "subject": "docs：需求清单 v0.8 —— §11 流程覆盖原则与断点地图、C19 源目录、C14 证伪导航扩展",
+      "authored_utc": "2026-10-14T05:08:10Z"
+    },
+    {
+      "legacy_sha": "dd2cc01e353fcf8cd14a669c5ec792f6c7f08d1b",
+      "new_sha": "dd2cc01e353fcf8cd14a669c5ec792f6c7f08d1b",
+      "subject": "docs：需求清单 v0.8 —— §11 流程覆盖原则与断点地图、C19 源目录、C14 证伪导航扩展",
+      "authored_utc": "2026-10-14T05:08:10Z"
+    },
+    {
+      "legacy_sha": "4df018fe1fab538698a2a7bada8583dd640255a4",
+      "new_sha": "4df018fe1fab538698a2a7bada8583dd640255a4",
+      "subject": "docs：T1-工具化设计 v2.2 —— §14 性能预案（触发式）+ §6/§11.3 压缩移交需求清单",
+      "authored_utc": "2026-10-14T05:25:35Z"
+    },
+    {
+      "legacy_sha": "b75547c0126432f5336db73fe153f1909146e00d",
+      "new_sha": "b75547c0126432f5336db73fe153f1909146e00d",
+      "subject": "docs：T1-工具化设计 v2.2 —— §14 性能预案（触发式）+ §6/§11.3 压缩移交需求清单",
+      "authored_utc": "2026-10-14T05:25:35Z"
+    },
+    {
+      "legacy_sha": "60272f9f1dc37b9ca1775b04328297615b0d389d",
+      "new_sha": "60272f9f1dc37b9ca1775b04328297615b0d389d",
+      "subject": "docs：T1-工具化设计 v2.2 —— §14.3 交互层护栏 + 卡顿防线地图",
+      "authored_utc": "2026-10-14T06:58:20Z"
+    },
+    {
+      "legacy_sha": "90b8f14d3cf96d67475de17e671fb0a9b15ee935",
+      "new_sha": "90b8f14d3cf96d67475de17e671fb0a9b15ee935",
+      "subject": "docs：T1-工具化设计 v2.2 —— §14.3 交互层护栏 + 卡顿防线地图",
+      "authored_utc": "2026-10-14T06:58:20Z"
+    },
+    {
+      "legacy_sha": "a5daef6dd24d79dc8166bfd1e485524f739e4a2a",
+      "new_sha": "a5daef6dd24d79dc8166bfd1e485524f739e4a2a",
+      "subject": "docs：需求清单 v0.9 —— C2 两层判定（链路健康≠数据健康）+ 内容降质语义；T1 §4.3 概念区分",
+      "authored_utc": "2026-10-14T07:05:15Z"
+    },
+    {
+      "legacy_sha": "e5c6779373b0f66690a817f170d86b76d9d10bf4",
+      "new_sha": "e5c6779373b0f66690a817f170d86b76d9d10bf4",
+      "subject": "docs：需求清单 v0.9 —— C2 两层判定（链路健康≠数据健康）+ 内容降质语义；T1 §4.3 概念区分",
+      "authored_utc": "2026-10-14T07:05:15Z"
+    },
+    {
+      "legacy_sha": "7df645b48d619d2e3d6bd94ed9c9fdbb4713cfde",
+      "new_sha": "7df645b48d619d2e3d6bd94ed9c9fdbb4713cfde",
+      "subject": "fix：C4 滞后剖面 ρ 标签——顶层绘制+组顶统一锚点+同层防撞+底色描边（根治叠字/遮挡）",
+      "authored_utc": "2026-10-14T08:08:38Z"
+    },
+    {
+      "legacy_sha": "fc5b343b09ac3740b0c7edb39c1cb01b2ebb4264",
+      "new_sha": "fc5b343b09ac3740b0c7edb39c1cb01b2ebb4264",
+      "subject": "fix：C4 滞后剖面 ρ 标签——顶层绘制+组顶统一锚点+同层防撞+底色描边（根治叠字/遮挡）",
+      "authored_utc": "2026-10-14T08:08:38Z"
+    },
+    {
+      "legacy_sha": "595c2bff2691407cbafda8474b413d2e33c92c5d",
+      "new_sha": "595c2bff2691407cbafda8474b413d2e33c92c5d",
+      "subject": "docs：需求清单 v0.10——落账首次外人视角走查反馈为 §11 断点①第一手证据",
+      "authored_utc": "2026-10-14T08:17:39Z"
+    },
+    {
+      "legacy_sha": "8e2bfaa34285a9a628ad8d2779dd27b5dcb9523f",
+      "new_sha": "8e2bfaa34285a9a628ad8d2779dd27b5dcb9523f",
+      "subject": "docs：需求清单 v0.10——落账首次外人视角走查反馈为 §11 断点①第一手证据",
+      "authored_utc": "2026-10-14T08:17:39Z"
+    },
+    {
+      "legacy_sha": "ac00548706fe5014eee4f3d5f9eb07872166a2b6",
+      "new_sha": "ac00548706fe5014eee4f3d5f9eb07872166a2b6",
+      "subject": "chore：新增 start-dashboard.bat 一键启动看板（双击启动+自动开浏览器）",
+      "authored_utc": "2026-10-14T08:17:40Z"
+    },
+    {
+      "legacy_sha": "b62d96c320394e3891e71e902c81669d7fe34040",
+      "new_sha": "b62d96c320394e3891e71e902c81669d7fe34040",
+      "subject": "chore：新增 start-dashboard.bat 一键启动看板（双击启动+自动开浏览器）",
+      "authored_utc": "2026-10-14T08:17:40Z"
+    },
+    {
+      "legacy_sha": "a52ba0d177f2372d56c2f04aa58870140ac599f7",
+      "new_sha": "a52ba0d177f2372d56c2f04aa58870140ac599f7",
+      "subject": "fix：移除 C4 ρ 标签描边补丁并登记图表标注设计红线（§6.6）——可读性由布局几何保证",
+      "authored_utc": "2026-10-14T08:34:17Z"
+    },
+    {
+      "legacy_sha": "bc86ca6ae2c741cdb9001dd9530ec933d2c33d08",
+      "new_sha": "bc86ca6ae2c741cdb9001dd9530ec933d2c33d08",
+      "subject": "fix：移除 C4 ρ 标签描边补丁并登记图表标注设计红线（§6.6）——可读性由布局几何保证",
+      "authored_utc": "2026-10-14T08:34:17Z"
+    },
+    {
+      "legacy_sha": "88c9847a7e4764573279d5259dc1369e8a74c20d",
+      "new_sha": "88c9847a7e4764573279d5259dc1369e8a74c20d",
+      "subject": "docs：需求清单 v0.12——新增 §12 加密防线设计（三把锁+一道闸 · 触发式）与两张加密地图，登记明文联网代码核查结论",
+      "authored_utc": "2026-10-14T09:40:08Z"
+    },
+    {
+      "legacy_sha": "fd5dfe20fc3d3d3e3bdd8934b01b531d3ebe1f2c",
+      "new_sha": "fd5dfe20fc3d3d3e3bdd8934b01b531d3ebe1f2c",
+      "subject": "docs：需求清单 v0.12——新增 §12 加密防线设计（三把锁+一道闸 · 触发式）与两张加密地图，登记明文联网代码核查结论",
+      "authored_utc": "2026-10-14T09:40:08Z"
+    },
+    {
+      "legacy_sha": "9a5b3e0953d27cfe24a33a8a6e59da60eb339267",
+      "new_sha": "9a5b3e0953d27cfe24a33a8a6e59da60eb339267",
+      "subject": "日更快照 2026-10-14T17:36Z",
+      "authored_utc": "2026-10-14T17:36:09Z"
+    },
+    {
+      "legacy_sha": "f7c164321e5554d582b3dd0de7d88b8d22a9cf3b",
+      "new_sha": "f7c164321e5554d582b3dd0de7d88b8d22a9cf3b",
+      "subject": "日更快照 2026-10-14T17:36Z",
+      "authored_utc": "2026-10-14T17:36:09Z"
+    },
+    {
+      "legacy_sha": "2847a15d1b75f686cb7caaad87745087d620e3e3",
+      "new_sha": "2847a15d1b75f686cb7caaad87745087d620e3e3",
+      "subject": "日更快照 2026-10-15T05:02Z",
+      "authored_utc": "2026-10-15T05:02:19Z"
+    },
+    {
+      "legacy_sha": "50dfcdd066a7ab839a8617c8e46fa1e7ab67f839",
+      "new_sha": "50dfcdd066a7ab839a8617c8e46fa1e7ab67f839",
+      "subject": "日更快照 2026-10-15T05:02Z",
+      "authored_utc": "2026-10-15T05:02:19Z"
+    },
+    {
+      "legacy_sha": "89df92d12e15d19cac6d3d8bfeeb92ddbf387212",
+      "new_sha": "89df92d12e15d19cac6d3d8bfeeb92ddbf387212",
+      "subject": "docs：新增 laya（非自回归决策引擎）调研记录——仅事实锚定与适配分析，未决定",
+      "authored_utc": "2026-10-15T13:14:02Z"
+    },
+    {
+      "legacy_sha": "e8285dee0f50ce1b392b43f2e708bbbc62fe9b3a",
+      "new_sha": "e8285dee0f50ce1b392b43f2e708bbbc62fe9b3a",
+      "subject": "docs：新增 laya（非自回归决策引擎）调研记录——仅事实锚定与适配分析，未决定",
+      "authored_utc": "2026-10-15T13:14:02Z"
+    },
+    {
+      "legacy_sha": "56c41e8bdc0af93c656e0136f93fd8138e2a481e",
+      "new_sha": "56c41e8bdc0af93c656e0136f93fd8138e2a481e",
+      "subject": "feat：T1 达成30天里程碑自动开issue触发器（去重只开一张，防静默错过）+ §13.5 登记运维事件",
+      "authored_utc": "2026-10-15T13:29:41Z"
+    },
+    {
+      "legacy_sha": "95383b96742fe49efc239434c6dcee53d55a460c",
+      "new_sha": "95383b96742fe49efc239434c6dcee53d55a460c",
+      "subject": "feat：T1 达成30天里程碑自动开issue触发器（去重只开一张，防静默错过）+ §13.5 登记运维事件",
+      "authored_utc": "2026-10-15T13:29:41Z"
+    },
+    {
+      "legacy_sha": "94e7aff5f0f67882a8b43e8a554a8e13c43effea",
+      "new_sha": "94e7aff5f0f67882a8b43e8a554a8e13c43effea",
+      "subject": "日更快照 2026-10-15T13:33Z",
+      "authored_utc": "2026-10-15T13:33:38Z"
+    },
+    {
+      "legacy_sha": "dddaa46139bef314bee2067eb49030dd413acd27",
+      "new_sha": "dddaa46139bef314bee2067eb49030dd413acd27",
+      "subject": "日更快照 2026-10-15T13:33Z",
+      "authored_utc": "2026-10-15T13:33:38Z"
+    },
+    {
+      "legacy_sha": "950db230884c10a1df4ead82e94a97bf7078f3bc",
+      "new_sha": "950db230884c10a1df4ead82e94a97bf7078f3bc",
+      "subject": "feat：C14 证伪导航落地链详情页（断点②收口——结构化解读+下一步选项，展示层零计算）+ 需求清单 v0.13 补账 §8.7 本地文件接入三通道",
+      "authored_utc": "2026-10-15T13:34:21Z"
+    },
+    {
+      "legacy_sha": "f05c9fe5331e10ef2f0a7fdbceccc4aaf7ab72c6",
+      "new_sha": "f05c9fe5331e10ef2f0a7fdbceccc4aaf7ab72c6",
+      "subject": "feat：C14 证伪导航落地链详情页（断点②收口——结构化解读+下一步选项，展示层零计算）+ 需求清单 v0.13 补账 §8.7 本地文件接入三通道",
+      "authored_utc": "2026-10-15T13:34:21Z"
+    },
+    {
+      "legacy_sha": "4d587811284eb8d58d76b3d884be02a48dee01c1",
+      "new_sha": "4d587811284eb8d58d76b3d884be02a48dee01c1",
+      "subject": "docs：需求清单格式规范化（表格对齐+转义符统一）+ 标题简化",
+      "authored_utc": "2026-10-15T13:40:24Z"
+    },
+    {
+      "legacy_sha": "916d8b70136daac4b009d499d26248e3fbecf0fc",
+      "new_sha": "916d8b70136daac4b009d499d26248e3fbecf0fc",
+      "subject": "docs：需求清单格式规范化（表格对齐+转义符统一）+ 标题简化",
+      "authored_utc": "2026-10-15T13:40:24Z"
+    },
+    {
+      "legacy_sha": "3caeea24eb2f3443d9262c7cfa32baff6e2fdeea",
+      "new_sha": "3caeea24eb2f3443d9262c7cfa32baff6e2fdeea",
+      "subject": "日更快照 2026-10-15T17:21Z",
+      "authored_utc": "2026-10-15T17:21:30Z"
+    },
+    {
+      "legacy_sha": "f2d66446631816c3873d93b5377e6eaf96019b6f",
+      "new_sha": "f2d66446631816c3873d93b5377e6eaf96019b6f",
+      "subject": "日更快照 2026-10-15T17:21Z",
+      "authored_utc": "2026-10-15T17:21:30Z"
+    },
+    {
+      "legacy_sha": "6c29cdf980358bc3dadac91e03ef68df6dccbac5",
+      "new_sha": "6c29cdf980358bc3dadac91e03ef68df6dccbac5",
+      "subject": "日更快照 2026-10-16T04:46Z",
+      "authored_utc": "2026-10-16T04:46:36Z"
+    },
+    {
+      "legacy_sha": "8ec35db2edbd6ee8c351aa12bf6f3156270f6093",
+      "new_sha": "8ec35db2edbd6ee8c351aa12bf6f3156270f6093",
+      "subject": "日更快照 2026-10-16T04:46Z",
+      "authored_utc": "2026-10-16T04:46:36Z"
+    },
+    {
+      "legacy_sha": "b9b29d99125754b337c865d5463956e867099535",
+      "new_sha": "b9b29d99125754b337c865d5463956e867099535",
+      "subject": "日更快照 2026-10-16T16:56Z",
+      "authored_utc": "2026-10-16T16:56:58Z"
+    },
+    {
+      "legacy_sha": "da569bba2b2ac4a39f80258684dab21fe7b80e99",
+      "new_sha": "da569bba2b2ac4a39f80258684dab21fe7b80e99",
+      "subject": "日更快照 2026-10-16T16:56Z",
+      "authored_utc": "2026-10-16T16:56:58Z"
+    },
+    {
+      "legacy_sha": "0f76f0e3aedbf5b72162f27a7d03215ca502c9dd",
+      "new_sha": "0f76f0e3aedbf5b72162f27a7d03215ca502c9dd",
+      "subject": "日更快照 2026-10-17T04:48Z",
+      "authored_utc": "2026-10-17T04:48:00Z"
+    },
+    {
+      "legacy_sha": "7af4e68258410a341e2e28d54531a6626bf928bf",
+      "new_sha": "7af4e68258410a341e2e28d54531a6626bf928bf",
+      "subject": "日更快照 2026-10-17T04:48Z",
+      "authored_utc": "2026-10-17T04:48:00Z"
+    },
+    {
+      "legacy_sha": "33fbdd87ff452c508becd3f9282223a431c7ade2",
+      "new_sha": "33fbdd87ff452c508becd3f9282223a431c7ade2",
+      "subject": "日更快照 2026-10-17T15:57Z",
+      "authored_utc": "2026-10-17T15:57:41Z"
+    },
+    {
+      "legacy_sha": "eb848d0eb767ed4eb9c3c017525d1f08f92cc2f6",
+      "new_sha": "eb848d0eb767ed4eb9c3c017525d1f08f92cc2f6",
+      "subject": "日更快照 2026-10-17T15:57Z",
+      "authored_utc": "2026-10-17T15:57:41Z"
+    },
+    {
+      "legacy_sha": "0e84857f07007d5486cb9403841855a54428ab9b",
+      "new_sha": "0e84857f07007d5486cb9403841855a54428ab9b",
+      "subject": "日更快照 2026-10-18T04:52Z",
+      "authored_utc": "2026-10-18T04:52:55Z"
+    },
+    {
+      "legacy_sha": "2e01befdabbf17598f7fe89b854396b439158b33",
+      "new_sha": "2e01befdabbf17598f7fe89b854396b439158b33",
+      "subject": "日更快照 2026-10-18T04:52Z",
+      "authored_utc": "2026-10-18T04:52:55Z"
+    },
+    {
+      "legacy_sha": "9a49e6d86d6879e8bbd6110c127e9099d5c0159c",
+      "new_sha": "9a49e6d86d6879e8bbd6110c127e9099d5c0159c",
+      "subject": "feat：启动动画（Figma Make 导出包）入库——loading/延长态/循环三模式+reduced-motion 修复+字体自托管 + docs：新增暂缓决策记录（哲学合理·工程暂否类决策归档）",
+      "authored_utc": "2026-10-18T06:30:25Z"
+    },
+    {
+      "legacy_sha": "f21131b678275ebc2b77214c554d99496df920f2",
+      "new_sha": "f21131b678275ebc2b77214c554d99496df920f2",
+      "subject": "feat: add startup intro animation + docs: record deferred-decision log",
+      "authored_utc": "2026-10-18T06:30:25Z"
+    },
+    {
+      "legacy_sha": "59204f4ac31a8510d2b028af6f26807d8257dde8",
+      "new_sha": "59204f4ac31a8510d2b028af6f26807d8257dde8",
+      "subject": "chore: ignore local scratch notes + track AI commit-message rules",
+      "authored_utc": "2026-10-18T06:47:20Z"
+    },
+    {
+      "legacy_sha": "6a04018beb5f245943296782aa32b0fe0e379f09",
+      "new_sha": "6a04018beb5f245943296782aa32b0fe0e379f09",
+      "subject": "chore: ignore local scratch notes + track AI commit-message rules",
+      "authored_utc": "2026-10-18T06:47:20Z"
+    },
+    {
+      "legacy_sha": "0116f50027b29dcfa24c7dffdf209aff4b92e228",
+      "new_sha": "0116f50027b29dcfa24c7dffdf209aff4b92e228",
+      "subject": "docs: register section 13 startup intro integration decisions",
+      "authored_utc": "2026-10-18T07:25:54Z"
+    },
+    {
+      "legacy_sha": "91bdcaf2df837d56acbca83d535764859b4bcf99",
+      "new_sha": "91bdcaf2df837d56acbca83d535764859b4bcf99",
+      "subject": "docs: register section 13 startup intro integration decisions",
+      "authored_utc": "2026-10-18T07:25:54Z"
+    },
+    {
+      "legacy_sha": "0f66c3357afb0c392a73f844292fb9c0a1017c6e",
+      "new_sha": "0f66c3357afb0c392a73f844292fb9c0a1017c6e",
+      "subject": "feat: integrate startup intro into dashboard as front layer",
+      "authored_utc": "2026-10-18T07:26:06Z"
+    },
+    {
+      "legacy_sha": "54e9023784db651dc1709ad40b33b2d3cb1d23d4",
+      "new_sha": "54e9023784db651dc1709ad40b33b2d3cb1d23d4",
+      "subject": "feat: integrate startup intro into dashboard as front layer",
+      "authored_utc": "2026-10-18T07:26:06Z"
+    },
+    {
+      "legacy_sha": "5d083f0f8d2ed43ef3b059456a130fd815097b56",
+      "new_sha": "5d083f0f8d2ed43ef3b059456a130fd815097b56",
+      "subject": "日更快照 2026-10-18T16:09Z",
+      "authored_utc": "2026-10-18T16:09:14Z"
+    },
+    {
+      "legacy_sha": "621285c0160d8b027ef04c982426eb47bce461a0",
+      "new_sha": "621285c0160d8b027ef04c982426eb47bce461a0",
+      "subject": "日更快照 2026-10-18T16:09Z",
+      "authored_utc": "2026-10-18T16:09:14Z"
+    },
+    {
+      "legacy_sha": "263db51de5014ac6b061fe1f1745cd5a2c42becd",
+      "new_sha": "263db51de5014ac6b061fe1f1745cd5a2c42becd",
+      "subject": "日更快照 2026-10-19T05:00Z",
+      "authored_utc": "2026-10-19T05:00:52Z"
+    },
+    {
+      "legacy_sha": "c86fb1d9d25b8611d8c9fdb8ab97627f45b8396f",
+      "new_sha": "c86fb1d9d25b8611d8c9fdb8ab97627f45b8396f",
+      "subject": "日更快照 2026-10-19T05:00Z",
+      "authored_utc": "2026-10-19T05:00:52Z"
+    },
+    {
+      "legacy_sha": "da349d0b6b6e2cc5a53fc2eec98bdb060ddc0304",
+      "new_sha": "da349d0b6b6e2cc5a53fc2eec98bdb060ddc0304",
+      "subject": "chore：.gitignore 补拦 .env 系列（未来保险，防环境变量文件误入库）",
+      "authored_utc": "2026-10-19T15:55:48Z"
+    },
+    {
+      "legacy_sha": "e07b403b3a9e32ec9fb571271da7958a6b3c0915",
+      "new_sha": "e07b403b3a9e32ec9fb571271da7958a6b3c0915",
+      "subject": "chore：.gitignore 补拦 .env 系列（未来保险，防环境变量文件误入库）",
+      "authored_utc": "2026-10-19T15:55:48Z"
+    },
+    {
+      "legacy_sha": "3ab322c2c810fc553662aed54a2bf3678a7c69d2",
+      "new_sha": "3ab322c2c810fc553662aed54a2bf3678a7c69d2",
+      "subject": "docs：需求清单 v0.14——§12.5 增核心资产/公开暴露面隔离登记（架构自带，触发式三项红线）",
+      "authored_utc": "2026-10-19T15:55:50Z"
+    },
+    {
+      "legacy_sha": "6eb2396d2923c878a76d9043795f4d1fef63f24d",
+      "new_sha": "6eb2396d2923c878a76d9043795f4d1fef63f24d",
+      "subject": "docs：需求清单 v0.14——§12.5 增核心资产/公开暴露面隔离登记（架构自带，触发式三项红线）",
+      "authored_utc": "2026-10-19T15:55:50Z"
+    },
+    {
+      "legacy_sha": "38571552c43bd9b5dae9dfe1af7f9f01d8797132",
+      "new_sha": "38571552c43bd9b5dae9dfe1af7f9f01d8797132",
+      "subject": "日更快照 2026-10-19T18:52Z",
+      "authored_utc": "2026-10-19T18:52:14Z"
+    },
+    {
+      "legacy_sha": "918c008fe7c8ccfde9c03eefc058c0b2fbbc186a",
+      "new_sha": "918c008fe7c8ccfde9c03eefc058c0b2fbbc186a",
+      "subject": "日更快照 2026-10-19T18:52Z",
+      "authored_utc": "2026-10-19T18:52:14Z"
+    },
+    {
+      "legacy_sha": "72990f6f1e28fb0454dc11576f316aec9d335339",
+      "new_sha": "72990f6f1e28fb0454dc11576f316aec9d335339",
+      "subject": "日更快照 2026-10-20T05:04Z",
+      "authored_utc": "2026-10-20T05:04:59Z"
+    },
+    {
+      "legacy_sha": "b9c2311e9055da9906b02eb7d344d1e120ec6809",
+      "new_sha": "b9c2311e9055da9906b02eb7d344d1e120ec6809",
+      "subject": "日更快照 2026-10-20T05:04Z",
+      "authored_utc": "2026-10-20T05:04:59Z"
+    },
+    {
+      "legacy_sha": "140b91c398a064599eddc226d6956274c7744ca9",
+      "new_sha": "140b91c398a064599eddc226d6956274c7744ca9",
+      "subject": "docs：需求清单 v0.15——§12.1 存储锁实施时点补排他限定（密码功能锁阶段二 Tauri 壳，无浏览器实现）",
+      "authored_utc": "2026-10-20T14:00:40Z"
+    },
+    {
+      "legacy_sha": "99bf485b5866572706d22ce79b6a9ab7c1d1dd5d",
+      "new_sha": "99bf485b5866572706d22ce79b6a9ab7c1d1dd5d",
+      "subject": "docs：需求清单 v0.15——§12.1 存储锁实施时点补排他限定（密码功能锁阶段二 Tauri 壳，无浏览器实现）",
+      "authored_utc": "2026-10-20T14:00:40Z"
+    },
+    {
+      "legacy_sha": "523b5de29186fcd4303a47e239f150ece36e8f63",
+      "new_sha": "523b5de29186fcd4303a47e239f150ece36e8f63",
+      "subject": "日更快照 2026-10-20T17:31Z",
+      "authored_utc": "2026-10-20T17:31:11Z"
+    },
+    {
+      "legacy_sha": "f99975b85d715392641906899528087211da0674",
+      "new_sha": "f99975b85d715392641906899528087211da0674",
+      "subject": "日更快照 2026-10-20T17:31Z",
+      "authored_utc": "2026-10-20T17:31:11Z"
+    },
+    {
+      "legacy_sha": "791ba981723742314e31e930f17c0687203ebf41",
+      "new_sha": "791ba981723742314e31e930f17c0687203ebf41",
+      "subject": "日更快照 2026-10-21T05:05Z",
+      "authored_utc": "2026-10-21T05:05:06Z"
+    },
+    {
+      "legacy_sha": "dfc500f86a2f5c96ccae10ceeb28efde1515ccab",
+      "new_sha": "dfc500f86a2f5c96ccae10ceeb28efde1515ccab",
+      "subject": "日更快照 2026-10-21T05:05Z",
+      "authored_utc": "2026-10-21T05:05:06Z"
+    },
+    {
+      "legacy_sha": "2e4544e29d0e762343a6f3d56f337e7c9f4fb491",
+      "new_sha": "2e4544e29d0e762343a6f3d56f337e7c9f4fb491",
+      "subject": "日更快照 2026-10-21T17:39Z",
+      "authored_utc": "2026-10-21T17:39:14Z"
+    },
+    {
+      "legacy_sha": "d9d22220ee5f88b6e9263d11eac5fd8ecefffad2",
+      "new_sha": "d9d22220ee5f88b6e9263d11eac5fd8ecefffad2",
+      "subject": "日更快照 2026-10-21T17:39Z",
+      "authored_utc": "2026-10-21T17:39:14Z"
+    },
+    {
+      "legacy_sha": "b45b46ffa489cbce22523144ca596a4570e71b7b",
+      "new_sha": "b45b46ffa489cbce22523144ca596a4570e71b7b",
+      "subject": "日更快照 2026-10-22T05:12Z",
+      "authored_utc": "2026-10-22T05:12:00Z"
+    },
+    {
+      "legacy_sha": "eb4f103979070dcfef3cae6b80310c58e6474621",
+      "new_sha": "eb4f103979070dcfef3cae6b80310c58e6474621",
+      "subject": "日更快照 2026-10-22T05:12Z",
+      "authored_utc": "2026-10-22T05:12:00Z"
+    },
+    {
+      "legacy_sha": "52266bf48d9351fdc2c8ceadada96e16421db992",
+      "new_sha": "52266bf48d9351fdc2c8ceadada96e16421db992",
+      "subject": "日更快照 2026-10-22T17:36Z",
+      "authored_utc": "2026-10-22T17:36:02Z"
+    },
+    {
+      "legacy_sha": "872911d1446779be569ea883eb921f010a5cb90b",
+      "new_sha": "872911d1446779be569ea883eb921f010a5cb90b",
+      "subject": "日更快照 2026-10-22T17:36Z",
+      "authored_utc": "2026-10-22T17:36:02Z"
+    },
+    {
+      "legacy_sha": "789e65dbf9e4b0d4d5a5d2cafea10e40d1350bb0",
+      "new_sha": "789e65dbf9e4b0d4d5a5d2cafea10e40d1350bb0",
+      "subject": "日更快照 2026-10-23T05:10Z",
+      "authored_utc": "2026-10-23T05:10:32Z"
+    },
+    {
+      "legacy_sha": "fbbf6ea736f4564776343638fc6932095640e650",
+      "new_sha": "fbbf6ea736f4564776343638fc6932095640e650",
+      "subject": "日更快照 2026-10-23T05:10Z",
+      "authored_utc": "2026-10-23T05:10:32Z"
+    },
+    {
+      "legacy_sha": "90654b34c7e02165164eeab697fca03ef3402374",
+      "new_sha": "90654b34c7e02165164eeab697fca03ef3402374",
+      "subject": "日更快照 2026-10-23T17:26Z",
+      "authored_utc": "2026-10-23T17:26:14Z"
+    },
+    {
+      "legacy_sha": "b8e24a2aadac4d0b181ba55dd1a868cab663ced1",
+      "new_sha": "b8e24a2aadac4d0b181ba55dd1a868cab663ced1",
+      "subject": "日更快照 2026-10-23T17:26Z",
+      "authored_utc": "2026-10-23T17:26:14Z"
+    },
+    {
+      "legacy_sha": "c4283003718cf5d65bef716b5db4b742ea2044e3",
+      "new_sha": "c4283003718cf5d65bef716b5db4b742ea2044e3",
+      "subject": "日更快照 2026-10-24T04:53Z",
+      "authored_utc": "2026-10-24T04:53:31Z"
+    },
+    {
+      "legacy_sha": "c8d07cd5ae615afe05408bb8337ef70e36189c64",
+      "new_sha": "c8d07cd5ae615afe05408bb8337ef70e36189c64",
+      "subject": "日更快照 2026-10-24T04:53Z",
+      "authored_utc": "2026-10-24T04:53:31Z"
+    },
+    {
+      "legacy_sha": "98bf2083f2c74e2729333e998899ff6d2f00e572",
+      "new_sha": "98bf2083f2c74e2729333e998899ff6d2f00e572",
+      "subject": "日更快照 2026-10-24T16:15Z",
+      "authored_utc": "2026-10-24T16:15:13Z"
+    },
+    {
+      "legacy_sha": "eef7a87ac295cf5f9a7e742c75810fedc2907740",
+      "new_sha": "eef7a87ac295cf5f9a7e742c75810fedc2907740",
+      "subject": "日更快照 2026-10-24T16:15Z",
+      "authored_utc": "2026-10-24T16:15:13Z"
+    },
+    {
+      "legacy_sha": "881681d28fc42c6888faa409016f992e0d214518",
+      "new_sha": "881681d28fc42c6888faa409016f992e0d214518",
+      "subject": "日更快照 2026-10-25T05:02Z",
+      "authored_utc": "2026-10-25T05:02:54Z"
+    },
+    {
+      "legacy_sha": "d57f92a7484c833f95c49d1f10fac54a2fbaf244",
+      "new_sha": "d57f92a7484c833f95c49d1f10fac54a2fbaf244",
+      "subject": "日更快照 2026-10-25T05:02Z",
+      "authored_utc": "2026-10-25T05:02:54Z"
+    },
+    {
+      "legacy_sha": "02d4bfb879bbc4ed1a1ce1cdf20af9ee4561480a",
+      "new_sha": "02d4bfb879bbc4ed1a1ce1cdf20af9ee4561480a",
+      "subject": "日更快照 2026-10-25T16:47Z",
+      "authored_utc": "2026-10-25T16:47:00Z"
+    },
+    {
+      "legacy_sha": "55172a6cb1de37b0d68aaa92e709ae2c7d84f245",
+      "new_sha": "55172a6cb1de37b0d68aaa92e709ae2c7d84f245",
+      "subject": "日更快照 2026-10-25T16:47Z",
+      "authored_utc": "2026-10-25T16:47:00Z"
+    },
+    {
+      "legacy_sha": "26e88b8325fedb51bb2a27e3ce85f963b61fb278",
+      "new_sha": "26e88b8325fedb51bb2a27e3ce85f963b61fb278",
+      "subject": "日更快照 2026-10-26T05:04Z",
+      "authored_utc": "2026-10-26T05:04:16Z"
+    },
+    {
+      "legacy_sha": "e1c50a3fb2c4f8bef9ff32abd83943d8e42fc19c",
+      "new_sha": "e1c50a3fb2c4f8bef9ff32abd83943d8e42fc19c",
+      "subject": "日更快照 2026-10-26T05:04Z",
+      "authored_utc": "2026-10-26T05:04:16Z"
+    },
+    {
+      "legacy_sha": "78c69526aa5ade7f403c93450a7cdf742165801e",
+      "new_sha": "78c69526aa5ade7f403c93450a7cdf742165801e",
+      "subject": "feat: lead-source registry + dep guard + docs: architecture audit",
+      "authored_utc": "2026-10-26T07:12:16Z"
+    },
+    {
+      "legacy_sha": "af1caed004e821f01cd5cff722e764a5f1f26e54",
+      "new_sha": "af1caed004e821f01cd5cff722e764a5f1f26e54",
+      "subject": "feat: lead-source registry + dep guard + docs: architecture audit",
+      "authored_utc": "2026-10-26T07:12:16Z"
+    },
+    {
+      "legacy_sha": "c65f46a391a426f1ef218c4135cc07e74f27aed7",
+      "new_sha": "c65f46a391a426f1ef218c4135cc07e74f27aed7",
+      "subject": "日更快照 2026-10-26T07:17Z",
+      "authored_utc": "2026-10-26T07:17:13Z"
+    },
+    {
+      "legacy_sha": "deb3356f726de4e29443b766cd01ecba6dbb3cdb",
+      "new_sha": "deb3356f726de4e29443b766cd01ecba6dbb3cdb",
+      "subject": "日更快照 2026-10-26T07:17Z",
+      "authored_utc": "2026-10-26T07:17:13Z"
+    },
+    {
+      "legacy_sha": "76bb24699901dc181ac1a247628e5110b4924e91",
+      "new_sha": "76bb24699901dc181ac1a247628e5110b4924e91",
+      "subject": "docs: audit round-2 + peer-product pitfall research",
+      "authored_utc": "2026-10-26T07:35:40Z"
+    },
+    {
+      "legacy_sha": "954ff777d8de44045df0f844dd56e441a2d7880d",
+      "new_sha": "954ff777d8de44045df0f844dd56e441a2d7880d",
+      "subject": "docs: audit round-2 + peer-product pitfall research",
+      "authored_utc": "2026-10-26T07:35:40Z"
+    },
+    {
+      "legacy_sha": "5d5dc175be028702e5b1355462b3853c1014345d",
+      "new_sha": "5d5dc175be028702e5b1355462b3853c1014345d",
+      "subject": "docs: arch relation diagrams + register P8-P11",
+      "authored_utc": "2026-10-26T08:45:47Z"
+    },
+    {
+      "legacy_sha": "a76055a4e36385a407182560c0c403b5c84b9a85",
+      "new_sha": "a76055a4e36385a407182560c0c403b5c84b9a85",
+      "subject": "docs: arch relation diagrams + register P8-P11",
+      "authored_utc": "2026-10-26T08:45:47Z"
+    },
+    {
+      "legacy_sha": "b142f7e2e19a7fb0645c026d4df7b496906c3597",
+      "new_sha": "b142f7e2e19a7fb0645c026d4df7b496906c3597",
+      "subject": "docs: register D5 settlement loop + restructure research doc",
+      "authored_utc": "2026-10-26T09:28:13Z"
+    },
+    {
+      "legacy_sha": "baccd9f28dc5649c555590da99d471e44183437b",
+      "new_sha": "baccd9f28dc5649c555590da99d471e44183437b",
+      "subject": "docs: register D5 settlement loop + restructure research doc",
+      "authored_utc": "2026-10-26T09:28:13Z"
+    },
+    {
+      "legacy_sha": "72e9532dce4b432ae8af1563079c6d8e0e5115ac",
+      "new_sha": "72e9532dce4b432ae8af1563079c6d8e0e5115ac",
+      "subject": "docs: logic audit + D6-D9 decisions",
+      "authored_utc": "2026-10-26T16:36:24Z"
+    },
+    {
+      "legacy_sha": "c342efbc03bf96b50ad035b3227915c1f376b78b",
+      "new_sha": "c342efbc03bf96b50ad035b3227915c1f376b78b",
+      "subject": "docs: logic audit + D6-D9 decisions",
+      "authored_utc": "2026-10-26T16:36:24Z"
+    },
+    {
+      "legacy_sha": "04cb0bdd853731aae84e16bd47f61f45cff91bc5",
+      "new_sha": "04cb0bdd853731aae84e16bd47f61f45cff91bc5",
+      "subject": "docs: restructure research docs, remove redundant narrative",
+      "authored_utc": "2026-10-26T16:55:48Z"
+    },
+    {
+      "legacy_sha": "2b230e0fb29fdcaee9bbfd78b21b960a7db3b37e",
+      "new_sha": "2b230e0fb29fdcaee9bbfd78b21b960a7db3b37e",
+      "subject": "docs: restructure research docs, remove redundant narrative",
+      "authored_utc": "2026-10-26T16:55:48Z"
+    },
+    {
+      "legacy_sha": "3ba0e1179fffdd56b2ec29f6b3bbddf79fa5d08d",
+      "new_sha": "3ba0e1179fffdd56b2ec29f6b3bbddf79fa5d08d",
+      "subject": "docs: approve D4/D6/D7, defer D8, note D9 reuse path",
+      "authored_utc": "2026-10-26T17:13:37Z"
+    },
+    {
+      "legacy_sha": "64bb7ba202a576f9bd0904e2a03c6d47114dc36b",
+      "new_sha": "64bb7ba202a576f9bd0904e2a03c6d47114dc36b",
+      "subject": "docs: approve D4/D6/D7, defer D8, note D9 reuse path",
+      "authored_utc": "2026-10-26T17:13:37Z"
+    },
+    {
+      "legacy_sha": "4c3e927bbc988bcd78c987b95562fbb655a5923b",
+      "new_sha": "4c3e927bbc988bcd78c987b95562fbb655a5923b",
+      "subject": "日更快照 2026-10-26T18:53Z",
+      "authored_utc": "2026-10-26T18:53:30Z"
+    },
+    {
+      "legacy_sha": "795635168374563d8ce8ac9896aa225f1d0093bb",
+      "new_sha": "795635168374563d8ce8ac9896aa225f1d0093bb",
+      "subject": "日更快照 2026-10-26T18:53Z",
+      "authored_utc": "2026-10-26T18:53:30Z"
+    },
+    {
+      "legacy_sha": "00882b219a2505bbd4844e7b68adbfef250eb904",
+      "new_sha": "00882b219a2505bbd4844e7b68adbfef250eb904",
+      "subject": "日更快照 2026-10-27T05:22Z",
+      "authored_utc": "2026-10-27T05:22:42Z"
+    },
+    {
+      "legacy_sha": "e5154a50f9767eb5ee7f891e9212dcbbbd2fd50a",
+      "new_sha": "e5154a50f9767eb5ee7f891e9212dcbbbd2fd50a",
+      "subject": "日更快照 2026-10-27T05:22Z",
+      "authored_utc": "2026-10-27T05:22:42Z"
+    },
+    {
+      "legacy_sha": "24cd47f3f568c6b076c8b76a58b0ae58ea6016a3",
+      "new_sha": "24cd47f3f568c6b076c8b76a58b0ae58ea6016a3",
+      "subject": "日更快照 2026-10-27T18:15Z",
+      "authored_utc": "2026-10-27T18:15:17Z"
+    },
+    {
+      "legacy_sha": "9cd3ada7af325398625940a5f6903c39ea6cb211",
+      "new_sha": "9cd3ada7af325398625940a5f6903c39ea6cb211",
+      "subject": "日更快照 2026-10-27T18:15Z",
+      "authored_utc": "2026-10-27T18:15:17Z"
+    },
+    {
+      "legacy_sha": "3bede6f7072f7a3396b37d9f148aaa9c758c5888",
+      "new_sha": "3bede6f7072f7a3396b37d9f148aaa9c758c5888",
+      "subject": "chore: add CI tests, requirements.txt + docs: align M3 and T2 status",
+      "authored_utc": "2026-10-27T18:57:42Z"
+    },
+    {
+      "legacy_sha": "a6f428d6a8fc31e2591dd64b727f911d41ce0863",
+      "new_sha": "a6f428d6a8fc31e2591dd64b727f911d41ce0863",
+      "subject": "chore: add CI tests, requirements.txt + docs: align M3 and T2 status",
+      "authored_utc": "2026-10-27T18:57:42Z"
+    },
+    {
+      "legacy_sha": "2798098bbc995c4c768f35e524b631cbd3806666",
+      "new_sha": "2798098bbc995c4c768f35e524b631cbd3806666",
+      "subject": "test: add docs consistency guard + docs: log D13 state ruling",
+      "authored_utc": "2026-10-27T19:15:06Z"
+    },
+    {
+      "legacy_sha": "6a6afd11a4911ca081d9b7373aa24024b18b9b9c",
+      "new_sha": "6a6afd11a4911ca081d9b7373aa24024b18b9b9c",
+      "subject": "test: add docs consistency guard + docs: log D13 state ruling",
+      "authored_utc": "2026-10-27T19:15:06Z"
+    },
+    {
+      "legacy_sha": "1bc0365336ef2c380ab50aa33ccd2bdc1aa25a04",
+      "new_sha": "1bc0365336ef2c380ab50aa33ccd2bdc1aa25a04",
+      "subject": "docs: register E9 runtime-state observation as triggered item",
+      "authored_utc": "2026-10-27T19:28:38Z"
+    },
+    {
+      "legacy_sha": "6ef694f3431c142d0cd0ccc93183a4e5e5922ee5",
+      "new_sha": "6ef694f3431c142d0cd0ccc93183a4e5e5922ee5",
+      "subject": "docs: register E9 runtime-state observation as triggered item",
+      "authored_utc": "2026-10-27T19:28:38Z"
+    },
+    {
+      "legacy_sha": "00ae2052db29f2d6ec7eb69b8b0eb026efd9e825",
+      "new_sha": "00ae2052db29f2d6ec7eb69b8b0eb026efd9e825",
+      "subject": "docs: sync C1 state count and downgrade E9 to pending",
+      "authored_utc": "2026-10-27T19:36:28Z"
+    },
+    {
+      "legacy_sha": "6a36baae4e2475e6b2be5f2b35bfb25b304e329b",
+      "new_sha": "6a36baae4e2475e6b2be5f2b35bfb25b304e329b",
+      "subject": "docs: sync C1 state count and downgrade E9 to pending",
+      "authored_utc": "2026-10-27T19:36:28Z"
+    },
+    {
+      "legacy_sha": "3a5b3c0295d2a2bbc94aba30c1416cf698d0b67e",
+      "new_sha": "3a5b3c0295d2a2bbc94aba30c1416cf698d0b67e",
+      "subject": "fix: ship M0 fixtures + docs: align C1 to six states",
+      "authored_utc": "2026-10-27T20:21:04Z"
+    },
+    {
+      "legacy_sha": "fe66b129c5477fba2d15b06b65b01f4ba6bddd1e",
+      "new_sha": "fe66b129c5477fba2d15b06b65b01f4ba6bddd1e",
+      "subject": "fix: ship M0 fixtures + docs: align C1 to six states",
+      "authored_utc": "2026-10-27T20:21:04Z"
+    },
+    {
+      "legacy_sha": "0e46c304a68b0f294a9861c181d71bd3190ba830",
+      "new_sha": "0e46c304a68b0f294a9861c181d71bd3190ba830",
+      "subject": "docs: approve D9 as triggered and define its trigger point",
+      "authored_utc": "2026-10-27T20:39:35Z"
+    },
+    {
+      "legacy_sha": "21b11c952e8e0d9406d46e5f999b8d2991556351",
+      "new_sha": "21b11c952e8e0d9406d46e5f999b8d2991556351",
+      "subject": "docs: approve D9 as triggered and define its trigger point",
+      "authored_utc": "2026-10-27T20:39:35Z"
+    },
+    {
+      "legacy_sha": "6f26e88b7c0b76aabe3bed23d25469fc9a48dd58",
+      "new_sha": "6f26e88b7c0b76aabe3bed23d25469fc9a48dd58",
+      "subject": "docs: clean audit patch traces and close stale items",
+      "authored_utc": "2026-10-27T21:03:59Z"
+    },
+    {
+      "legacy_sha": "dcf4d3c59e971bab83790d52ad4a35c34b244ede",
+      "new_sha": "dcf4d3c59e971bab83790d52ad4a35c34b244ede",
+      "subject": "docs: clean audit patch traces and close stale items",
+      "authored_utc": "2026-10-27T21:03:59Z"
+    },
+    {
+      "legacy_sha": "9058f9232f132a1044d42b4d592269bd6b648e3c",
+      "new_sha": "9058f9232f132a1044d42b4d592269bd6b648e3c",
+      "subject": "docs: match D9 trigger wording to actual ledger entries",
+      "authored_utc": "2026-10-27T21:05:09Z"
+    },
+    {
+      "legacy_sha": "ba2b3833dbf35c409dfc118c0897231a1dbc36e1",
+      "new_sha": "ba2b3833dbf35c409dfc118c0897231a1dbc36e1",
+      "subject": "docs: match D9 trigger wording to actual ledger entries",
+      "authored_utc": "2026-10-27T21:05:09Z"
+    },
+    {
+      "legacy_sha": "67ba059afdc8d5cc1499581e9d864a018d1024af",
+      "new_sha": "67ba059afdc8d5cc1499581e9d864a018d1024af",
+      "subject": "日更快照 2026-10-28T06:00Z",
+      "authored_utc": "2026-10-28T06:00:17Z"
+    },
+    {
+      "legacy_sha": "cbaf8c34158a9d1b3c35aca4ecc2461ca4181b81",
+      "new_sha": "cbaf8c34158a9d1b3c35aca4ecc2461ca4181b81",
+      "subject": "日更快照 2026-10-28T06:00Z",
+      "authored_utc": "2026-10-28T06:00:17Z"
+    },
+    {
+      "legacy_sha": "42e90a4bfb73b3f405b5a8ff4660fe3524eaee22",
+      "new_sha": "42e90a4bfb73b3f405b5a8ff4660fe3524eaee22",
+      "subject": "chore: add snapshot contract guard + weekly CI trigger",
+      "authored_utc": "2026-10-28T07:52:10Z"
+    },
+    {
+      "legacy_sha": "86ecaf3729dd6e57d358ebe49a995aa2fde2713f",
+      "new_sha": "86ecaf3729dd6e57d358ebe49a995aa2fde2713f",
+      "subject": "chore: add snapshot contract guard + weekly CI trigger",
+      "authored_utc": "2026-10-28T07:52:10Z"
+    },
+    {
+      "legacy_sha": "110aab5b954ad31daf83e9fbddfcba82e5b1622a",
+      "new_sha": "110aab5b954ad31daf83e9fbddfcba82e5b1622a",
+      "subject": "docs: add release runbook + register D14 findings",
+      "authored_utc": "2026-10-28T07:52:23Z"
+    },
+    {
+      "legacy_sha": "686d58fd11b3a07e8cd4b29bcefbeffbebb1e319",
+      "new_sha": "686d58fd11b3a07e8cd4b29bcefbeffbebb1e319",
+      "subject": "docs: add release runbook + register D14 findings",
+      "authored_utc": "2026-10-28T07:52:23Z"
+    },
+    {
+      "legacy_sha": "69f1cddefbd997bd161298a0c039b8a3a435545c",
+      "new_sha": "69f1cddefbd997bd161298a0c039b8a3a435545c",
+      "subject": "docs: register AllTick free-quote as cross-vendor source candidate",
+      "authored_utc": "2026-10-28T08:01:17Z"
+    },
+    {
+      "legacy_sha": "daf10e6e4e8409fba97a869e4a5fd0cbd5cfbbe2",
+      "new_sha": "daf10e6e4e8409fba97a869e4a5fd0cbd5cfbbe2",
+      "subject": "docs: register AllTick free-quote as cross-vendor source candidate",
+      "authored_utc": "2026-10-28T08:01:17Z"
+    },
+    {
+      "legacy_sha": "3b1a34edc0ec0297451e9e0afa50c296e9346089",
+      "new_sha": "3b1a34edc0ec0297451e9e0afa50c296e9346089",
+      "subject": "docs: split AllTick feasibility review into standalone doc",
+      "authored_utc": "2026-10-28T09:48:43Z"
+    },
+    {
+      "legacy_sha": "d93d5f09d36e2482cd2600b90960f9dd4099b1bb",
+      "new_sha": "d93d5f09d36e2482cd2600b90960f9dd4099b1bb",
+      "subject": "docs: split AllTick feasibility review into standalone doc",
+      "authored_utc": "2026-10-28T09:48:43Z"
+    },
+    {
+      "legacy_sha": "bb1417e65396a3bec5879f4996ccc4401f91c7a2",
+      "new_sha": "bb1417e65396a3bec5879f4996ccc4401f91c7a2",
+      "subject": "日更快照 2026-10-28T18:31Z",
+      "authored_utc": "2026-10-28T18:31:20Z"
+    },
+    {
+      "legacy_sha": "f8e872e1b7b0fbc7b1c6b428609e7a1a51bbe31c",
+      "new_sha": "f8e872e1b7b0fbc7b1c6b428609e7a1a51bbe31c",
+      "subject": "日更快照 2026-10-28T18:31Z",
+      "authored_utc": "2026-10-28T18:31:20Z"
+    },
+    {
+      "legacy_sha": "44ba2a776c5c1107e3233fd852f775826676d0c0",
+      "new_sha": "44ba2a776c5c1107e3233fd852f775826676d0c0",
+      "subject": "docs: record AllTick no-go decision",
+      "authored_utc": "2026-10-29T05:33:24Z"
+    },
+    {
+      "legacy_sha": "e182511244a25aa45234dde5588b26162d51b118",
+      "new_sha": "e182511244a25aa45234dde5588b26162d51b118",
+      "subject": "docs: record AllTick no-go decision",
+      "authored_utc": "2026-10-29T05:33:24Z"
+    },
+    {
+      "legacy_sha": "3c4a8390f399852a0c310a48af64e5c76bac01d1",
+      "new_sha": "3c4a8390f399852a0c310a48af64e5c76bac01d1",
+      "subject": "日更快照 2026-10-29T06:06Z",
+      "authored_utc": "2026-10-29T06:06:31Z"
+    },
+    {
+      "legacy_sha": "5f0e5d64cd99b1e6ff1045dd33206b28ed93dd25",
+      "new_sha": "5f0e5d64cd99b1e6ff1045dd33206b28ed93dd25",
+      "subject": "日更快照 2026-10-29T06:06Z",
+      "authored_utc": "2026-10-29T06:06:31Z"
+    },
+    {
+      "legacy_sha": "1d0f931976c756c39dc1572b28280f31dab14e29",
+      "new_sha": "1d0f931976c756c39dc1572b28280f31dab14e29",
+      "subject": "feat: add hash-chain, external heartbeat and requirements install",
+      "authored_utc": "2026-10-29T13:11:49Z"
+    },
+    {
+      "legacy_sha": "8beac894ca3caecf3cbe03f4caed9dc7d90bf854",
+      "new_sha": "8beac894ca3caecf3cbe03f4caed9dc7d90bf854",
+      "subject": "feat: add hash-chain, external heartbeat and requirements install",
+      "authored_utc": "2026-10-29T13:11:49Z"
+    },
+    {
+      "legacy_sha": "dd80f682bb2a550f1b8081c0f41059f8839b77bf",
+      "new_sha": "dd80f682bb2a550f1b8081c0f41059f8839b77bf",
+      "subject": "docs: record D12 implementation evidence",
+      "authored_utc": "2026-10-29T13:12:38Z"
+    },
+    {
+      "legacy_sha": "fdfd4433eeb6003f85d599d6b9cb28e999ad8aa7",
+      "new_sha": "fdfd4433eeb6003f85d599d6b9cb28e999ad8aa7",
+      "subject": "docs: record D12 implementation evidence",
+      "authored_utc": "2026-10-29T13:12:38Z"
+    },
+    {
+      "legacy_sha": "567b80770b890f83c8a0a02db6f2439966817b3e",
+      "new_sha": "567b80770b890f83c8a0a02db6f2439966817b3e",
+      "subject": "日更快照 2026-10-29T13:17Z",
+      "authored_utc": "2026-10-29T13:17:04Z"
+    },
+    {
+      "legacy_sha": "71215b895966306a6c21c37f10d1c7bd8cb52dc1",
+      "new_sha": "71215b895966306a6c21c37f10d1c7bd8cb52dc1",
+      "subject": "日更快照 2026-10-29T13:17Z",
+      "authored_utc": "2026-10-29T13:17:04Z"
+    },
+    {
+      "legacy_sha": "51723657d84e13e541e98c84e1176d9464920e6a",
+      "new_sha": "51723657d84e13e541e98c84e1176d9464920e6a",
+      "subject": "refactor: consolidate mailto default + docs: record N3/N4 verdict",
+      "authored_utc": "2026-10-29T13:28:23Z"
+    },
+    {
+      "legacy_sha": "b4be9f9718a5f162b47a0177c4787be3ce7ceb88",
+      "new_sha": "b4be9f9718a5f162b47a0177c4787be3ce7ceb88",
+      "subject": "refactor: consolidate mailto default + docs: record N3/N4 verdict",
+      "authored_utc": "2026-10-29T13:28:23Z"
+    },
+    {
+      "legacy_sha": "9e465d9ceceba9c4535ec256e1ec71bc7e879300",
+      "new_sha": "9e465d9ceceba9c4535ec256e1ec71bc7e879300",
+      "subject": "chore: merge daily snapshot from origin/main",
+      "authored_utc": "2026-10-29T13:29:07Z"
+    },
+    {
+      "legacy_sha": "f860bf0c9805421d65960e7d23dbf48e1e8f7644",
+      "new_sha": "f860bf0c9805421d65960e7d23dbf48e1e8f7644",
+      "subject": "chore: merge daily snapshot from origin/main",
+      "authored_utc": "2026-10-29T13:29:07Z"
+    },
+    {
+      "legacy_sha": "0381246ed97bc3c497ce26f33c362e2a84776b8c",
+      "new_sha": "0381246ed97bc3c497ce26f33c362e2a84776b8c",
+      "subject": "P0-2 探针结果（run 40882419537）",
+      "authored_utc": "2026-10-29T13:30:45Z"
+    },
+    {
+      "legacy_sha": "731cf2b3dab8eff3f22963fb325901c93b652402",
+      "new_sha": "731cf2b3dab8eff3f22963fb325901c93b652402",
+      "subject": "日更快照 2026-10-29T13:33Z",
+      "authored_utc": "2026-10-29T13:33:55Z"
+    },
+    {
+      "legacy_sha": "e3d706ec298ea6b41ea961cd50d3aee1f5c06a3d",
+      "new_sha": "e3d706ec298ea6b41ea961cd50d3aee1f5c06a3d",
+      "subject": "日更快照 2026-10-29T13:33Z",
+      "authored_utc": "2026-10-29T13:33:55Z"
+    },
+    {
+      "legacy_sha": "51110c8f43ff9550ec48ee9f8333d13a74119468",
+      "new_sha": "51110c8f43ff9550ec48ee9f8333d13a74119468",
+      "subject": "日更快照 2026-10-29T13:48Z",
+      "authored_utc": "2026-10-29T13:48:55Z"
+    },
+    {
+      "legacy_sha": "96c272362b55edfd8e9349430d244d2ddbdd7387",
+      "new_sha": "96c272362b55edfd8e9349430d244d2ddbdd7387",
+      "subject": "日更快照 2026-10-29T13:48Z",
+      "authored_utc": "2026-10-29T13:48:55Z"
+    },
+    {
+      "legacy_sha": "2c85c80d1863148914910d0a33578efe31440676",
+      "new_sha": "2c85c80d1863148914910d0a33578efe31440676",
+      "subject": "fix: pass OPENALEX_MAILTO into daily run env",
+      "authored_utc": "2026-10-29T14:29:08Z"
+    },
+    {
+      "legacy_sha": "8a0613d14d1676b26bd4d1a22b6bcbe186739266",
+      "new_sha": "8a0613d14d1676b26bd4d1a22b6bcbe186739266",
+      "subject": "fix: pass OPENALEX_MAILTO into daily run env",
+      "authored_utc": "2026-10-29T14:29:08Z"
+    },
+    {
+      "legacy_sha": "13bf37cb4467137fb307e113652c725ec2ca363c",
+      "new_sha": "13bf37cb4467137fb307e113652c725ec2ca363c",
+      "subject": "chore: merge daily snapshot from origin/main",
+      "authored_utc": "2026-10-29T14:29:31Z"
+    },
+    {
+      "legacy_sha": "d92d4eea4238aac8d4746f1b2c48bd182e7d6d63",
+      "new_sha": "d92d4eea4238aac8d4746f1b2c48bd182e7d6d63",
+      "subject": "chore: merge daily snapshot from origin/main",
+      "authored_utc": "2026-10-29T14:29:31Z"
+    },
+    {
+      "legacy_sha": "0b505831e45f425bae17e0cbd62a9d934e157fe1",
+      "new_sha": "0b505831e45f425bae17e0cbd62a9d934e157fe1",
+      "subject": "日更快照 2026-10-29T14:33Z",
+      "authored_utc": "2026-10-29T14:33:29Z"
+    },
+    {
+      "legacy_sha": "3b2eae3f1ec0e56db72013a4f7f115948d1f20d0",
+      "new_sha": "3b2eae3f1ec0e56db72013a4f7f115948d1f20d0",
+      "subject": "日更快照 2026-10-29T14:33Z",
+      "authored_utc": "2026-10-29T14:33:29Z"
+    },
+    {
+      "legacy_sha": "8a44cf24af9167c139025b79c59f02fed3c1db54",
+      "new_sha": "8a44cf24af9167c139025b79c59f02fed3c1db54",
+      "subject": "chore: move design docs out of repo + docs: add readme license notice",
+      "authored_utc": "2026-10-29T14:50:01Z"
+    },
+    {
+      "legacy_sha": "a3b1d172d1f32374c7f4a57baf7736f43e4d177d",
+      "new_sha": "a3b1d172d1f32374c7f4a57baf7736f43e4d177d",
+      "subject": "chore: move design docs out of repo + docs: add readme license notice",
+      "authored_utc": "2026-10-29T14:50:01Z"
+    },
+    {
+      "legacy_sha": "0c381b5729335805b404812be5e7fc9be192ed1f",
+      "new_sha": "0c381b5729335805b404812be5e7fc9be192ed1f",
+      "subject": "chore: merge daily snapshot from origin/main",
+      "authored_utc": "2026-10-29T14:50:20Z"
+    },
+    {
+      "legacy_sha": "b1c2d1ceb9fc2f3ef479e1e958adc825c1c1f354",
+      "new_sha": "b1c2d1ceb9fc2f3ef479e1e958adc825c1c1f354",
+      "subject": "chore: merge daily snapshot from origin/main",
+      "authored_utc": "2026-10-29T14:50:20Z"
+    },
+    {
+      "legacy_sha": "8e037a4794af62e7f689b5917269a0a7bc6e9621",
+      "new_sha": "8e037a4794af62e7f689b5917269a0a7bc6e9621",
+      "subject": "chore: reset hash-chain baseline before public history rebuild",
+      "authored_utc": "2026-10-29T14:52:00Z"
+    },
+    {
+      "legacy_sha": "c226cedaf1071795c8436d1675eb6b9cf94a70d5",
+      "new_sha": "c226cedaf1071795c8436d1675eb6b9cf94a70d5",
+      "subject": "chore: reset hash-chain baseline before public history rebuild",
+      "authored_utc": "2026-10-29T14:52:00Z"
+    },
+    {
+      "legacy_sha": "c1206c720c37e045bb545efddd3b4d527eed7e66",
+      "new_sha": "c1206c720c37e045bb545efddd3b4d527eed7e66",
+      "subject": "日更快照 2026-10-29T18:40Z",
+      "authored_utc": "2026-10-29T18:40:41Z"
+    },
+    {
+      "legacy_sha": "d84dc461c16322d135b48788451e1d40a3b7bd94",
+      "new_sha": "d84dc461c16322d135b48788451e1d40a3b7bd94",
+      "subject": "日更快照 2026-10-29T18:40Z",
+      "authored_utc": "2026-10-29T18:40:41Z"
+    },
+    {
+      "legacy_sha": "48002e7e0d432dda82b5147230357163477ed9ae",
+      "new_sha": "48002e7e0d432dda82b5147230357163477ed9ae",
+      "subject": "日更快照 2026-10-30T06:07Z",
+      "authored_utc": "2026-10-30T06:07:29Z"
+    },
+    {
+      "legacy_sha": "54fbe168bc7a4d3fc89d7d6077cb4886e80b571b",
+      "new_sha": "54fbe168bc7a4d3fc89d7d6077cb4886e80b571b",
+      "subject": "日更快照 2026-10-30T06:07Z",
+      "authored_utc": "2026-10-30T06:07:29Z"
+    },
+    {
+      "legacy_sha": "4564860645df11feb52b7d3d0d8f4644c19635be",
+      "new_sha": "4564860645df11feb52b7d3d0d8f4644c19635be",
+      "subject": "fix: remove references to private docs + chore: ignore content outlines",
+      "authored_utc": "2026-10-30T09:16:32Z"
+    },
+    {
+      "legacy_sha": "6e9b02f15fdb0fc9627c5f8da33a348a7ad977e2",
+      "new_sha": "6e9b02f15fdb0fc9627c5f8da33a348a7ad977e2",
+      "subject": "fix: remove references to private docs + chore: ignore content outlines",
+      "authored_utc": "2026-10-30T09:16:32Z"
+    },
+    {
+      "legacy_sha": "680f6188fa3f5f9769ba12187735ee52efc1baa0",
+      "new_sha": "680f6188fa3f5f9769ba12187735ee52efc1baa0",
+      "subject": "chore: reset hash-chain baseline after history rebuild",
+      "authored_utc": "2026-10-30T09:28:17Z"
+    },
+    {
+      "legacy_sha": "42b93a59c840ea63fad45aed7437fc24a85dbb55",
+      "new_sha": "42b93a59c840ea63fad45aed7437fc24a85dbb55",
+      "subject": "feat: add daily GitHub traffic snapshot workflow",
+      "authored_utc": "2026-10-30T17:18:15Z"
+    },
+    {
+      "legacy_sha": "6781fe2924402e010d23798d2500cb04c58cda6a",
+      "new_sha": "6781fe2924402e010d23798d2500cb04c58cda6a",
+      "subject": "chore: 流量快照 2026-10-30",
+      "authored_utc": "2026-10-30T17:48:44Z"
+    },
+    {
+      "legacy_sha": "d296e6f32a2acfa9249512e0e99f160aa9faeb0d",
+      "new_sha": "d296e6f32a2acfa9249512e0e99f160aa9faeb0d",
+      "subject": "日更快照 2026-10-30T18:13Z",
+      "authored_utc": "2026-10-30T18:13:07Z"
+    },
+    {
+      "legacy_sha": "08ff721079c66c6cd3aad49b97d9d8d78aa28ed0",
+      "new_sha": "08ff721079c66c6cd3aad49b97d9d8d78aa28ed0",
+      "subject": "日更快照 2026-10-31T06:03Z",
+      "authored_utc": "2026-10-31T06:03:01Z"
+    },
+    {
+      "legacy_sha": "fa40b5f96d53dfae38195fc1ad83b4dffe828057",
+      "new_sha": "fa40b5f96d53dfae38195fc1ad83b4dffe828057",
+      "subject": "chore: 流量快照 2026-10-31",
+      "authored_utc": "2026-10-31T11:39:06Z"
+    },
+    {
+      "legacy_sha": "c3d53a6026e7f98cff21b74f8c15786f477a3deb",
+      "new_sha": "c3d53a6026e7f98cff21b74f8c15786f477a3deb",
+      "subject": "docs: split README into zh/en pair + chore: add POS guard rule",
+      "authored_utc": "2026-10-31T13:01:01Z"
+    },
+    {
+      "legacy_sha": "8ceea702b191bf12c269c7d0e69c0d260c288e66",
+      "new_sha": "8ceea702b191bf12c269c7d0e69c0d260c288e66",
+      "subject": "日更快照 2026-10-31T17:24Z",
+      "authored_utc": "2026-10-31T17:24:15Z"
+    },
+    {
+      "legacy_sha": "03241c7a21fe696a2ccaedb9224a58d9011aebf2",
+      "new_sha": "03241c7a21fe696a2ccaedb9224a58d9011aebf2",
+      "subject": "日更快照 2026-11-01T06:32Z",
+      "authored_utc": "2026-11-01T06:32:17Z"
+    },
+    {
+      "legacy_sha": "1ff9baf013a08169cb6d8d33ab94f509cffd7469",
+      "new_sha": "1ff9baf013a08169cb6d8d33ab94f509cffd7469",
+      "subject": "chore: 流量快照 2026-11-01",
+      "authored_utc": "2026-11-01T12:38:10Z"
+    },
+    {
+      "legacy_sha": "8814fec6b1315c62ab243627554a659866f5e433",
+      "new_sha": "8814fec6b1315c62ab243627554a659866f5e433",
+      "subject": "日更快照 2026-11-01T18:06Z",
+      "authored_utc": "2026-11-01T18:06:54Z"
+    },
+    {
+      "legacy_sha": "ae11948f8b54f1717e1968cb29fbc796c81f1491",
+      "new_sha": "ae11948f8b54f1717e1968cb29fbc796c81f1491",
+      "subject": "日更快照 2026-11-02T06:32Z",
+      "authored_utc": "2026-11-02T06:32:24Z"
+    },
+    {
+      "legacy_sha": "5baea8d9f4d46e264a3888680434ff2d7817c81b",
+      "new_sha": "5baea8d9f4d46e264a3888680434ff2d7817c81b",
+      "subject": "chore: 流量快照 2026-11-02",
+      "authored_utc": "2026-11-02T14:41:55Z"
+    },
+    {
+      "legacy_sha": "82e37d329675e574e88164d025c02965d8f06819",
+      "new_sha": "82e37d329675e574e88164d025c02965d8f06819",
+      "subject": "日更快照 2026-11-02T21:57Z",
+      "authored_utc": "2026-11-02T21:57:05Z"
+    },
+    {
+      "legacy_sha": "65aac4861bd1177788afb516f7b7460ba87b3799",
+      "new_sha": "65aac4861bd1177788afb516f7b7460ba87b3799",
+      "subject": "日更快照 2026-11-03T07:02Z",
+      "authored_utc": "2026-11-03T07:02:38Z"
+    },
+    {
+      "legacy_sha": "aef2d70029cc65e87b10366337e5e73f16b05764",
+      "new_sha": "aef2d70029cc65e87b10366337e5e73f16b05764",
+      "subject": "chore: 流量快照 2026-11-03",
+      "authored_utc": "2026-11-03T13:35:14Z"
+    },
+    {
+      "legacy_sha": "0556c8760e024f568310e3ca96e367490d6cee44",
+      "new_sha": "0556c8760e024f568310e3ca96e367490d6cee44",
+      "subject": "feat: deploy dashboard to GitHub Pages",
+      "authored_utc": "2026-11-03T14:57:28Z"
+    },
+    {
+      "legacy_sha": "2ebdbf600bb28c6f0241a9e10d88e36bb41b2369",
+      "new_sha": "2ebdbf600bb28c6f0241a9e10d88e36bb41b2369",
+      "subject": "日更快照 2026-11-03T19:45Z",
+      "authored_utc": "2026-11-03T19:45:43Z"
+    },
+    {
+      "legacy_sha": "b8ae01e5238c498d1a96e6ee418176f2709be605",
+      "new_sha": "b8ae01e5238c498d1a96e6ee418176f2709be605",
+      "subject": "日更快照 2026-11-04T06:46Z",
+      "authored_utc": "2026-11-04T06:46:31Z"
+    },
+    {
+      "legacy_sha": "940415741a8f4c59f7f603e25da1eb13cea36a90",
+      "new_sha": "940415741a8f4c59f7f603e25da1eb13cea36a90",
+      "subject": "feat: E9 run-state + fix: F7 YAML isolation + docs: dashboard links",
+      "authored_utc": "2026-11-04T09:11:44Z"
+    },
+    {
+      "legacy_sha": "0c6010c0ebd309244a6c44040c36a3f1d81d4976",
+      "new_sha": "0c6010c0ebd309244a6c44040c36a3f1d81d4976",
+      "subject": "日更快照 2026-11-04T09:17Z",
+      "authored_utc": "2026-11-04T09:17:02Z"
+    },
+    {
+      "legacy_sha": "60a64de6ac86e4f0e5c5fae8230475faa8221c54",
+      "new_sha": "60a64de6ac86e4f0e5c5fae8230475faa8221c54",
+      "subject": "chore: 流量快照 2026-11-04",
+      "authored_utc": "2026-11-04T13:45:13Z"
+    },
+    {
+      "legacy_sha": "8017b38c255d213cff8560470cdf85e9e740bf2a",
+      "new_sha": "8017b38c255d213cff8560470cdf85e9e740bf2a",
+      "subject": "日更快照 2026-11-04T20:00Z",
+      "authored_utc": "2026-11-04T20:00:31Z"
+    },
+    {
+      "legacy_sha": "7f0cb87e6a828fd3dba08c42200e1cc6a4f8ebbb",
+      "new_sha": "7f0cb87e6a828fd3dba08c42200e1cc6a4f8ebbb",
+      "subject": "日更快照 2026-11-05T07:05Z",
+      "authored_utc": "2026-11-05T07:05:32Z"
+    },
+    {
+      "legacy_sha": "8796f946cbdac4ef8196aad3c1bf179454d9aa19",
+      "new_sha": "8796f946cbdac4ef8196aad3c1bf179454d9aa19",
+      "subject": "chore: 流量快照 2026-11-05",
+      "authored_utc": "2026-11-05T13:56:56Z"
+    },
+    {
+      "legacy_sha": "6034e51d25cf17393d90b16ffd8a860749c9126f",
+      "new_sha": "6034e51d25cf17393d90b16ffd8a860749c9126f",
+      "subject": "日更快照 2026-11-05T20:14Z",
+      "authored_utc": "2026-11-05T20:14:22Z"
+    },
+    {
+      "legacy_sha": "b3cbe13defc0316101106d613e7d3a7fb15aaf15",
+      "new_sha": "b3cbe13defc0316101106d613e7d3a7fb15aaf15",
+      "subject": "日更快照 2026-11-06T07:05Z",
+      "authored_utc": "2026-11-06T07:05:22Z"
+    },
+    {
+      "legacy_sha": "27d2434f19b56362f6dcfeafe613021a308bdce1",
+      "new_sha": "27d2434f19b56362f6dcfeafe613021a308bdce1",
+      "subject": "chore: 流量快照 2026-11-06",
+      "authored_utc": "2026-11-06T13:42:40Z"
+    },
+    {
+      "legacy_sha": "631609c92d19e1e051b1bf2cdea08549f20df5ec",
+      "new_sha": "631609c92d19e1e051b1bf2cdea08549f20df5ec",
+      "subject": "日更快照 2026-11-06T19:39Z",
+      "authored_utc": "2026-11-06T19:39:33Z"
+    },
+    {
+      "legacy_sha": "0d5f835c66e9f4c2b8c936a21e37e7ebe1a976b5",
+      "new_sha": "0d5f835c66e9f4c2b8c936a21e37e7ebe1a976b5",
+      "subject": "日更快照 2026-11-07T06:18Z",
+      "authored_utc": "2026-11-07T06:18:44Z"
+    },
+    {
+      "legacy_sha": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "new_sha": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "subject": "docs: add batch-1 preregistration drafts for energy N1 and clinical XBI",
+      "authored_utc": "2026-11-07T06:48:56Z"
+    },
+    {
+      "legacy_sha": "d5a026d9482a63be8024f55fcc2542203df4a065",
+      "new_sha": "d5a026d9482a63be8024f55fcc2542203df4a065",
+      "subject": "feat: add zh-CN i18n layer to dashboard",
+      "authored_utc": "2026-11-07T07:35:20Z"
+    },
+    {
+      "legacy_sha": "8523c635d43b43a575f1d12321d1469c32819198",
+      "new_sha": "8523c635d43b43a575f1d12321d1469c32819198",
+      "subject": "feat: 批次一报告发布 + 临床证据入库 + 账本只读与追加 + 守卫 POS 语义化",
+      "authored_utc": "2026-11-07T09:34:56Z"
+    },
+    {
+      "legacy_sha": "2869f284b02b5353e774396192e59ede3900945e",
+      "new_sha": "2869f284b02b5353e774396192e59ede3900945e",
+      "subject": "fix: correct calibration stats and provenance + docs: clinical-only export",
+      "authored_utc": "2026-11-07T11:54:30Z"
+    },
+    {
+      "legacy_sha": "326b77cf131daa19d25202453849acaf2dd6ab95",
+      "new_sha": "326b77cf131daa19d25202453849acaf2dd6ab95",
+      "subject": "docs: name calibration probe table by its statistics",
+      "authored_utc": "2026-11-07T12:00:08Z"
+    },
+    {
+      "legacy_sha": "8fe41a35328cd95bd3bed9829c73622c20ae1e9d",
+      "new_sha": "8fe41a35328cd95bd3bed9829c73622c20ae1e9d",
+      "subject": "chore: 流量快照 2026-11-07",
+      "authored_utc": "2026-11-07T12:24:55Z"
+    },
+    {
+      "legacy_sha": "101c6c963aad83acc556f2fcb665457a7d41ecec",
+      "new_sha": "101c6c963aad83acc556f2fcb665457a7d41ecec",
+      "subject": "docs: clarify calibration reproducibility boundary",
+      "authored_utc": "2026-11-07T12:37:19Z"
+    },
+    {
+      "legacy_sha": "94e6acae83ae9b4476921502c016cca7f6f7e623",
+      "new_sha": "94e6acae83ae9b4476921502c016cca7f6f7e623",
+      "subject": "docs: report per-row CSV recompute counts instead of a blanket claim",
+      "authored_utc": "2026-11-07T12:50:13Z"
+    },
+    {
+      "legacy_sha": "f3a1a4b79bbfd354061fbbc39095207d82184cc2",
+      "new_sha": "f3a1a4b79bbfd354061fbbc39095207d82184cc2",
+      "subject": "feat: add v2 criteria, third negative control and power curve",
+      "authored_utc": "2026-11-07T15:01:11Z"
+    },
+    {
+      "legacy_sha": "b87b4e4d60a7c263647f33c16d7fcba02c7523d9",
+      "new_sha": "b87b4e4d60a7c263647f33c16d7fcba02c7523d9",
+      "subject": "日更快照 2026-11-07T17:51Z",
+      "authored_utc": "2026-11-07T17:51:02Z"
+    },
+    {
+      "legacy_sha": "463fb1b1b4cda73f3ce1b10ddb6d1900c5d9e256",
+      "new_sha": "463fb1b1b4cda73f3ce1b10ddb6d1900c5d9e256",
+      "subject": "feat: add three-path cost scripts + docs: three-path cost table",
+      "authored_utc": "2026-11-07T19:55:28Z"
+    },
+    {
+      "legacy_sha": "7142be160f73c45c8c85c0027dcce74192605015",
+      "new_sha": "7142be160f73c45c8c85c0027dcce74192605015",
+      "subject": "feat: add event registration loop with machine-checkable criteria",
+      "authored_utc": "2026-11-07T21:49:58Z"
+    },
+    {
+      "legacy_sha": "b5b7288fcef70ec15899f2430295707a6c22cc29",
+      "new_sha": "5d1fb20007cf98ec158a412b13b04084c512306b",
+      "subject": "feat: add phase0 timeline command with schema-gated extraction",
+      "authored_utc": "2026-11-07T21:55:49Z"
+    },
+    {
+      "legacy_sha": "6bace0a210361104abcc01f164d91cc2e2273bea",
+      "new_sha": "c4afe32e5088e394cbd95ac640546a410b4dd895",
+      "subject": "feat: add schema-gated model extractor + docs: record dev/val benchmark results",
+      "authored_utc": "2026-11-07T22:25:27Z"
+    },
+    {
+      "legacy_sha": "64794c3b7afb144b1741612dd5232e59d6313b6a",
+      "new_sha": "48cfee8cc7570026851eccbdf7868327a2d75f00",
+      "subject": "feat: add mechanical event-definition table + docs: record frozen def-set benchmark",
+      "authored_utc": "2026-11-07T22:43:39Z"
+    },
+    {
+      "legacy_sha": "6825e20326c58cb5166bdfdc37c41ebbb36595e3",
+      "new_sha": "d31e0d5023b84f63cf34c07fa414bf40ece966dd",
+      "subject": "feat: add body-excerpt inputs + docs: preregister def-set rerun",
+      "authored_utc": "2026-11-07T23:03:16Z"
+    },
+    {
+      "legacy_sha": "7e1eade065b146f9ab0e37058186ffdccc0a76b1",
+      "new_sha": "1b5be6fe8768ee23c79a5d0bade46acd7a0f322d",
+      "subject": "feat: add def-body model result + docs: record rerun outcome",
+      "authored_utc": "2026-11-07T23:06:15Z"
+    },
+    {
+      "legacy_sha": "a2fc48f31172de13457b4e0bca70a865c916a5f7",
+      "new_sha": "401bac643f9082957d6ca194f492d0f9f46a01e2",
+      "subject": "feat: add timeline/registry interface doc with three live calls",
+      "authored_utc": "2026-11-07T23:06:45Z"
+    },
+    {
+      "legacy_sha": "1d9d2c6b5fdc2b2e1025fc05b4926f593e0c7992",
+      "new_sha": "52dff993567739a44d63216ccb519c1c1a6c3113",
+      "subject": "feat: add daily direct detection-rate probe + docs: 2-year span ok",
+      "authored_utc": "2026-11-08T00:04:08Z"
+    },
+    {
+      "legacy_sha": "99c84eb5bfc05b1ff2d9ba82a0699b098a05b9c3",
+      "new_sha": "bada031a76f445d40e208f15164fb9671e2303e5",
+      "subject": "fix: add run status field + docs: drop duplicate from reject states",
+      "authored_utc": "2026-11-08T00:10:19Z"
+    },
+    {
+      "legacy_sha": "c2a7a62caf08f6712261a4a6e169fa5e6169138a",
+      "new_sha": "8cd21ad8c6e1e4d1b3660e1f39247a561a59d9e0",
+      "subject": "docs: split quality table by input + add status field",
+      "authored_utc": "2026-11-08T00:16:34Z"
+    },
+    {
+      "legacy_sha": "413458bea9e2497d8695d878f1c5696665e201cb",
+      "new_sha": "7609d18cbc7c4bea6f636ca11ac26d40006351ae",
+      "subject": "docs: upgrade partial exit-code evidence to A-level",
+      "authored_utc": "2026-11-08T00:21:47Z"
+    },
+    {
+      "legacy_sha": "8d78f8a077fc440061f0941d29b88305ea482eb4",
+      "new_sha": "4daa71435d51618cdc9852b64adea46f260c3533",
+      "subject": "日更快照 2026-11-08T06:23Z",
+      "authored_utc": "2026-11-08T06:23:47Z"
+    },
+    {
+      "legacy_sha": "044b159f108fb27f00382259552a2d4789476b39",
+      "new_sha": "61456d57504fddeaa4c182b21e8537e5f4915095",
+      "subject": "feat: add desktop shell ui scaffold + feat: declare bridge contract",
+      "authored_utc": "2026-11-08T09:01:06Z"
+    },
+    {
+      "legacy_sha": "15cfdc1b044528ed0d467b16fdfd326a226af11b",
+      "new_sha": "8a6526467790be7d9b35a990b8d171f0774db81d",
+      "subject": "feat: add tauri process bridge skeleton",
+      "authored_utc": "2026-11-08T09:04:25Z"
+    },
+    {
+      "legacy_sha": "86c8a76ce4aea420ad07cfa5486c9940bd43311a",
+      "new_sha": "058cbfa6b7a8b3a390f525ad108b81008db81da5",
+      "subject": "fix: pass script path to python bridge + chore: add shell icons",
+      "authored_utc": "2026-11-08T10:05:34Z"
+    },
+    {
+      "legacy_sha": "1d506d6ffa5de6d95f062a0defc6b12c00b1701b",
+      "new_sha": "6ec7ecb0f6f555bd090533754f14ac97848c609b",
+      "subject": "feat: unbuffered timeline progress + feat: system browser links",
+      "authored_utc": "2026-11-08T11:51:14Z"
+    },
+    {
+      "legacy_sha": "acfc54632e4b91c0ab03223e6d3aa8d057a064ff",
+      "new_sha": "80417c4ab66fef60259e4ce6d6d473ac1f732905",
+      "subject": "refactor: rebuild desktop ui on react with design-system tokens",
+      "authored_utc": "2026-11-08T11:51:44Z"
+    },
+    {
+      "legacy_sha": "dfadb5ef5da4dd5fea7facf91e4a5376e2133b0a",
+      "new_sha": "f573c47912d49d8bbbb09bb55fcf9bbcd40b49a4",
+      "subject": "chore: 流量快照 2026-11-08",
+      "authored_utc": "2026-11-08T12:42:31Z"
+    },
+    {
+      "legacy_sha": "51c12fc16e7d2155813e0382ab0d00671eba628e",
+      "new_sha": "2dcf44227c9ea033297c5528930c60233531ddc2",
+      "subject": "docs: replace salience score with three-pool routing",
+      "authored_utc": "2026-11-08T13:53:46Z"
+    },
+    {
+      "legacy_sha": "ef47696bdfc43bcedf0ea212e874a039b1bdad7e",
+      "new_sha": "cdf01699beb878f6a8dd1b32cc3220ffccdffde0",
+      "subject": "docs: add zh blind-label sample with agreement report and source recon",
+      "authored_utc": "2026-11-08T13:53:56Z"
+    },
+    {
+      "legacy_sha": "d12590c6a6de0aadae48aca904d051b5c9dcb301",
+      "new_sha": "40bd5945a085692b9b4b996dc3ac6a0d4e1fe553",
+      "subject": "docs: record measured access paths for Chinese sources",
+      "authored_utc": "2026-11-08T14:02:16Z"
+    },
+    {
+      "legacy_sha": "0894dc22f4bf308dc891fbbfe5d4c283f220734c",
+      "new_sha": "7cf7790d7dcead9f67908b2a7c4dc7de0817b575",
+      "subject": "refactor: extract ui copy into i18n string table",
+      "authored_utc": "2026-11-08T14:09:29Z"
+    },
+    {
+      "legacy_sha": "fbb94ee5d09c0dcfa7ab65d440ca5d53b9632d09",
+      "new_sha": "4bfd7db723c16ffdc957b920a96b63ea953e4202",
+      "subject": "docs: add i18n glossary and desktop readmes",
+      "authored_utc": "2026-11-08T14:09:37Z"
+    },
+    {
+      "legacy_sha": "19d73f2e1c8a3f3465bd2d5acd8c875ff065746d",
+      "new_sha": "28071de335fb8109acdfe27eced53d123710c36c",
+      "subject": "docs: pin intentional ascii strings and partial-copy wording",
+      "authored_utc": "2026-11-08T14:15:20Z"
+    },
+    {
+      "legacy_sha": "9abffc59b3e0ac723b0539ccbfffd06eed309dce",
+      "new_sha": "62d4537a112f6161b185d4e4692e4852c5ffc561",
+      "subject": "refactor: split zh/en rulesets out of timeline engine",
+      "authored_utc": "2026-11-08T14:26:59Z"
+    },
+    {
+      "legacy_sha": "e053d9ae9981dbc0b31f7f3d4be52540d51ea6ac",
+      "new_sha": "2c3d7710507c971b9f6d282dbcf52564881f7c0a",
+      "subject": "docs: record decoupling constraint and zh ruleset decision",
+      "authored_utc": "2026-11-08T14:27:04Z"
+    },
+    {
+      "legacy_sha": "e459adc0172e086b371c6db38646f901e1a37d5a",
+      "new_sha": "6df0077ec28a73268db0f2833f6ab7a0c2a55ef4",
+      "subject": "fix: move locale params to rulesets and repair zh subject parsing",
+      "authored_utc": "2026-11-08T14:37:42Z"
+    },
+    {
+      "legacy_sha": "feeacafb3e09d04a7ce7b8dafe1c6ae4cd7c805b",
+      "new_sha": "7172e760b7d9978a44edfb3d4205732c4b042c2a",
+      "subject": "feat: add four-metric zh eval + docs: seal 80-sample dev set",
+      "authored_utc": "2026-11-08T14:42:27Z"
+    },
+    {
+      "legacy_sha": "606de9b0dbed66ea1936c3502a2a5c965470f20a",
+      "new_sha": "4ecdee054e3e9c93a8f440fa341600968a465de0",
+      "subject": "feat: add 并网投运 action + docs: split agreement provenance and audit exemption",
+      "authored_utc": "2026-11-08T14:57:53Z"
+    },
+    {
+      "legacy_sha": "f70e6e4b869819262eb32d32d2aaa1ad4095683b",
+      "new_sha": "7159e430d2a3a0c255e4be3f8365eeb3801db06f",
+      "subject": "docs: add allocation-change criterion + docs: name baseline algorithms",
+      "authored_utc": "2026-11-08T15:35:17Z"
+    },
+    {
+      "legacy_sha": "435bbaf4302a7fd3342c1d85dab4a1a812063d17",
+      "new_sha": "bedfcd1e19add95b294c662caf0fbf2e5f83416b",
+      "subject": "feat: add zh activity filter + docs: note criterion-in-code lag",
+      "authored_utc": "2026-11-08T15:48:51Z"
+    },
+    {
+      "legacy_sha": "de549a33877ae4afb4427afc78b377d9cb3c0d6f",
+      "new_sha": "197f0deb0c9572a3f2dfc8464754b678c2e2024a",
+      "subject": "日更快照 2026-11-08T18:03Z",
+      "authored_utc": "2026-11-08T18:03:26Z"
+    },
+    {
+      "legacy_sha": "d6189a5f864a235fc522f5d67a07de958c653113",
+      "new_sha": "13b75196c49e428b2679eaa168fcb217cf5b9057",
+      "subject": "日更快照 2026-11-09T06:56Z",
+      "authored_utc": "2026-11-09T06:56:35Z"
+    },
+    {
+      "legacy_sha": "ce353ca15185b2d561373df15775cfab3662cc0a",
+      "new_sha": "f59941401c56d498c355b9faf47519ff35ace6c5",
+      "subject": "chore: 流量快照 2026-11-09",
+      "authored_utc": "2026-11-09T15:05:26Z"
+    },
+    {
+      "legacy_sha": "be9f07b3f17ef05e35f1192adaa97d2f8be5a9a7",
+      "new_sha": "f2fdccdc0145941906831802a246d23ce1cdc63f",
+      "subject": "日更快照 2026-11-09T22:40Z",
+      "authored_utc": "2026-11-09T22:40:05Z"
+    },
+    {
+      "legacy_sha": "0d8c8ce323aa4a0b57fec10a180d76a3014ce5ad",
+      "new_sha": "a76b48e3d818d8ef948cf138fe893fa577f74f26",
+      "subject": "日更快照 2026-11-10T07:33Z",
+      "authored_utc": "2026-11-10T07:33:53Z"
+    },
+    {
+      "legacy_sha": "2a395bb0b17a4aa5e7d4b78b827a6b2b4f0a5504",
+      "new_sha": "b71403da0c5f8a2ebbf3acd41056ad5b3562d64e",
+      "subject": "chore: 流量快照 2026-11-10",
+      "authored_utc": "2026-11-10T14:16:55Z"
+    },
+    {
+      "legacy_sha": "b09e0adcea74df4f844558deb67425505b690808",
+      "new_sha": "a467cbbe79ba86d848eeb7ba230f024fddec7ab1",
+      "subject": "日更快照 2026-11-10T19:58Z",
+      "authored_utc": "2026-11-10T19:58:01Z"
+    },
+    {
+      "legacy_sha": "a2f14fd03823ebb5721ec2ad6ae840689be26ae2",
+      "new_sha": "3516b8b570d9bd71f3acca595e45166d6ca10316",
+      "subject": "日更快照 2026-11-11T06:51Z",
+      "authored_utc": "2026-11-11T06:51:16Z"
+    },
+    {
+      "legacy_sha": "99b4c3808ce14e187c57a968c0079280dc96505e",
+      "new_sha": "d951e2b65ddb297a7a4fb97d7aa5486315b7adac",
+      "subject": "chore: 流量快照 2026-11-11",
+      "authored_utc": "2026-11-11T13:30:12Z"
+    },
+    {
+      "legacy_sha": "0977a0fb5e65c56ca7af6ba6452b14a27a5fbd73",
+      "new_sha": "0fc7863f7b10d540a6c6767ca9bb40b198a9e0c5",
+      "subject": "日更快照 2026-11-11T19:52Z",
+      "authored_utc": "2026-11-11T19:52:08Z"
+    },
+    {
+      "legacy_sha": "22e33ef3a38b105274ad561e1f235bded57b16ab",
+      "new_sha": "0bd71bf009491ddda0ed6642f552d917c5152fde",
+      "subject": "日更快照 2026-11-12T07:31Z",
+      "authored_utc": "2026-11-12T07:31:31Z"
+    },
+    {
+      "legacy_sha": "4fd79554d40f83fb3844519f22dfc8f5fc6ebc47",
+      "new_sha": "395f640ae723503e76105da113c5e6a80b104f98",
+      "subject": "chore: 流量快照 2026-11-12",
+      "authored_utc": "2026-11-12T14:34:36Z"
+    },
+    {
+      "legacy_sha": "2b6bd756079862d5ad1e9003fdefba545c94878c",
+      "new_sha": "968df9ad518bbdaf380599af008f4b82965c45cf",
+      "subject": "日更快照 2026-11-12T20:22Z",
+      "authored_utc": "2026-11-12T20:22:48Z"
+    },
+    {
+      "legacy_sha": "c97efe3425814e244fee91811fcbde3445c10161",
+      "new_sha": "e66f10fa196e2c197d5eeb30410a977c721971d3",
+      "subject": "日更快照 2026-11-13T07:03Z",
+      "authored_utc": "2026-11-13T07:03:02Z"
+    },
+    {
+      "legacy_sha": "ddf096df83e207e71e650043a43a8a251f16aa3c",
+      "new_sha": "83176805d9bbe4710bdd1b8d4468f61289d1d422",
+      "subject": "chore: 流量快照 2026-11-13",
+      "authored_utc": "2026-11-13T13:52:57Z"
+    },
+    {
+      "legacy_sha": "77ea1b28cd8a3810db8ffbcb033254bc383080c5",
+      "new_sha": "18daf84d479f1d02cf500498a4b164df00b36f55",
+      "subject": "日更快照 2026-11-13T20:01Z",
+      "authored_utc": "2026-11-13T20:01:09Z"
+    },
+    {
+      "legacy_sha": "850a902e83d86aae025775987ddff55d726ee305",
+      "new_sha": "1e57a1f9d7e87fd82f1e74cf43408f2430b1fd37",
+      "subject": "日更快照 2026-11-14T06:50Z",
+      "authored_utc": "2026-11-14T06:50:43Z"
+    },
+    {
+      "legacy_sha": "9dabc861fcf5cdb598563d1009c6db6bc467e236",
+      "new_sha": "9a8aad501263148b95239a551ef432acb916c4d9",
+      "subject": "chore: 流量快照 2026-11-14",
+      "authored_utc": "2026-11-14T12:55:59Z"
+    },
+    {
+      "legacy_sha": "a27c2bba913d05b80daf039c454a4d6b88b6cb5f",
+      "new_sha": "159f7a6d27fb27f69124d46f755cab2369e217aa",
+      "subject": "日更快照 2026-11-14T18:29Z",
+      "authored_utc": "2026-11-14T18:29:44Z"
+    },
+    {
+      "legacy_sha": "6c8302c1db883b4ec2b165f2eafb5c4360e10dcc",
+      "new_sha": "d5d3d218e8ace6910ea7d84dd3e45372d0eb606a",
+      "subject": "日更快照 2026-11-15T06:55Z",
+      "authored_utc": "2026-11-15T06:55:18Z"
+    },
+    {
+      "legacy_sha": "1132113aeeac276e219c48e123cc27bd1cabe6c6",
+      "new_sha": "f8d796891a5c1a8755ba040f272475717e2a7d09",
+      "subject": "chore: 流量快照 2026-11-15",
+      "authored_utc": "2026-11-15T13:24:34Z"
+    },
+    {
+      "legacy_sha": "bab654eaf5386325032117827cfac423dc207bf6",
+      "new_sha": "2484f42a960a3f44500fa79343bada9299cd518b",
+      "subject": "日更快照 2026-11-15T19:06Z",
+      "authored_utc": "2026-11-15T19:06:06Z"
+    },
+    {
+      "legacy_sha": "b540a0fe61d778e98ed1f13f9f9a51c23abf6788",
+      "new_sha": "b46c14b1bad8d944c67723cae69b8137f1c67b1e",
+      "subject": "日更快照 2026-11-16T06:56Z",
+      "authored_utc": "2026-11-16T06:56:10Z"
+    },
+    {
+      "legacy_sha": "78034dc141d55e3e188d72082709181c00174cf6",
+      "new_sha": "98cb17ee802c9e5f1f62c85e5c8034483edacb4f",
+      "subject": "fix: update akshare sina API names and pin akshare==1.20.65",
+      "authored_utc": "2026-11-16T07:26:03Z"
+    },
+    {
+      "legacy_sha": "8cd0f59a7ec8e2581790249039a8d3d208205078",
+      "new_sha": "cdcd679ed696518d74c5beda0125ce41e0dc3000",
+      "subject": "日更快照 2026-11-16T07:33Z",
+      "authored_utc": "2026-11-16T07:33:15Z"
+    },
+    {
+      "legacy_sha": "ed01bb4480bacd85a58cedb28ad2f8b554a46480",
+      "new_sha": "b6a16bba17239b9e8fe15d08c2db23c5a0a0e4e3",
+      "subject": "日更快照 2026-11-16T07:41Z",
+      "authored_utc": "2026-11-16T07:41:27Z"
+    },
+    {
+      "legacy_sha": "8819b9beacc4ae621ce3a22c832065a022b197c2",
+      "new_sha": "3d08d0a44e40162bc794885d2b0afac605c36cb1",
+      "subject": "chore: 流量快照 2026-11-16",
+      "authored_utc": "2026-11-16T14:43:06Z"
+    },
+    {
+      "legacy_sha": "14f36232f956a65441decea1f6b65e01a3fec630",
+      "new_sha": "45f76cb9d55866c8ccdfb59edf4d8a437cec2a66",
+      "subject": "日更快照 2026-11-16T22:30Z",
+      "authored_utc": "2026-11-16T22:30:56Z"
+    },
+    {
+      "legacy_sha": "a7aec36f67b0ee069966d43d0d87339e18da63e5",
+      "new_sha": "1a356376358fe9a19cdf33da7bc4e7db687ff447",
+      "subject": "日更快照 2026-11-17T08:12Z",
+      "authored_utc": "2026-11-17T08:12:57Z"
+    },
+    {
+      "legacy_sha": "3a3ac0b881bf84df63ebae019d040717ab94f39d",
+      "new_sha": "28551590721eed5d0d146a6385e6a9963e0cabd1",
+      "subject": "chore: 流量快照 2026-11-17",
+      "authored_utc": "2026-11-17T15:27:47Z"
+    },
+    {
+      "legacy_sha": "a42776d491898fa14949881224f6dde733765839",
+      "new_sha": "da357333260d2c00816fa4526ce57e6ca59266bc",
+      "subject": "日更快照 2026-11-17T21:16Z",
+      "authored_utc": "2026-11-17T21:16:28Z"
+    },
+    {
+      "legacy_sha": "825109b17cdbeb7c22e06c25aeccd22ff81642d8",
+      "new_sha": "ec7218fe85504ff2dd2079d3716f6ab08bb20687",
+      "subject": "日更快照 2026-11-18T07:46Z",
+      "authored_utc": "2026-11-18T07:46:18Z"
+    },
+    {
+      "legacy_sha": "ac063aaecd5721bad3b84bf0f074a493129ed5fa",
+      "new_sha": "21babd49d238fef700c3cf59371de5ae2c6a18c6",
+      "subject": "chore: 流量快照 2026-11-18",
+      "authored_utc": "2026-11-18T15:02:32Z"
+    },
+    {
+      "legacy_sha": "bf997487792529a159a979ee76b10b58575d213c",
+      "new_sha": "9651741c9952eb18424a358fa428e15cce6d1c28",
+      "subject": "日更快照 2026-11-18T20:53Z",
+      "authored_utc": "2026-11-18T20:53:45Z"
+    },
+    {
+      "legacy_sha": "9366b3d2ec0b73d0f57100148a1c3ebdfb347757",
+      "new_sha": "4f42e22dbedc258c85eb16a843a1338ab68f5c82",
+      "subject": "日更快照 2026-11-19T07:45Z",
+      "authored_utc": "2026-11-19T07:45:22Z"
+    },
+    {
+      "legacy_sha": "47b71817d2219095fe5cb5062e69f554b7fdb956",
+      "new_sha": "37b2e850bcc50b70ff22d1c3558454965c8c25e1",
+      "subject": "chore: 流量快照 2026-11-19",
+      "authored_utc": "2026-11-19T15:12:29Z"
+    },
+    {
+      "legacy_sha": "71ede4ba14b0c3c00778d3499c1814d96cd1fcf4",
+      "new_sha": "71f883823609e05a2eae5ba9ca8c2cb235b001db",
+      "subject": "日更快照 2026-11-19T20:57Z",
+      "authored_utc": "2026-11-19T20:57:45Z"
+    },
+    {
+      "legacy_sha": "22e04151b44011aa3ae788ce0bbbb3212e3af047",
+      "new_sha": "185255974674ee37f427e1ca7cdd050c6183eca4",
+      "subject": "日更快照 2026-11-20T07:34Z",
+      "authored_utc": "2026-11-20T07:34:23Z"
+    },
+    {
+      "legacy_sha": "0f4f39a832dd2f876982be0d8f8c74e8c946b3b7",
+      "new_sha": "113ba78df337fe1475b0d83d15c64d59b8c3f340",
+      "subject": "chore: 流量快照 2026-11-20",
+      "authored_utc": "2026-11-20T14:51:53Z"
+    },
+    {
+      "legacy_sha": "fea5d1b0d654a54182adfba4d2071cb7b3602e9b",
+      "new_sha": "1e109e3c894261e6439f837827d096273b86f463",
+      "subject": "日更快照 2026-11-20T20:43Z",
+      "authored_utc": "2026-11-20T20:43:05Z"
+    },
+    {
+      "legacy_sha": "0d4c81e550d7264b82d96416cc10215718ffaba8",
+      "new_sha": "d4af442d172ce34acac3512ed80f85f210192eed",
+      "subject": "日更快照 2026-11-21T07:32Z",
+      "authored_utc": "2026-11-21T07:32:02Z"
+    },
+    {
+      "legacy_sha": "4ca8f6bcd911eaf23fc4551c30eeb0dc537e6aef",
+      "new_sha": "e3ca7f659cfc75b94ad12ca72ba49f27a7235e31",
+      "subject": "chore: 流量快照 2026-11-21",
+      "authored_utc": "2026-11-21T14:10:08Z"
+    },
+    {
+      "legacy_sha": "bbd38fce8a0a29db51d92d12a52585712d1dda4e",
+      "new_sha": "41bf9d4abee4f5724089347e1beb6aa54f26ef58",
+      "subject": "日更快照 2026-11-21T19:45Z",
+      "authored_utc": "2026-11-21T19:45:10Z"
+    },
+    {
+      "legacy_sha": "d5eb670b5840d9d3c6dd92f26774d7875facd9af",
+      "new_sha": "b39ff22b8108f44e8e0bb45e1d53c7984cea7c7c",
+      "subject": "日更快照 2026-11-22T07:12Z",
+      "authored_utc": "2026-11-22T07:12:55Z"
+    },
+    {
+      "legacy_sha": "672f67ca84132c46dfbc4248696d45bac353535e",
+      "new_sha": "feba0ca09d3c6353b22c75a561ac665baabf1d9c",
+      "subject": "chore: 流量快照 2026-11-22",
+      "authored_utc": "2026-11-22T13:59:41Z"
+    },
+    {
+      "legacy_sha": "3a4afb39f2d1a6f3573bcd181bb70317179dbd8e",
+      "new_sha": "3cc46f3945134a1cce83dfaeaf1a93331c041f62",
+      "subject": "日更快照 2026-11-22T19:58Z",
+      "authored_utc": "2026-11-22T19:58:30Z"
+    },
+    {
+      "legacy_sha": "6ac9acb208f23a39e805d4ba44c4c3ed3fd03fe9",
+      "new_sha": "406435766eb5142585c0c3f3ec6ef261e4160f30",
+      "subject": "日更快照 2026-11-23T07:59Z",
+      "authored_utc": "2026-11-23T07:59:00Z"
+    },
+    {
+      "legacy_sha": "b5c948e7a5743163fb6fc8f9d058d7048f33f757",
+      "new_sha": "8fbb90339f19a3eb8edda0f931ff67bc02ece189",
+      "subject": "chore: 流量快照 2026-11-23",
+      "authored_utc": "2026-11-23T17:18:41Z"
+    },
+    {
+      "legacy_sha": "e4307406669d19ffe41f66c5e5df745c6b57be05",
+      "new_sha": "a24c35142502b7ef8b543b53dc4bc5739a61351d",
+      "subject": "日更快照 2026-11-24T00:18Z",
+      "authored_utc": "2026-11-24T00:18:33Z"
+    },
+    {
+      "legacy_sha": "0db0fb3b283a6d50f9f2f23c0a2996951fcbf8b1",
+      "new_sha": "5474d60b5af6f1662ba3ba062c978fc7e9fa2ee0",
+      "subject": "日更快照 2026-11-24T10:10Z",
+      "authored_utc": "2026-11-24T10:10:31Z"
+    },
+    {
+      "legacy_sha": "af2fcd5d5648ca185382c8860c8e209d865d30f4",
+      "new_sha": "33b318f30c0300810a613cd8f323e0775b157c1a",
+      "subject": "chore: 流量快照 2026-11-24",
+      "authored_utc": "2026-11-24T16:55:50Z"
+    },
+    {
+      "legacy_sha": "8fb91e33dce8c830ccec3e862e21a80e046a3b16",
+      "new_sha": "0b70989922ff0f28c4a649f16169cbfc6992a4d0",
+      "subject": "日更快照 2026-11-24T22:45Z",
+      "authored_utc": "2026-11-24T22:45:57Z"
+    },
+    {
+      "legacy_sha": "0b8f6ca9ff1ad9d738b30dac0eee32812e018b2b",
+      "new_sha": "9d7ac834ab2482f7ff40eb7c6787b6873bb2a11c",
+      "subject": "日更快照 2026-11-25T08:58Z",
+      "authored_utc": "2026-11-25T08:58:11Z"
+    },
+    {
+      "legacy_sha": "15e2d7f659537cd3b39c4bada1df3507115cebd2",
+      "new_sha": "b058536bb9b4e84eef2f2de24859e5ee5905d9ed",
+      "subject": "chore: 流量快照 2026-11-25",
+      "authored_utc": "2026-11-25T16:44:56Z"
+    },
+    {
+      "legacy_sha": "7771a0e334e844e367c3a62cacc66c1e04795434",
+      "new_sha": "01fd9543c33f0a288ae03a5026c8808504310513",
+      "subject": "日更快照 2026-11-25T22:00Z",
+      "authored_utc": "2026-11-25T22:00:07Z"
+    },
+    {
+      "legacy_sha": "5ef3f2687763723b8baa6804af75718224d9789e",
+      "new_sha": "1e6f4fed0588c315ae03f7006c6b465a330002db",
+      "subject": "日更快照 2026-11-26T08:43Z",
+      "authored_utc": "2026-11-26T08:43:51Z"
+    },
+    {
+      "legacy_sha": "f320e9551ca998c8d5590bb4be4a35d7c48e1259",
+      "new_sha": "81ad27174962c4b71bc74ce1847d969c7560c016",
+      "subject": "chore: 流量快照 2026-11-26",
+      "authored_utc": "2026-11-26T16:20:23Z"
+    },
+    {
+      "legacy_sha": "a529cb68679bb6a407d4e34b8e25ad4dffb576b9",
+      "new_sha": "f700582bd7754c1b5baa3d6591f2aa8da431a799",
+      "subject": "日更快照 2026-11-26T21:54Z",
+      "authored_utc": "2026-11-26T21:54:14Z"
+    },
+    {
+      "legacy_sha": "623148571ab226c7b3ef81aaf6b6c1f250556152",
+      "new_sha": "1ff4ff21be39978c185855bfe65b60f090296d6a",
+      "subject": "日更快照 2026-11-27T08:52Z",
+      "authored_utc": "2026-11-27T08:52:11Z"
+    },
+    {
+      "legacy_sha": "b51374c64e8d99d2efaa581d1fc3d1808e3491aa",
+      "new_sha": "7bacd3327bfc441475c99e177cb3488d853ee6ef",
+      "subject": "docs: record degraded data paths already in use since Sep 30",
+      "authored_utc": "2026-11-27T14:09:40Z"
+    },
+    {
+      "legacy_sha": "8b4835d8c97ab0170c6996501cb88fcac698cbf5",
+      "new_sha": "e961aacc0193d23eaab46f1b59118b610924a554",
+      "subject": "feat: add sidecar sentinel for silent daily failures",
+      "authored_utc": "2026-11-27T14:29:40Z"
+    },
+    {
+      "legacy_sha": "3f606485c1978af79ab1d31ff2318612eb22d250",
+      "new_sha": "ebb9b1767bcb01d9a3d25602162ec85542cd6010",
+      "subject": "日更快照 2026-11-27T14:38Z",
+      "authored_utc": "2026-11-27T14:38:10Z"
+    },
+    {
+      "legacy_sha": "7775b469aabd35a42d8a9b0cc3d72b2cbae50bff",
+      "new_sha": "4b736770980072702938cc99a409d438adff1ccd",
+      "subject": "docs: add fetch-judge contract and correct degradation start date",
+      "authored_utc": "2026-11-27T14:41:32Z"
+    },
+    {
+      "legacy_sha": "c61b32b10b5036ac8d8594abd300e41c3efb18a5",
+      "new_sha": "e6b85f6b150cc13c338be1d81b929a9d2c4fb526",
+      "subject": "docs: log unverified external retrieval side track",
+      "authored_utc": "2026-11-27T15:08:19Z"
+    },
+    {
+      "legacy_sha": "48a077997a23b783a758ba58c8fe196371f03ea8",
+      "new_sha": "71b3c13e281f2afca004339cb1ca413c844e85c4",
+      "subject": "feat: harden daily failure semantics and sentinel alerts",
+      "authored_utc": "2026-11-27T15:46:57Z"
+    },
+    {
+      "legacy_sha": "98ce812f705cedb4f48b74a73bfe75bf17a094ad",
+      "new_sha": "b7aa8d7773b7bb4581201f92e5a2022cbf9c743f",
+      "subject": "日更快照 2026-11-27T15:48Z",
+      "authored_utc": "2026-11-27T15:48:33Z"
+    },
+    {
+      "legacy_sha": "1786d966913d8f9bc60b4b3ad84d30b4f58aaeb2",
+      "new_sha": "ec4a60a88b562dcc7ab16bee023b59d175727770",
+      "subject": "心跳留痕 2026-11-27T15:48Z",
+      "authored_utc": "2026-11-27T15:48:36Z"
+    },
+    {
+      "legacy_sha": "6966bfd2164a85ba63d0829e45acfd6f6dee757a",
+      "new_sha": "7b32eee915867a9dd9fd36238d5ac161076de7b5",
+      "subject": "feat: alert on downgrade within degraded paths",
+      "authored_utc": "2026-11-27T15:56:03Z"
+    },
+    {
+      "legacy_sha": "d14d359d862e1f66e9a7d72d080ae1c81ca5d644",
+      "new_sha": "2618d0a36cfe6eec7fea68300a75d7fa3b9d3651",
+      "subject": "ci: trigger daily workflow on tools changes",
+      "authored_utc": "2026-11-27T16:01:27Z"
+    },
+    {
+      "legacy_sha": "d26175441d75c1ecbe761cf7b84feb3114333a25",
+      "new_sha": "6f2fa79652af8012120a2380ef6d0d1e05184103",
+      "subject": "日更快照 2026-11-27T16:03Z",
+      "authored_utc": "2026-11-27T16:03:00Z"
+    },
+    {
+      "legacy_sha": "389064469bcc76520164ffc6c3f7960ca25e4a9b",
+      "new_sha": "36aafd7c96ac82370ef8d015ed939980c625ec99",
+      "subject": "心跳留痕 2026-11-27T16:03Z",
+      "authored_utc": "2026-11-27T16:03:02Z"
+    },
+    {
+      "legacy_sha": "6919c3abdf022cd799c1ba349b384751243989c2",
+      "new_sha": "61180b698c8306ad3ceb50e10cdfff28c75aaa53",
+      "subject": "chore: 流量快照 2026-11-27",
+      "authored_utc": "2026-11-27T16:05:05Z"
+    },
+    {
+      "legacy_sha": "e9255f3a8a18f229061adeebaacfec00a7e97600",
+      "new_sha": "689cfbf8b6f85120e817d60cf867da2716ccb867",
+      "subject": "ci: add read-only validation workflow and paths coverage check",
+      "authored_utc": "2026-11-27T16:06:34Z"
+    },
+    {
+      "legacy_sha": "10200ce638ecec8d17e1303f202af009a394f2f5",
+      "new_sha": "039c8b439c696663b560ccf4136582805c6ae879",
+      "subject": "feat: record per-source fetch timing and align stats keys with source_id",
+      "authored_utc": "2026-11-27T16:50:54Z"
+    },
+    {
+      "legacy_sha": "fabe2bf62515ccec289f603bfa1c0b383d8f862a",
+      "new_sha": "3254eab32d2852904249a8f2367196e02f0e3124",
+      "subject": "日更快照 2026-11-27T21:35Z",
+      "authored_utc": "2026-11-27T21:35:40Z"
+    },
+    {
+      "legacy_sha": "7813c395f3ef4822d0c58d7c838e174510c8c29a",
+      "new_sha": "b115450980d00925383a9a2c5943e361b8456a53",
+      "subject": "心跳留痕 2026-11-27T21:35Z",
+      "authored_utc": "2026-11-27T21:35:42Z"
+    },
+    {
+      "legacy_sha": "6117baa9843e4ddcb3b9b20483f7668bf04fedc7",
+      "new_sha": "4b98ea92b6efbd3304068090d56a280f5f84f469",
+      "subject": "日更快照 2026-11-28T08:11Z",
+      "authored_utc": "2026-11-28T08:11:42Z"
+    },
+    {
+      "legacy_sha": "56c2cea21524c4fbd7f3da96b3ec61caacf14931",
+      "new_sha": "63f4f00e0276986fb577459ed67aad1f8aa449b0",
+      "subject": "心跳留痕 2026-11-28T08:11Z",
+      "authored_utc": "2026-11-28T08:11:44Z"
+    },
+    {
+      "legacy_sha": "fd93af097b5766c288c128bf3412522272608143",
+      "new_sha": "06cd55be10e86acdb5066934c8db3d1562345966",
+      "subject": "feat: drop out-of-window items at input instead of leaving them in pending",
+      "authored_utc": "2026-11-28T09:25:39Z"
+    },
+    {
+      "legacy_sha": "425da06848eed09f7250f718194560dbf41d8bfb",
+      "new_sha": "56d5949c3258070813954c6de3bdbd5b0c5a10dd",
+      "subject": "feat: add zh source liveness probe + docs: require dated revalidation",
+      "authored_utc": "2026-11-28T09:25:48Z"
+    },
+    {
+      "legacy_sha": "c24de68a27ec6b7be2afc765954d0f89842393cc",
+      "new_sha": "0767b662ceda1cb25f128fff1ef9796cabfedaf9",
+      "subject": "feat: add zh view layer (self-contained/increment) + tests",
+      "authored_utc": "2026-11-28T09:41:44Z"
+    },
+    {
+      "legacy_sha": "f60a022166af78adbb523994c0bb17b2ffb13aeb",
+      "new_sha": "477f8cc065a319ef18f646556fe7781e3a545166",
+      "subject": "docs: downgrade 80 zh samples to regression-only after view rejudge",
+      "authored_utc": "2026-11-28T09:41:46Z"
+    },
+    {
+      "legacy_sha": "8fcc0f64bffab57ec65583038022a3eb5ce539b8",
+      "new_sha": "fb0d4fb3b8084ad368a580cc948b0a58d4907422",
+      "subject": "feat: freeze fresh zh real-stream sample (128 items, no engine verdicts)",
+      "authored_utc": "2026-11-28T09:48:54Z"
+    },
+    {
+      "legacy_sha": "70d990806b43d160d344b484d225cbdcdf628125",
+      "new_sha": "65a63cd52f4aaad874c9b32a03df94b3ffaa8e48",
+      "subject": "docs: establish A2/S precedence and mark zh_fresh_20261128 as consumed",
+      "authored_utc": "2026-11-28T11:31:35Z"
+    },
+    {
+      "legacy_sha": "61cd6eb8e9753792d39f0219c8a7ca0c3084d3b2",
+      "new_sha": "ee4a0ecab28da48456ec4f74cd4dea6f70be2ef7",
+      "subject": "docs: record title-level cost and publish criteria audit",
+      "authored_utc": "2026-11-28T11:34:21Z"
+    },
+    {
+      "legacy_sha": "73049cbf72ea91defc96ff71762b77e06b66d1bf",
+      "new_sha": "364e7860894cedeeb6f3b95f82b44a40aec89d6c",
+      "subject": "docs: add mainline/sideline roadmap map",
+      "authored_utc": "2026-11-28T11:34:29Z"
+    },
+    {
+      "legacy_sha": "775fceb883ef38962174df3eeef01e2fbc85aabd",
+      "new_sha": "788abefe83a2c39c33640f03f2145b0c3ae82ef9",
+      "subject": "docs: sync roadmap with latest mainline head",
+      "authored_utc": "2026-11-28T11:36:46Z"
+    },
+    {
+      "legacy_sha": "1acf87abbbe0c614220c7d525a10ac9d000f7669",
+      "new_sha": "7401bd9f34206f36f1b79b638c86bf3edb8d9c9f",
+      "subject": "docs: qualify roadmap commit counts",
+      "authored_utc": "2026-11-28T11:37:21Z"
+    },
+    {
+      "legacy_sha": "b3c19d8903259abb01fa100efce6fed36375c9c3",
+      "new_sha": "143fca557138365540f0fce2a8c3cb2c447f5120",
+      "subject": "docs: tighten roadmap date evidence",
+      "authored_utc": "2026-11-28T11:37:59Z"
+    },
+    {
+      "legacy_sha": "b39a372453ba9ae0d5649172afcd58b564cd9265",
+      "new_sha": "4a53ccfaa0188c9311d4ac6d875e8cbe8725d0f6",
+      "subject": "docs: add event criteria hierarchy map",
+      "authored_utc": "2026-11-28T11:39:39Z"
+    },
+    {
+      "legacy_sha": "4046b5794cfceaa5c64ca24268d02fc2c08f1f2b",
+      "new_sha": "010b709e116a7d90e14d5e66365f3595daba30fd",
+      "subject": "docs: make data_quality upper and split R3 attribution into pool",
+      "authored_utc": "2026-11-28T11:39:45Z"
+    },
+    {
+      "legacy_sha": "a8a92974c34322c4399a648f61cc2607f73787dc",
+      "new_sha": "38fc54d87821f7866146f04d24f12d91c3eb345d",
+      "subject": "docs: freeze rules_v2-zh.4 and add frozen issue log",
+      "authored_utc": "2026-11-28T11:40:47Z"
+    },
+    {
+      "legacy_sha": "2ccf2645f0502a6cb7b91f991bffe1ba18895ae0",
+      "new_sha": "a3fb08a99face07831d22d49eae86c0ff3b8ba68",
+      "subject": "docs: align roadmap with freeze order and register code-doc gap",
+      "authored_utc": "2026-11-28T11:44:35Z"
+    },
+    {
+      "legacy_sha": "7fd3b1e95bfbceafa9e59936a7c5108bf74db506",
+      "new_sha": "80c8fa12bd45c1d49265270b28dfaef00e124a82",
+      "subject": "fix: implement rules_v2-zh.4 carrier gate and R3 exception",
+      "authored_utc": "2026-11-28T11:51:42Z"
+    },
+    {
+      "legacy_sha": "ffebdcd1211b63de02108339d970cee8cd9ad6e5",
+      "new_sha": "715b495d1e944bb74b632ac2561f13d47960c558",
+      "subject": "fix: implement D1 future commitment flag and tracking state schema",
+      "authored_utc": "2026-11-28T12:40:37Z"
+    },
+    {
+      "legacy_sha": "f88de11be87dbc06571d117e9e3e14701490ed82",
+      "new_sha": "86128f6e9a3664780c24b5c30f2f0227ee6fbcdc",
+      "subject": "docs: add top-10 entry heat availability and metric plan",
+      "authored_utc": "2026-11-28T12:40:43Z"
+    },
+    {
+      "legacy_sha": "6ec900134520501dde1b7d39f5d072418cea0eb3",
+      "new_sha": "2c6ea82e1e7535f9165271c4053c40360a53345b",
+      "subject": "docs: switch top-10 plan to full-pool recall metric",
+      "authored_utc": "2026-11-28T12:49:14Z"
+    },
+    {
+      "legacy_sha": "3264e05128a824bca5e3aeee6224ab1c5a685741",
+      "new_sha": "5a5060e5bb3745804b7e2d90ea78796ac7e554d9",
+      "subject": "docs: set accuracy as primary metric and recall as appendix",
+      "authored_utc": "2026-11-28T12:51:34Z"
+    },
+    {
+      "legacy_sha": "550af5aaa7eb9eb8ebee19115fac771bf5f9cb96",
+      "new_sha": "3d2a59f520ad1868c1e59b1f14f932005af96fbf",
+      "subject": "docs: add three-layer future roadmap and annotation protocol",
+      "authored_utc": "2026-11-28T13:01:07Z"
+    },
+    {
+      "legacy_sha": "cd3a34fdb5473796412922868a02b5837cc960ae",
+      "new_sha": "0c288ea07e9340f634f2225f462fb4d022eaab40",
+      "subject": "docs: use all-negative baseline and fix third batch start time",
+      "authored_utc": "2026-11-28T13:04:49Z"
+    },
+    {
+      "legacy_sha": "d7ab5fd997ea88fa4dce05fb859d013091988e01",
+      "new_sha": "05bb527d0902ea248b4e95e045886a3ee18b2efd",
+      "subject": "docs: isolate annotation rules from implementation notes",
+      "authored_utc": "2026-11-28T13:10:34Z"
+    },
+    {
+      "legacy_sha": "38b1947209d71163d8283ea96221bb0be3cf1d7b",
+      "new_sha": "2124fc29dc98c80a9120d8a7d68266cc4c6ecc3c",
+      "subject": "docs: make annotation excerpt verbatim and traceable",
+      "authored_utc": "2026-11-28T13:14:01Z"
+    },
+    {
+      "legacy_sha": "ba84c7ed96f9f3c1e66417a8f4c8018191b36837",
+      "new_sha": "77fe2e45ce178d9f8f563eb71a7ecc0696d37093",
+      "subject": "docs: restore full text for annotation excerpts",
+      "authored_utc": "2026-11-28T13:17:05Z"
+    },
+    {
+      "legacy_sha": "e6f3349c29cadd9eae742ac97b610599f625d98d",
+      "new_sha": "266efd5fc9e37c3444d3339ca5565fc6c190a171",
+      "subject": "chore: 流量快照 2026-11-28",
+      "authored_utc": "2026-11-28T14:59:32Z"
+    },
+    {
+      "legacy_sha": "fa3d5760e4afa1dc56600e1e221e166a062f418f",
+      "new_sha": "559ae78f9492714c9baeabf92c8c79cf9341d233",
+      "subject": "docs: add three-stage product route",
+      "authored_utc": "2026-11-28T16:02:14Z"
+    },
+    {
+      "legacy_sha": "0ce036ea4d2fbaa4de7993b95edc0cc83225d2a0",
+      "new_sha": "c0fb4ac0e4497ae5a13bb0fb3402d01a8c92af46",
+      "subject": "日更快照 2026-11-28T20:33Z",
+      "authored_utc": "2026-11-28T20:33:14Z"
+    },
+    {
+      "legacy_sha": "413d64d85ee4a5734a94dcf08fb687ab6315848b",
+      "new_sha": "8d861f49004a37da4ffcd6c768e58094ce8702e6",
+      "subject": "心跳留痕 2026-11-28T20:33Z",
+      "authored_utc": "2026-11-28T20:33:16Z"
+    },
+    {
+      "legacy_sha": "1323c3af5f0d5068e35e56f87d8ef130272f498c",
+      "new_sha": "0f607d5b0e44e1192e7c1d526fdb38d95447e50c",
+      "subject": "chore: track anchor evidence and fresh-sample labels",
+      "authored_utc": "2026-11-29T06:28:42Z"
+    },
+    {
+      "legacy_sha": "e959723e643f9d1dc3a491ac7659cdbc2e95e03c",
+      "new_sha": "a6be5931dfe25606f64783f99e1bfee5a5f73ebb",
+      "subject": "docs: collapse duplicated untracked-file notes in roadmap",
+      "authored_utc": "2026-11-29T06:29:06Z"
+    },
+    {
+      "legacy_sha": "2a8ba569213a8909b7107935d60c29538f5a36e8",
+      "new_sha": "219ff4eac496e547bb8a5ceede48a42d7e36c703",
+      "subject": "docs: point roadmap at rebased commit hash",
+      "authored_utc": "2026-11-29T06:30:31Z"
+    },
+    {
+      "legacy_sha": "d214447469040ce7691276504744ff4f083e34b7",
+      "new_sha": "a15fa8f66b2364e5a59c2e8919efe37269d52204",
+      "subject": "docs: exclude ai housekeeping commits from manual-commit count",
+      "authored_utc": "2026-11-29T06:32:35Z"
+    },
+    {
+      "legacy_sha": "d73e42b25330e0140f4f9f462accebbe8895b79f",
+      "new_sha": "e997f1707fb998aba56cec829bc889d38301267e",
+      "subject": "日更快照 2026-11-29T07:46Z",
+      "authored_utc": "2026-11-29T07:46:40Z"
+    },
+    {
+      "legacy_sha": "41d5c73fc5b74d34eb424cd84911631c28e2d825",
+      "new_sha": "0ce91006f1d7658edc2cedf2ac8c2a2555f39698",
+      "subject": "心跳留痕 2026-11-29T07:46Z",
+      "authored_utc": "2026-11-29T07:46:42Z"
+    },
+    {
+      "legacy_sha": "c44f2ba3e32561f569a196ca710376f57f19f69c",
+      "new_sha": "62bee26ecb89038186d9832f8779e8f7646338c2",
+      "subject": "data: freeze third zh sample batch (partial window)",
+      "authored_utc": "2026-11-29T07:53:39Z"
+    },
+    {
+      "legacy_sha": "6229c0ba9aae76ee6dd3361f702b3e340600deb8",
+      "new_sha": "c288d4d0da5a33a53d1ac9a0151e27983ad59337",
+      "subject": "docs: register third-batch ambiguity gaps",
+      "authored_utc": "2026-11-29T08:13:47Z"
+    },
+    {
+      "legacy_sha": "1d7713bf113f97f9d65cfbf168a0867b65f2ee26",
+      "new_sha": "aa3f9f81ed67bfd75f8179796da86bfc8697cd45",
+      "subject": "fix: narrow unparsed_action exit and extend zh action lexicon",
+      "authored_utc": "2026-11-29T08:47:29Z"
+    },
+    {
+      "legacy_sha": "9934c7ee4755b2f476e6a708f744ba61d0cccfcc",
+      "new_sha": "c936528abad63ef8eb4cf1774df9739930aa1190",
+      "subject": "docs: update roadmap status after third batch",
+      "authored_utc": "2026-11-29T08:52:30Z"
+    },
+    {
+      "legacy_sha": "bd278648ac670f690733d2902d705ac05fb98358",
+      "new_sha": "a15cbb7573b79dbcdecabe7572b3b4aab6c7e8a6",
+      "subject": "chore: 流量快照 2026-11-29",
+      "authored_utc": "2026-11-29T14:59:46Z"
+    },
+    {
+      "legacy_sha": "60e94ded664666146b3dc2943f2d003a8f5853fa",
+      "new_sha": "07acc1fbf863c7fdd18c28205d79a7a4765be32c",
+      "subject": "日更快照 2026-11-29T20:50Z",
+      "authored_utc": "2026-11-29T20:50:25Z"
+    },
+    {
+      "legacy_sha": "519d18fa1b961c9b3575403a1c00408c96b296b3",
+      "new_sha": "79b091c80c9bb77899c3b857b7962f3b90a4c8fa",
+      "subject": "心跳留痕 2026-11-29T20:50Z",
+      "authored_utc": "2026-11-29T20:50:27Z"
+    },
+    {
+      "legacy_sha": "722560ac51d1414588ef43b92588bca22c6e9286",
+      "new_sha": "aed66b217818e7d9f3ead7a4eb37cf2fdd8cbaa4",
+      "subject": "日更快照 2026-11-30T08:49Z",
+      "authored_utc": "2026-11-30T08:49:57Z"
+    },
+    {
+      "legacy_sha": "563a8b7551d0859a1ce85e444ebf2a3248a276c6",
+      "new_sha": "faa9fbb8695b1fc1069504c12117f66fa5b41399",
+      "subject": "心跳留痕 2026-11-30T08:49Z",
+      "authored_utc": "2026-11-30T08:49:58Z"
+    },
+    {
+      "legacy_sha": "289f80f53fdd02b0e6e1d97416aa259dae99f81d",
+      "new_sha": "6ff2c833ee9ddd5acd34bfc4b856147291dab59d",
+      "subject": "data: seal rolling-window sample zh_fresh_20261130_rolling",
+      "authored_utc": "2026-11-30T15:42:39Z"
+    },
+    {
+      "legacy_sha": "395dd5ffb31070f7cb99dbaf74faba235ee731aa",
+      "new_sha": "c2d1de79ecfb39aa245cfddda69ddb031d3b1b82",
+      "subject": "data: seal annotations for zh_fresh_20261129",
+      "authored_utc": "2026-11-30T15:47:42Z"
+    },
+    {
+      "legacy_sha": "000fa307bf4ac54a6eb377d1475a308c3b394c52",
+      "new_sha": "25846a079e9d4750c16a63014a8addc7205dc480",
+      "subject": "data: seal dual annotations for zh_fresh_20261130_rolling",
+      "authored_utc": "2026-11-30T16:20:15Z"
+    },
+    {
+      "legacy_sha": "f0fccd0d53cad6343094edd4fd94d8e177e64f7a",
+      "new_sha": "6d7c17df3e3b476072a08849fabd5377b25e4a4e",
+      "subject": "docs: register F13 dual-annotation split",
+      "authored_utc": "2026-11-30T16:20:38Z"
+    },
+    {
+      "legacy_sha": "995bd2a94370fc1cc8c7edd532f297d57e701f44",
+      "new_sha": "cf83f7e097dccf82fd57d9e545216680022bece5",
+      "subject": "chore: 流量快照 2026-11-30",
+      "authored_utc": "2026-11-30T18:17:29Z"
+    },
+    {
+      "legacy_sha": "d3d4a490c2cc191afa74ddd1103d7bbc44cf94db",
+      "new_sha": "d051ee0aa5d535c9e6e93b0f0a91e84349b4ddc4",
+      "subject": "日更快照 2026-12-01T03:02Z",
+      "authored_utc": "2026-12-01T03:02:16Z"
+    },
+    {
+      "legacy_sha": "83428ca3b05f0c57243238a07065966433b9d8c1",
+      "new_sha": "8e4547e8b44666ef5d225a444dc724d7e690a336",
+      "subject": "心跳留痕 2026-12-01T03:02Z",
+      "authored_utc": "2026-12-01T03:02:18Z"
+    },
+    {
+      "legacy_sha": "1e7cac2806b0b59023d963852fab36f8a405a603",
+      "new_sha": "69c5626010c091b1c03cba658e1c721ae2ff405e",
+      "subject": "feat: implement 2026-12-01 genre rulings (rules_v2-zh.6)",
+      "authored_utc": "2026-12-01T10:16:05Z"
+    },
+    {
+      "legacy_sha": "539571275365af48be97305ba73f1387c4bd5879",
+      "new_sha": "b8c983d12da5f599523b378c0555a563b752660d",
+      "subject": "docs: mark doc-form list as open set with fallback",
+      "authored_utc": "2026-12-01T10:19:32Z"
+    },
+    {
+      "legacy_sha": "162b5b8d162e4d1b292463641c686cd9abb54e7f",
+      "new_sha": "1fabbc67abeffd9b114f9ba6ce6e3ed342996899",
+      "subject": "data: seal fifth batch zh_fresh_20261201",
+      "authored_utc": "2026-12-01T10:19:34Z"
+    },
+    {
+      "legacy_sha": "3efeab11458413aadec60321b0fa78eb365f6b71",
+      "new_sha": "943b5f9312792f0a29d6033d18d23eeb68f66e13",
+      "subject": "docs: add two-gate exit and coverage bias risk",
+      "authored_utc": "2026-12-01T10:37:56Z"
+    },
+    {
+      "legacy_sha": "f3b8654ea687a4ca43a1068c19e08f17164da0e2",
+      "new_sha": "e73c67b597ca0be2eb32c610f4f7477a1aeb6f34",
+      "subject": "data: seal annotations for zh_fresh_20261201",
+      "authored_utc": "2026-12-01T10:37:58Z"
+    },
+    {
+      "legacy_sha": "47a3ba1a4775e91b6ea40299f37f608a65cace5a",
+      "new_sha": "bd5f5431d49ced4dfb962b3f243a30215aae05df",
+      "subject": "feat: 程序性闸门补非实质标题判据，过滤器词形与动作否定守卫（rules_v2-zh.7）",
+      "authored_utc": "2026-12-01T10:51:02Z"
+    },
+    {
+      "legacy_sha": "5d0ff6320ab86467cba3aee59fbafe78deb6235b",
+      "new_sha": "483a88ad690c2a3955e3ea51fbc5a17269e6f558",
+      "subject": "docs: 写 §7.1.4 标题命题完整度，并交代与 view.self_contained 的命名边界",
+      "authored_utc": "2026-12-01T10:51:07Z"
+    },
+    {
+      "legacy_sha": "44263a4e8d2e9039c70ddfcccf13014c8ea14d2c",
+      "new_sha": "a050d7d4ba4483334167f3d495029b6bc15ae9c3",
+      "subject": "test: 补组1/组2/组3 单测，登记 F14/F15",
+      "authored_utc": "2026-12-01T10:51:13Z"
+    },
+    {
+      "legacy_sha": "2594418af7c9ffb1d89f50ca115271472f5bce54",
+      "new_sha": "27b058ddab7e5109ac785ca46966b3929442439e",
+      "subject": "日更快照 2026-12-01T16:23Z",
+      "authored_utc": "2026-12-01T16:23:27Z"
+    },
+    {
+      "legacy_sha": "0566da09e7755c168fe8a02eaf7a01cf2bf7136c",
+      "new_sha": "ab7437232228375c5837cfa0fc3e9c3f0234cc62",
+      "subject": "心跳留痕 2026-12-01T16:23Z",
+      "authored_utc": "2026-12-01T16:23:30Z"
+    },
+    {
+      "legacy_sha": "5f7e90254a44a5c022c0d9ec290d3a447de695b5",
+      "new_sha": "3ab11ce75e0efbb910387cdf55abf36b9234d605",
+      "subject": "chore: 流量快照 2026-12-02",
+      "authored_utc": "2026-12-02T01:07:27Z"
+    },
+    {
+      "legacy_sha": "c1afb1adc567c7e3662466526f2b04509dba70f8",
+      "new_sha": "b2907b32a1faf88e54d1b20a3595a3e79cb8156c",
+      "subject": "日更快照 2026-12-02T11:15Z",
+      "authored_utc": "2026-12-02T11:15:28Z"
+    },
+    {
+      "legacy_sha": "74b969a139f9610c5563603548f1a1f954d0e270",
+      "new_sha": "eb714db3e62f2fdb47e9dbc7cfc87415f3e89539",
+      "subject": "心跳留痕 2026-12-02T11:15Z",
+      "authored_utc": "2026-12-02T11:15:30Z"
+    },
+    {
+      "legacy_sha": "8f4fd45f6fddd1c0183b8ac8d06df7f63661836f",
+      "new_sha": "1c3f109868588c06b5a31cd55945c5925467dc98",
+      "subject": "日更快照 2026-12-02T21:49Z",
+      "authored_utc": "2026-12-02T21:49:12Z"
+    },
+    {
+      "legacy_sha": "3390df27efbef87d1c5cfd2288a907b674c5d560",
+      "new_sha": "2572b19f54e827b50613631ddba596cbf91cd448",
+      "subject": "心跳留痕 2026-12-02T21:49Z",
+      "authored_utc": "2026-12-02T21:49:14Z"
+    },
+    {
+      "legacy_sha": "b5328a6dabc312393a55c5d0bcb43adf1631543f",
+      "new_sha": "2536e888205e3d849308135864afee5141815ad3",
+      "subject": "chore: 流量快照 2026-12-03",
+      "authored_utc": "2026-12-03T06:10:06Z"
+    },
+    {
+      "legacy_sha": "0b96c9761a9914beba857a486232ab9643391487",
+      "new_sha": "5efab1e2ceda82595da4e02c0fa1af5490122c47",
+      "subject": "日更快照 2026-12-03T15:19Z",
+      "authored_utc": "2026-12-03T15:19:56Z"
+    },
+    {
+      "legacy_sha": "1ffdb025e2e4ffc868090602a5e03113eb486ad1",
+      "new_sha": "7db09bda683d22bdace331705dc11e62bb72ad65",
+      "subject": "心跳留痕 2026-12-03T15:19Z",
+      "authored_utc": "2026-12-03T15:19:58Z"
+    },
+    {
+      "legacy_sha": "9dcd1b32c042e7799344f382019ca6f0d81f9cd3",
+      "new_sha": "7d32b17da95aab3de89db3b96c73b0c973f6d4b4",
+      "subject": "docs: 定位正本单源、出口定义合并为一条链、文档守卫加固",
+      "authored_utc": "2026-12-03T19:26:22Z"
+    },
+    {
+      "legacy_sha": "0e7be1f3dfc5709b3f9bfa8d7598536f0763b8e2",
+      "new_sha": "d4565c3dd2f2b86d2776255aeb659f36978ebde0",
+      "subject": "日更快照 2026-12-04T01:17Z",
+      "authored_utc": "2026-12-04T01:17:27Z"
+    },
+    {
+      "legacy_sha": "8b824ec1c4940c1014348cbc125b4e47e76129cf",
+      "new_sha": "0215edf7ac5377cc4ad6695219d3005d145f96ba",
+      "subject": "心跳留痕 2026-12-04T01:17Z",
+      "authored_utc": "2026-12-04T01:17:29Z"
+    }
+  ],
+  "unreplaced_historical_refs": [
+    {
+      "file": "data/streak.json",
+      "line": 810,
+      "ref": "b5328a6dabc312393a55c5d0bcb43adf1631543f",
+      "reason": "machine field: hash_chain/last_commit_sha, intentionally left unchanged"
+    },
+    {
+      "file": "data/streak.json",
+      "line": 811,
+      "ref": "3390df27efbef87d1c5cfd2288a907b674c5d560",
+      "reason": "machine field: hash_chain/last_commit_sha, intentionally left unchanged"
+    },
+    {
+      "file": "data/streak.json",
+      "line": 812,
+      "ref": "74b969a139f9610c5563603548f1a1f954d0e270",
+      "reason": "machine field: hash_chain/last_commit_sha, intentionally left unchanged"
+    },
+    {
+      "file": "data/streak.json",
+      "line": 816,
+      "ref": "b5328a6dabc312393a55c5d0bcb43adf1631543f",
+      "reason": "machine field: hash_chain/last_commit_sha, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-08\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-08\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-09\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-09\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-10\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-10\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-11\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-11\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-12\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-12\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-13\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-13\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-14\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-14\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-15\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-15\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-16\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-16\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-17\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-17\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-18\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-18\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-19\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-19\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-20\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-20\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-21\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    },
+    {
+      "file": "data\\traffic\\2026-11-21\\popular_paths.json",
+      "line": 1,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "reason": "machine field: traffic report, intentionally left unchanged"
+    }
+  ],
+  "human_ref_candidates": [
+    {
+      "file": "data/traffic/2026-11-08/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":15,\"uniques\":2},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d"
+    },
+    {
+      "file": "data/traffic/2026-11-09/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":15,\"uniques\":2},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d"
+    },
+    {
+      "file": "data/traffic/2026-11-10/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":17,\"uniques\":4},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d"
+    },
+    {
+      "file": "data/traffic/2026-11-11/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":17,\"uniques\":4},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d"
+    },
+    {
+      "file": "data/traffic/2026-11-12/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":17,\"uniques\":4},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d"
+    },
+    {
+      "file": "data/traffic/2026-11-13/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":17,\"uniques\":4},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d"
+    },
+    {
+      "file": "data/traffic/2026-11-14/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":17,\"uniques\":4},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d"
+    },
+    {
+      "file": "data/traffic/2026-11-15/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":17,\"uniques\":4},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d"
+    },
+    {
+      "file": "data/traffic/2026-11-16/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":17,\"uniques\":4},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d"
+    },
+    {
+      "file": "data/traffic/2026-11-17/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":3,\"uniques\":3},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6"
+    },
+    {
+      "file": "data/traffic/2026-11-18/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":3,\"uniques\":3},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6"
+    },
+    {
+      "file": "data/traffic/2026-11-19/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":3,\"uniques\":3},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6"
+    },
+    {
+      "file": "data/traffic/2026-11-20/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":3,\"uniques\":3},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6"
+    },
+    {
+      "file": "data/traffic/2026-11-21/popular_paths.json",
+      "line": 1,
+      "text": "[{\"path\":\"/An0319/OmniNexus\",\"title\":\"Overview\",\"count\":2,\"uniques\":2},{\"path\":\"/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724\",\"title\":\"/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6"
+    },
+    {
+      "file": "phase0/batch1_report.html",
+      "line": 36,
+      "text": "<p>报告日期：2026-11-07 ｜ 预注册锚点：<code>8b63fb1</code> ｜ 留出段：未开封 ｜ 判定尝试：<code>attempt #1</code></p>"
+    },
+    {
+      "file": "phase0/batch1_report.html",
+      "line": 43,
+      "text": "<table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>提交哈希</td><td><code>8b63fb1c58df7120321d1bd8d78a25eb93d6a724</code>（短哈希 <code>8b63fb1</code>）</td></tr><tr><td>提交信息</td><td><code>docs:"
+    },
+    {
+      "file": "phase0/batch1_report.html",
+      "line": 44,
+      "text": "<p>过程账本 <code>phase0/batch1.record.runs.jsonl</code>（本地路径，不随仓库分发）同时记录能源与临床两账的结果字段。按能源稿 §10 的练手账口径，该账本不入库、仅本地留存，因此不作为对外证据。对外可核的过程证据是锚定 commit <code>8b63fb1</code>：能证明这些条款确实在该提交里、且该提交现在在远端，但 commit 时间为客"
+    },
+    {
+      "file": "phase0/batch1_report.html",
+      "line": 51,
+      "text": "<p>差额 <code>4,337 = 4,181 + 156</code>，全部来自日期窗口不同：不是翻页漏页（抓取记录数等于同条件 <code>totalCount</code>），不是筛选条件变化，也不是预估误差。预注册稿的锁定条款未改；锚定 commit <code>8b63fb1</code> 之后仅追加状态与修订记录。</p>"
+    },
+    {
+      "file": "phase0/batch1_report.html",
+      "line": 152,
+      "text": "<p>为什么是机械裁决：判定线在开跑前写入并以 commit <code>8b63fb1</code> 固定；本次未改任何参数，未用训练段结果回调阈值，未用剩余尝试重跑；判定只读验证段 <code>[4,13]</code> 的峰值，不读留出段。裁决过程没有人为挑选空间。</p>"
+    },
+    {
+      "file": "phase0/batch1_report.md",
+      "line": 3,
+      "text": "报告日期：2026-11-07 ｜ 预注册锚点：`8b63fb1` ｜ 留出段：未开封 ｜ 判定尝试：`attempt #1`"
+    },
+    {
+      "file": "phase0/batch1_report.md",
+      "line": 19,
+      "text": "| 提交哈希 | `8b63fb1c58df7120321d1bd8d78a25eb93d6a724`（短哈希 `8b63fb1`） |"
+    },
+    {
+      "file": "phase0/batch1_report.md",
+      "line": 23,
+      "text": "| 外部核验 | `https://github.com/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724` |"
+    },
+    {
+      "file": "phase0/batch1_report.md",
+      "line": 24,
+      "text": "| 远端分支 | `origin/main`，推送范围 `0d5f835..8b63fb1` |"
+    },
+    {
+      "file": "phase0/batch1_report.md",
+      "line": 29,
+      "text": "过程账本 `phase0/batch1.record.runs.jsonl`（本地路径，不随仓库分发）同时记录能源与临床两账的结果字段。按能源稿 §10 的练手账口径，该账本不入库、仅本地留存，因此不作为对外证据。对外可核的过程证据是锚定 commit `8b63fb1`：能证明这些条款确实在该提交里、且该提交现在在远端，但 commit 时间为客户端时间，不能证明远端在开跑前已可见。随附的临床逐"
+    },
+    {
+      "file": "phase0/batch1_report.md",
+      "line": 58,
+      "text": "差额 `4,337 = 4,181 + 156`，全部来自日期窗口不同：不是翻页漏页（抓取记录数等于同条件 `totalCount`），不是筛选条件变化，也不是预估误差。预注册稿的锁定条款未改；锚定 commit `8b63fb1` 之后仅追加状态与修订记录。"
+    },
+    {
+      "file": "phase0/batch1_report.md",
+      "line": 144,
+      "text": "为什么是机械裁决：判定线在开跑前写入并以 commit `8b63fb1` 固定；本次未改任何参数，未用训练段结果回调阈值，未用剩余尝试重跑；判定只读验证段 `[4,13]` 的峰值，不读留出段。裁决过程没有人为挑选空间。"
+    },
+    {
+      "file": "phase0/build_batch1_report.py",
+      "line": 194,
+      "text": "p(B, \"报告日期：2026-11-07 ｜ 预注册锚点：`8b63fb1` ｜ 留出段：未开封 ｜ 判定尝试：`attempt #1`\")"
+    },
+    {
+      "file": "phase0/build_batch1_report.py",
+      "line": 204,
+      "text": "[\"提交哈希\", \"`8b63fb1c58df7120321d1bd8d78a25eb93d6a724`（短哈希 `8b63fb1`）\"],"
+    },
+    {
+      "file": "phase0/build_batch1_report.py",
+      "line": 208,
+      "text": "[\"外部核验\", \"`https://github.com/An0319/OmniNexus/commit/8b63fb1c58df7120321d1bd8d78a25eb93d6a724`\"],"
+    },
+    {
+      "file": "phase0/build_batch1_report.py",
+      "line": 209,
+      "text": "[\"远端分支\", \"`origin/main`，推送范围 `0d5f835..8b63fb1`\"],"
+    },
+    {
+      "file": "phase0/build_batch1_report.py",
+      "line": 214,
+      "text": "p(B, \"过程账本 `phase0/batch1.record.runs.jsonl`（本地路径，不随仓库分发）同时记录能源与临床两账的结果字段。按能源稿 §10 的练手账口径，该账本不入库、仅本地留存，因此不作为对外证据。对外可核的过程证据是锚定 commit `8b63fb1`：能证明这些条款确实在该提交里、且该提交现在在远端，但 commit 时间为客户端时间，不能证明远端在开跑前已可见。"
+    },
+    {
+      "file": "phase0/build_batch1_report.py",
+      "line": 238,
+      "text": "p(B, \"差额 `4,337 = 4,181 + 156`，全部来自日期窗口不同：不是翻页漏页（抓取记录数等于同条件 `totalCount`），不是筛选条件变化，也不是预估误差。预注册稿的锁定条款未改；锚定 commit `8b63fb1` 之后仅追加状态与修订记录。\")"
+    },
+    {
+      "file": "phase0/build_batch1_report.py",
+      "line": 298,
+      "text": "p(B, \"为什么是机械裁决：判定线在开跑前写入并以 commit `8b63fb1` 固定；本次未改任何参数，未用训练段结果回调阈值，未用剩余尝试重跑；判定只读验证段 `[4,13]` 的峰值，不读留出段。裁决过程没有人为挑选空间。\")"
+    },
+    {
+      "file": "phase0/build_batch1_report.py",
+      "line": 334,
+      "text": "p(I, \"归档日期：2026-11-07 ｜ 预注册锚点：`8b63fb1` ｜ 留出段：未开封 ｜ 判定尝试：`attempt #1`\")"
+    }
+  ],
+  "human_refs": [
+    {
+      "file": "phase0/batch1_report.md",
+      "line": 19,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "kind": "display",
+      "new_sha": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "replacement_required": false,
+      "status": "unchanged",
+      "reason": "filter-repo did not change this commit; SHA preserved"
+    },
+    {
+      "file": "phase0/batch1_report.md",
+      "line": 23,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "kind": "url",
+      "new_sha": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "replacement_required": false,
+      "status": "unchanged",
+      "reason": "filter-repo did not change this commit; SHA preserved"
+    },
+    {
+      "file": "phase0/batch1_report.html",
+      "line": 43,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "kind": "display",
+      "new_sha": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "replacement_required": false,
+      "status": "unchanged",
+      "reason": "filter-repo did not change this commit; SHA preserved"
+    },
+    {
+      "file": "phase0/batch1_report.html",
+      "line": 43,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "kind": "url",
+      "new_sha": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "replacement_required": false,
+      "status": "unchanged",
+      "reason": "filter-repo did not change this commit; SHA preserved"
+    },
+    {
+      "file": "phase0/build_batch1_report.py",
+      "line": 204,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "kind": "display",
+      "new_sha": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "replacement_required": false,
+      "status": "unchanged",
+      "reason": "filter-repo did not change this commit; SHA preserved"
+    },
+    {
+      "file": "phase0/build_batch1_report.py",
+      "line": 208,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "kind": "url",
+      "new_sha": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "replacement_required": false,
+      "status": "unchanged",
+      "reason": "filter-repo did not change this commit; SHA preserved"
+    },
+    {
+      "file": "phase0/batch1.record.runs.jsonl",
+      "line": null,
+      "ref": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "kind": "local_only_ledger",
+      "new_sha": "8b63fb1c58df7120321d1bd8d78a25eb93d6a724",
+      "replacement_required": false,
+      "status": "unchanged",
+      "reason": "filter-repo did not change this commit; SHA preserved"
+    }
+  ]
+}
