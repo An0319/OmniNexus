@@ -97,14 +97,21 @@ Windows 下可直接双击 `start-dashboard.bat`。
 
 ## 许可 / License
 
-本仓库以 **[PolyForm Noncommercial License 1.0.0](LICENSE)** 授权：
+本仓库按资产类型分别授权：
 
-- **软件本身禁止商业用途**——不得直接拿去做成企业产品；
-- **学习、研究、教学、复现完全自由**，无需申请；
-- **产出物可商用**：用本仓库的代码、数据与流水线产出的结论 / 图表 / 报告 / 数据集，可用于商业目的，条件是**注明出处**：
+- **软件代码与可执行规则集**：**[GNU AGPL-3.0](LICENSE)**（AGPL-3.0-only）。具体权利与义务以许可全文为准。
+- **作者原创文档与标注数据**：**[CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt)**。具体权利与义务以许可全文为准。
+- **第三方内容**：新闻样本中的标题与导语、`data/` 下的行情快照、第三方依赖不属本项目授权范围，权利归原权利人。
 
-```
-OmniNexus（脉络）· https://github.com/An0319/OmniNexus
-```
+商业双许可：若需将本软件嵌入闭源产品，可通过仓库 issue 联系维护者；能否授予及条件以双方协议为准。外部贡献的 CLA 流程待首个外部 PR 时启用，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-详见 [NOTICE](NOTICE)。
+逐文件权利分类见 [DATASETS.md](DATASETS.md)，完整声明见 [NOTICE](NOTICE)。
+
+## 数据存证与迁移断点
+
+- 全量实体存证包：`OmniNexus-full-evidence-20261205.tar.gz`，12,839,393 字节，SHA-256 `1bfe3a755903ee1290b49d25006f1cc32e8cd55f4c63567f92ef01b27097339b`。该包仅本地留存，不随仓库分发。
+- 外部时间戳：已向公共日历服务器提交该指纹（pending 状态），尚未完成最终区块链锚定。
+- 纯离线基准：80 条基准样本中 75 条可仅凭仓库内的标题、时间、来源直接复算；5 条（A01、A04、A08、A09、A19，均为东方财富）需要 BYOD 输入原文后才可复算。
+- 590 条 fresh/benchmark 样本剥离正文后全部走 BYOD；仓库只保留 `excerpt_raw_sha256`、`excerpt_norm_sha256`、`excerpt_norm_len`，不保存正文。
+- 迁移断点见 `data/streak.json` 的 `migration_breakpoint`；旧到新 SHA 映射见 `audit/sha_migration_map.json`。
+- BYOD 工具：`python phase0/timeline/byod_verify.py --help`；只读本地输入，不联网、不写仓库。

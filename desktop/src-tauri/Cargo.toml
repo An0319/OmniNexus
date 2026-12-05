@@ -2,6 +2,7 @@
 name = "mnx-shell"
 version = "0.1.0"
 edition = "2021"
+license = "AGPL-3.0-only"
 description = "OmniNexus 桌面壳（F 片）：只做进程搬运，不做状态判定"
 
 [build-dependencies]

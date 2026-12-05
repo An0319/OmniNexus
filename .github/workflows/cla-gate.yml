@@ -1,0 +1,77 @@
+name: CLA Gate
+
+# 目的：外部 PR 在合并前必须声明同意轻量 CLA。
+# 安全：使用 pull_request_target 仅读取 PR 元数据并发表评论；
+#       不 checkout、不执行 PR 中的任何代码。
+# 边界：本文件不修改 daily-update.yml 或 tools/daily_update.py。
+# 管理员手动步骤（无法由文件完成）：
+#   Settings -> Branches -> Branch protection rules -> 勾选 "CLA Gate / cla" 为 required status check。
+#   不要勾 Include administrators：白名单已覆盖维护者与机器人，
+#   保留管理员在 Actions 故障或紧急修复时的绕过能力。
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  cla:
+    name: cla
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check CLA agreement
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const allowed = new Set(['An0319', 'github-actions[bot]', 'dependabot[bot]']);
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+
+            if (allowed.has(author)) {
+              core.info(`${author} is on the maintainer/bot allowlist; CLA gate skipped.`);
+              return;
+            }
+
+            const required = 'I agree to the OmniNexus CLA (CONTRIBUTING.md).';
+            const marker = '<!-- omninexus-cla-gate -->';
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              per_page: 100,
+            });
+
+            const signed =
+              (pr.body || '').includes(required) ||
+              comments.some((c) => (c.body || '').includes(required));
+
+            if (signed) {
+              core.info('CLA agreement found in the PR body or comments.');
+              return;
+            }
+
+            if (!comments.some((c) => (c.body || '').includes(marker))) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                body: [
+                  marker,
+                  '感谢贡献。合并前需要先同意轻量 CLA。',
+                  '',
+                  '请在 PR 描述或评论中写下这一句：',
+                  '',
+                  '```text',
+                  required,
+                  '```',
+                  '',
+                  '条款见 CONTRIBUTING.md。该检查会在声明出现后自动重跑。',
+                ].join('\n'),
+              });
+            }
+
+            core.setFailed('CLA not signed: add the agreement sentence to the PR body or a comment.');
