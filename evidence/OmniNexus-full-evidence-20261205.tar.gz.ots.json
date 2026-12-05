@@ -1,0 +1,16 @@
+{
+  "file": "C:\\Users\\24063\\OmniNexus-archive\\OmniNexus-full-evidence-20261205.tar.gz.ots",
+  "sha256_of_file": "1bfe3a755903ee1290b49d25006f1cc32e8cd55f4c63567f92ef01b27097339b",
+  "calendar_attempts": [
+    {
+      "url": "https://a.pool.opentimestamps.org/digest",
+      "mode": "raw",
+      "status": 200,
+      "bytes": 172
+    }
+  ],
+  "status": "pending",
+  "note": "已向公共日历服务器提交该指纹（pending 状态），尚未完成最终区块链锚定。",
+  "requested_at_local": "2026-12-05T23:18:22.344026+09:00",
+  "evidence_path": "evidence/OmniNexus-full-evidence-20261205.tar.gz.ots"
+}
