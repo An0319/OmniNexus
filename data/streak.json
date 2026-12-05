@@ -813,5 +813,13 @@
     "status": "gap",
     "note": "记录 SHA 不是 HEAD 直接父提交，但仍在历史中（人工提交夹层）"
   },
-  "last_commit_sha": "b5328a6dabc312393a55c5d0bcb43adf1631543f"
+  "last_commit_sha": null,
+  "migration_breakpoint": {
+    "legacy_head": "9dcd1b32c042e7799344f382019ca6f0d81f9cd3",
+    "new_head": "7d32b17da95aab3de89db3b96c73b0c973f6d4b4",
+    "migrated_at": "2026-12-05T23:43:53.083495+09:00",
+    "reason": "strip-third-party-news-text",
+    "legacy_last_commit_sha": "b5328a6dabc312393a55c5d0bcb43adf1631543f",
+    "note": "顶层 last_commit_sha 置 null，新库首日按 bootstrap 起链；hash_chain 的历史值保持原样，不伪装连续。"
+  }
 }
