@@ -21,6 +21,35 @@
       "reason": "strip-third-party-news-text",
       "legacy_last_commit_sha": "b5328a6dabc312393a55c5d0bcb43adf1631543f",
       "note": "顶层 last_commit_sha 置 null，新库首日按 bootstrap 起链；hash_chain 的历史值保持原样，不伪装连续。"
+    },
+    "stage2_rewrite": {
+      "reason": "email-privacy-gh007",
+      "method": "git filter-repo --email-callback (2406384893@qq.com -> 199610618+An0319@users.noreply.github.com) --prune-empty=never --force",
+      "affected_count": 4,
+      "recorded_at_local": "2026-12-06T01:26:23+09:00",
+      "mappings": [
+        {
+          "stage2_legacy_sha": "b376c2f728d0aca1c796f845bff7b36aadf24a6d",
+          "stage2_new_sha": "7314267e21a183dceb7c377b9eb4d070b2299aa0",
+          "subject": "chore: record migration breakpoint and sha map"
+        },
+        {
+          "stage2_legacy_sha": "595bf5c96bdcb0f1e3886a402d4b944a408ae0b6",
+          "stage2_new_sha": "2a6a5ea7c60fa834d04d4bb99247bc8ab6ba3400",
+          "subject": "docs: carry license migration and record data boundaries"
+        },
+        {
+          "stage2_legacy_sha": "1a5010436318f4c15026d6e8cd61c8c1587c10c1",
+          "stage2_new_sha": "3afccdecab13f9b558ebdf58b98b678dc9cb7204",
+          "subject": "feat: sanitize samples and add byod verifier"
+        },
+        {
+          "stage2_legacy_sha": "93e30f4de67d60a9ef1a19d2ef4c531789a7edda",
+          "stage2_new_sha": "f504e62d4830fb92edd77f5f4203b5b42ad1ab84",
+          "subject": "chore: mark initial push to skip ci [skip ci]"
+        }
+      ],
+      "note": "第二次改写仅替换 4 条提交的作者与提交者邮箱（隐私原因）；树、提交信息、作者/提交者姓名与时间均未变，第一次改写的 532 条 commits 映射保持原样。"
     }
   },
   "commits": [
