@@ -96,14 +96,21 @@ This project is a methodology demo and a public audit trail. It does **not** con
 
 ## License
 
-This repository is licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)**:
+This repository is licensed by asset type:
 
-- **The software itself may not be used commercially** — you may not turn it into a corporate product;
-- **Study, research, teaching, and reproduction are fully free**, no application needed;
-- **Outputs may be used commercially**: conclusions / charts / reports / datasets produced with this repository's code, data, and pipeline may be used for commercial purposes, provided you **credit the source**:
+- **Software code and executable rulesets**: **[GNU AGPL-3.0](LICENSE)** (AGPL-3.0-only). Specific rights and obligations are governed by the license text.
+- **Author-original documentation and annotated data**: **[CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt)**. Specific rights and obligations are governed by the license text.
+- **Third-party content**: news titles and excerpts in sample files, market snapshots under `data/`, and third-party dependencies are not licensed by this project; rights remain with their respective owners.
 
-```
-OmniNexus · https://github.com/An0319/OmniNexus
-```
+Commercial dual licensing: if you need to embed this software in a closed-source product, contact the maintainer via the repository issues; whether a license can be granted and its terms are subject to a separate agreement. The CLA process for external contributions will be enabled when the first external PR arrives; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-See [NOTICE](NOTICE) for details.
+See [DATASETS.md](DATASETS.md) for the per-file rights list and [NOTICE](NOTICE) for the full notice.
+
+## Data evidence and migration breakpoint
+
+- Full local evidence bundle: `OmniNexus-full-evidence-20261205.tar.gz`, 12,839,393 bytes, SHA-256 `1bfe3a755903ee1290b49d25006f1cc32e8cd55f4c63567f92ef01b27097339b`. It is kept locally and is not distributed with the repository.
+- External timestamp: the fingerprint has been submitted to a public calendar server (pending); final blockchain anchoring has not been completed.
+- Offline baseline: 75 of the 80 benchmark samples can be recomputed from title/time/source alone; 5 (A01, A04, A08, A09, A19, all Eastmoney) require BYOD input.
+- All 590 fresh/benchmark samples require BYOD after text removal; the repository stores only `excerpt_raw_sha256`, `excerpt_norm_sha256`, and `excerpt_norm_len`.
+- Migration breakpoint: `data/streak.json` -> `migration_breakpoint`; SHA map: `audit/sha_migration_map.json`.
+- BYOD tool: `python phase0/timeline/byod_verify.py --help`; local input only, no network, no repository writes.
