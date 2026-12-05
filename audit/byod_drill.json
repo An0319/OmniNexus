@@ -1,0 +1,36 @@
+{
+  "match": {
+    "cmd": "byod --id A01 --input a01_lead.txt",
+    "rc": 0,
+    "out": {
+      "status": "match",
+      "match": "raw",
+      "id": "A01",
+      "got": "是",
+      "reason": null,
+      "action": "rejection",
+      "subject": "UFC总裁将与特朗普面谈",
+      "value": {
+        "kind": "none",
+        "raw": null,
+        "number": null,
+        "unit": null
+      }
+    }
+  },
+  "drift": {
+    "cmd": "byod --id A01 --input a01_lead_drift.txt",
+    "rc": 2,
+    "out": {
+      "status": "drift",
+      "id": "A01",
+      "message": "源站内容已漂移"
+    }
+  },
+  "canonical_text_selftest": {
+    "rc": 0,
+    "out": "canonicalize_text OK 6",
+    "err": ""
+  },
+  "input_sha256": "842decd44d3fba4523a777521a3b189ffe4e31673880801c0f35a96c6860602e"
+}

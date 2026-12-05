@@ -1,0 +1,40 @@
+{
+  "files": {
+    "phase0/timeline/benchmark_items.json": 25,
+    "phase0/timeline/benchmark_items_def.json": 23,
+    "phase0/timeline/benchmark_items_test.json": 24,
+    "phase0/timeline/benchmark_items_val.json": 25,
+    "phase0/timeline/zh_fresh_20261201/items.json": 127,
+    "phase0/timeline/zh_fresh_20261130/items.json": 10,
+    "phase0/timeline/zh_fresh_20261130_rolling/items.json": 136,
+    "phase0/timeline/zh_fresh_20261129/items.json": 92,
+    "phase0/timeline/zh_fresh_20261128/items.json": 128,
+    "phase0/timeline/zh_samples/items.json": 80
+  },
+  "total": 670,
+  "excerpt_removed": 590,
+  "lead_removed": 14,
+  "title_derived": 58,
+  "empty_lead": 8,
+  "check": {
+    "total": 670,
+    "excerpt_keys": 0,
+    "excerpt_hash_nonempty": 590,
+    "lead_keys": 66,
+    "lead_hash_nonempty": 14,
+    "lead_source_type": {
+      "third_party_text_removed": 14,
+      "title_derived": 58,
+      "empty": 8
+    }
+  },
+  "fields": [
+    "excerpt_raw_sha256",
+    "excerpt_norm_sha256",
+    "excerpt_norm_len",
+    "lead_raw_sha256",
+    "lead_norm_sha256",
+    "lead_norm_len",
+    "lead_source_type"
+  ]
+}
