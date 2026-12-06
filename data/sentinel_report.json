@@ -1,12 +1,12 @@
 {
   "degraded_bootstrapped_from_history": 60,
-  "degraded_days": 67,
-  "degraded_last_date": "2026-12-03",
+  "degraded_days": 68,
+  "degraded_last_date": "2026-12-06",
   "degraded_since": "2026-09-28",
   "last_alert_bucket": 2,
-  "last_streak_seen": 18,
-  "last_checked_utc": "2026-12-03T15:19:53Z",
-  "last_checked_date": "2026-12-03",
+  "last_streak_seen": 1,
+  "last_checked_utc": "2026-12-06T08:04:03Z",
+  "last_checked_date": "2026-12-06",
   "sector_chains": [
     "chain01",
     "chain10"
@@ -15,7 +15,12 @@
     "chain01": "路径4 个股代理",
     "chain10": "路径4 个股代理"
   },
-  "findings": [],
+  "findings": [
+    {
+      "key": "streak",
+      "summary": "倒退（上次记录 18 天 → 今日 1 天）"
+    }
+  ],
   "error": null,
   "today_chain_status": {
     "chain01": "degraded",
