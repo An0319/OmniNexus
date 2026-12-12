@@ -2,10 +2,10 @@
   "project": "omninexus",
   "target_days": 30,
   "rule": "UTC 日界；当日至少一次完整成功运行即达标；断更计时归零，不补、不豁免",
-  "current_streak": 6,
+  "current_streak": 7,
   "started_utc_date": "2026-12-06",
-  "last_success_utc_date": "2026-12-11",
-  "last_run_utc": "2026-12-11T15:38:40Z",
+  "last_success_utc_date": "2026-12-12",
+  "last_run_utc": "2026-12-12T05:59:53Z",
   "days": [
     {
       "utc_date": "2026-09-30",
@@ -878,6 +878,18 @@
         "chain10": "ok",
         "chain20": "ok"
       },
+      "failure_reasons": [],
+      "closed": true
+    },
+    {
+      "utc_date": "2026-12-12",
+      "status": "success",
+      "runs": 1,
+      "chains": {
+        "chain01": "ok",
+        "chain10": "ok",
+        "chain20": "ok"
+      },
       "failure_reasons": []
     }
   ],
@@ -912,14 +924,14 @@
     }
   ],
   "hash_chain": {
-    "checked_utc": "2026-12-11T15:38:40Z",
-    "head": "190eb0123d75d80a03f49849f0a55fef92684585",
-    "head_parent": "d6f7fe615cda7909bbda532cb9ea2c7aa461ab70",
-    "expected": "0057acb6806544130fc2cf101281905142627ba5",
+    "checked_utc": "2026-12-12T05:59:53Z",
+    "head": "e5c3baa269db82024f626d14c774348a61dde9c0",
+    "head_parent": "03faeee30f11b49c57bc08ec268289750fb424be",
+    "expected": "190eb0123d75d80a03f49849f0a55fef92684585",
     "status": "gap",
     "note": "记录 SHA 不是 HEAD 直接父提交，但仍在历史中（人工提交夹层）"
   },
-  "last_commit_sha": "190eb0123d75d80a03f49849f0a55fef92684585",
+  "last_commit_sha": "e5c3baa269db82024f626d14c774348a61dde9c0",
   "migration_breakpoint": {
     "legacy_head": "9dcd1b32c042e7799344f382019ca6f0d81f9cd3",
     "new_head": "7d32b17da95aab3de89db3b96c73b0c973f6d4b4",
