@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+  <!-- Left Monolith -->
+  <path
+    fill="#FFFFFF"
+    d="M 150 150 L 341.8 150 L 435.6 377.5 C 453.9 421.9 446.8 447.8 423.0 489.5 L 312.4 683.4 L 422.3 624.6 L 343.2 757.6 L 150 757.6 Z"
+  />
+  <!-- Right Monolith (180° rotational symmetry around 500, 500) -->
+  <path
+    fill="#FFFFFF"
+    d="M 850 850 L 658.2 850 L 564.4 622.5 C 546.1 578.1 553.2 552.2 577.0 510.5 L 687.6 316.6 L 577.7 375.4 L 656.8 242.4 L 850 242.4 Z"
+  />
+  <!-- Central Tilted Diamond -->
+  <path
+    fill="#FFFFFF"
+    d="M 606.4 392.2 L 526.6 526.6 L 393.6 607.8 L 473.4 473.4 Z"
+  />
+</svg>

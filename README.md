@@ -102,6 +102,7 @@ Windows 下可直接双击 `start-dashboard.bat`。
 - **软件代码与可执行规则集**：**[GNU AGPL-3.0](LICENSE)**（AGPL-3.0-only）。具体权利与义务以许可全文为准。
 - **作者原创文档与标注数据**：**[CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt)**。具体权利与义务以许可全文为准。
 - **第三方内容**：新闻样本中的标题与导语、`data/` 下的行情快照、第三方依赖不属本项目授权范围，权利归原权利人。
+- **名称与标识**：名称与标识只用于指认官方版本，不随之授予商标使用权；`dashboard/public/brand/` 下的图形文件本身按 AGPL-3.0 分发，边界见 [NOTICE](NOTICE) 第七节。
 
 商业双许可：若需将本软件嵌入闭源产品，可通过仓库 issue 联系维护者；能否授予及条件以双方协议为准。外部贡献的 CLA 流程待首个外部 PR 时启用，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
