@@ -1,0 +1,491 @@
+{
+  "meta": {
+    "labeler": "second_annotator",
+    "batch": "zh_fresh_20261213",
+    "target_sha256_items_json": "3a68e8ecfa50cdb8b0858d2ea6693d394e8fbaa590443512f1f92294cedda7a1",
+    "target_sha256_blind_items_json": "a52a9dfd9670e113b54c61782bd3bc9aa1b0c57c4f0413c4992d1af8e9768478",
+    "labeled_at_utc": "",
+    "allowed_values": [
+      "是",
+      "不是",
+      "说不清"
+    ]
+  },
+  "labels": [
+    {
+      "id": "S001",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S002",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S003",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S004",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S005",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S006",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S007",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S008",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S009",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S010",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S011",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S012",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S013",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S014",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S015",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S016",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S017",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S018",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S019",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S020",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S021",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S022",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S023",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S024",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S025",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S026",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S027",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S028",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S029",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S030",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S031",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S032",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S033",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S034",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S035",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S036",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S037",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S038",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S039",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S040",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S041",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S042",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S043",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S044",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S045",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S046",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S047",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S048",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S049",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S050",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S051",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S052",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S053",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S054",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S055",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S056",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S057",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S058",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S059",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S060",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S061",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S062",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S063",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S064",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S065",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S066",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S067",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S068",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S069",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S070",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S071",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S072",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S073",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S074",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S075",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S076",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S077",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S078",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S079",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S080",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S081",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S082",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S083",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S084",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S085",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S086",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S087",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S088",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S089",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S090",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S091",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S092",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S093",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S094",
+      "is_event": "",
+      "reason": ""
+    },
+    {
+      "id": "S095",
+      "is_event": "",
+      "reason": ""
+    }
+  ]
+}

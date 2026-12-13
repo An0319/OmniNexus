@@ -327,5 +327,109 @@ class ActionSemanticsTest(unittest.TestCase):
         self.assertNotEqual(action, "deal")
 
 
+class SevenRulings20261209Test(unittest.TestCase):
+    """2026-12-09 F5–F11 七条歧义裁决（版本 `rules_v2-zh.8`）。"""
+
+    def test_port_cumulative_visitors_is_not_event(self):
+        """F5：口岸累计客流「突破 N 万人次」不算（§1.3 优先于 R3 例外）。"""
+        _ev, code = timeline.build_event(
+            make_item("今年以来厦门口岸出入境旅客量突破600万人次"), START, END
+        )
+        self.assertEqual(code, "zh_cumulative_statistic")
+
+    def test_personal_self_reported_resignation_is_not_event(self):
+        """F6：个人社交平台自述离职不算，等机构公告/任免记录。"""
+        _ev, code = timeline.build_event(
+            make_item("月之暗面开发者关系负责人自曝离职"), START, END
+        )
+        self.assertEqual(code, "zh_personal_self_report")
+
+    def test_institutional_resignation_announcement_is_not_self_report(self):
+        """F6 反例：机构公告的人事变动不被当作个人自述。"""
+        _ev, code = timeline.build_event(make_item("XX公司董事长辞职公告"), START, END)
+        self.assertNotEqual(code, "zh_personal_self_report")
+
+    def test_engineering_milestone_is_not_event(self):
+        """F8：贯通/封顶/架梁/试运行等在建中间节点不算。"""
+        _ev, code = timeline.build_event(
+            make_item("成渝铁路改造工程新金家岩隧道顺利贯通"), START, END
+        )
+        self.assertEqual(code, "zh_engineering_milestone")
+
+    def test_project_commissioning_is_still_event(self):
+        """F8 反例：贯通后已投产，按投产算事件。"""
+        ev, code = timeline.build_event(
+            make_item("成渝铁路改造工程新金家岩隧道贯通并投产"), START, END
+        )
+        self.assertIsNone(code, f"投产应算事件，实际 code={code}")
+        self.assertIsNotNone(ev)
+
+    def test_percapita_bonus_is_not_event(self):
+        """F9：人均绩效奖金不算。"""
+        _ev, code = timeline.build_event(
+            make_item("SK海力士员工人均全年奖金或近400万元"), START, END
+        )
+        self.assertEqual(code, "zh_percapita_bonus")
+
+    def test_bonus_announcement_with_total_and_resolution_is_still_event(self):
+        """F9 反例：公司公告的「总额+决议」仍算。"""
+        ev, code = timeline.build_event(
+            make_item("XX公司公告：董事会审议通过员工奖金总额5亿元"), START, END
+        )
+        self.assertIsNone(code, f"总额+决议应算事件，实际 code={code}")
+        self.assertIsNotNone(ev)
+
+    def test_groundbreaking_with_total_investment_without_approval_is_not_event(self):
+        """F10：开工 + 核准总投资不算；缺批复文号。"""
+        _ev, code = timeline.build_event(
+            make_item("赣江至赣南1000千伏交流输变电工程开工建设 总投资超72亿元"),
+            START,
+            END,
+        )
+        self.assertEqual(code, "zh_groundbreaking_no_approval")
+
+    def test_groundbreaking_with_approval_doc_number_is_still_event(self):
+        """F10 反例：带核准/批复文号的开工仍算。"""
+        ev, code = timeline.build_event(
+            make_item("国网江西电力输变电工程开工 总投资72亿元 获发改核准〔2026〕128号批复"),
+            START,
+            END,
+        )
+        self.assertIsNone(code, f"带批复文号应算事件，实际 code={code}")
+        self.assertIsNotNone(ev)
+
+    def test_progress_investment_is_not_event(self):
+        """F11：进度型「已投放超1/3」不算。"""
+        _ev, code = timeline.build_event(
+            make_item("证券、基金公司积极运用互换便利工具 实际投放金额已超1/3"),
+            START,
+            END,
+        )
+        self.assertEqual(code, "zh_progress_aggregate")
+
+    def test_first_or_single_investment_is_not_progress_aggregate(self):
+        """F11 反例：首次/单笔/额度获批不由进度型过滤器拦截。"""
+        _ev, code = timeline.build_event(
+            make_item("中信证券首次投放100亿元互换便利资金"), START, END
+        )
+        self.assertNotEqual(code, "zh_progress_aggregate")
+
+    def test_media_preview_is_not_event(self):
+        """F7：媒体预告式「明日将发布」不算。"""
+        _ev, code = timeline.build_event(
+            make_item("腾讯明日将发布AI原生语音助手"), START, END
+        )
+        self.assertEqual(code, "zh_future_not_happened")
+
+    def test_named_formal_future_commitment_is_still_event(self):
+        """F7 护栏：具名主体的正式未来承诺仍算事件（future=true）。"""
+        ev, code = timeline.build_event(
+            make_item("中铝国际拟收购几内亚氧化铝项目"), START, END
+        )
+        self.assertIsNone(code, f"具名正式承诺应算事件，实际 code={code}")
+        self.assertIsNotNone(ev)
+        self.assertTrue(ev["future"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

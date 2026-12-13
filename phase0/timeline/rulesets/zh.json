@@ -1,7 +1,7 @@
 {
   "_comment": "中文规则集：按 phase0/timeline/event_definition_zh.md 的判据写成数据（动词表、门槛、拒绝码、正反例）。引擎不认语言，只认本文件。v1 只覆盖 A 类快讯 + B 类公告；C 类深度稿暂不接（规则在 C 类一致率 90%，低于『全判不是』基准 95%，负贡献）。",
   "lang": "zh",
-  "version": "rules_v2-zh.7",
+  "version": "rules_v2-zh.8",
   "extract_method": "rules_v2-zh",
   "default_sources": {
     "topic": ["eastmoney_news", "sina_roll", "wallstreetcn", "kr36", "google_news", "cninfo"],
@@ -121,6 +121,12 @@
     {"kind": "count", "pattern": "([\\d][\\d,]*)\\s?(家|只|名|人|户|吨|辆|台|万千瓦|亿千瓦|个百分点|项|笔)", "number_group": 1, "unit_group": 2, "unit": "lower"}
   ],
   "filters": [
+    {"key": "zh_cumulative_statistic", "stage": "title", "where": "contains", "pattern": "(口岸|出入境|客流|旅客|游客|访客)[^。；]{0,12}(突破|累计达|累计超|累计|已达|已超)[^。；]{0,10}人次", "unless_patterns": ["(签约|中标|收购|转让|获批|批准|核准|开工|投产|并网|验收|签署|处罚|立案)"]},
+    {"key": "zh_personal_self_report", "stage": "title", "where": "contains", "pattern": "((自曝|自述|自宣|自陈|发微博|发朋友圈|朋友圈|微博|社交媒体|社交平台|个人账号|个人社交)[^。；]{0,14}(离职|辞职|离任|卸任|退出)|(离职|辞职|离任|卸任)[^。；]{0,10}(自曝|自述|发微博|朋友圈|社交平台|个人账号))", "unless_patterns": ["(公告|任免|任命|聘任|董事会|股东大会|决议|批文|工商变更|登记)"]},
+    {"key": "zh_engineering_milestone", "stage": "title", "where": "contains", "pattern": "(贯通|封顶|架梁|合龙|试运行|铺轨|掘进|主变就位|隧道[^。；]{0,6}贯通)", "unless_patterns": ["(投产|投运|通车|验收|竣工|并网|交付)"]},
+    {"key": "zh_percapita_bonus", "stage": "title", "where": "contains", "pattern": "((人均|每人|员工平均)[^。；]{0,14}(奖金|绩效奖|绩效|薪酬|年终奖|奖励)|(奖金|绩效奖|年终奖|薪酬)[^。；]{0,8}(人均|每人|员工平均))", "unless_patterns": ["(公告|决议|审议通过|董事会|股东大会)[^。；]{0,40}(总额|合计|总金额)", "(总额|合计|总金额)[^。；]{0,40}(公告|决议|审议通过|董事会|股东大会)"]},
+    {"key": "zh_groundbreaking_no_approval", "stage": "title", "where": "contains", "pattern": "((开工|动工|开建|奠基|启动建设)[^。；]{0,24}(总投资|核准总投资|投资总额|投资超|投资约|投资达)|(总投资|核准总投资|投资总额)[^。；]{0,24}(开工|动工|开建|奠基))", "unless_patterns": ["(核准|批复)[^。；]{0,24}(〔[0-9]{4}〕\\s*[0-9]+\\s*号|\\[[0-9]{4}\\]\\s*[0-9]+\\s*号|第[0-9]+号|[0-9]{4}年[0-9]+号)"]},
+    {"key": "zh_progress_aggregate", "stage": "title", "where": "contains", "pattern": "((投放|投放金额|资金投放)[^。；]{0,20}(已超|超[0-9]|超过|过半|三分之一|[0-9]+/[0-9]+|[0-9]+%)|(已超|超过|过半|三分之一|[0-9]+/[0-9]+)[^。；]{0,12}(投放金额|投放))", "unless_patterns": ["(首次|首笔|首单|单笔|启动|获批|额度获批)"]},
     {"key": "zh_explainer_format", "stage": "title", "where": "title_prefix", "pattern": "^(一文读懂|一文看懂|一文了解|一文理清|什么是|如何|怎么|为何|图解|科普|实测|横评|评测|选购|攻略|指南|排行)"},
     {"key": "zh_research_opinion", "stage": "title", "where": "contains", "pattern": "(研报|评级|目标价|首次覆盖|机构观点|券商观点|所长|首席分析师|研究所所长)"},
     {"key": "zh_market_snapshot", "stage": "title", "where": "contains", "pattern": "(午评|收评|早盘|盘中|尾盘|行情快照|涨幅达|跌幅达|打开跌停|涨停|跌停|主力资金|换手率|龙虎榜|南向资金|北向资金|资金净买|资金净卖|净买入|净卖出|主力净流入|主力净流出)"},
@@ -200,7 +206,13 @@
     "zh_symbolic_rename": "zh_symbolic_rename",
     "zh_court_process": "zh_court_process",
     "zh_negative_clarification": "zh_negative_clarification",
-    "zh_thin_partnership": "zh_thin_partnership"
+    "zh_thin_partnership": "zh_thin_partnership",
+    "zh_cumulative_statistic": "zh_cumulative_statistic",
+    "zh_personal_self_report": "zh_personal_self_report",
+    "zh_engineering_milestone": "zh_engineering_milestone",
+    "zh_percapita_bonus": "zh_percapita_bonus",
+    "zh_groundbreaking_no_approval": "zh_groundbreaking_no_approval",
+    "zh_progress_aggregate": "zh_progress_aggregate"
   },
   "vocab_provenance": {
     "zh_plan_proposal": "预案：由 80 条样本的失败项 B19 暴露后补入，不是从判据本身推导；除本条外，词表条目均按 event_definition_zh.md 的判据写",

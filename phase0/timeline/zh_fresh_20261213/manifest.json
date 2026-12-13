@@ -1,0 +1,108 @@
+{
+  "sample_version": "zh_fresh_20261213",
+  "frozen_at_utc": "2026-12-13T08:04:49Z",
+  "window_start_utc": "2026-12-12T08:04:06Z",
+  "window_end_utc": "2026-12-13T08:04:06Z",
+  "sampling_command": "python phase0/timeline/sample_fresh_zh.py --start 2026-12-12T08:04:06Z --end 2026-12-13T08:04:06Z --out-dir phase0/timeline/zh_fresh_20261213 --target 0",
+  "sources_requested": [
+    "eastmoney_news",
+    "sina_roll",
+    "wallstreetcn",
+    "kr36",
+    "google_news",
+    "cninfo"
+  ],
+  "source_stats": {
+    "eastmoney_news": {
+      "fetched": 50,
+      "in_window": 50,
+      "undated": 0,
+      "out_of_window": 0,
+      "tz_assumed": 50,
+      "tz_unmarked_band": 0,
+      "elapsed_s": 3.67
+    },
+    "sina_roll": {
+      "fetched": 0,
+      "in_window": 0,
+      "undated": 0,
+      "out_of_window": 0,
+      "tz_assumed": 0,
+      "tz_unmarked_band": 0,
+      "elapsed_s": 1.63
+    },
+    "wallstreetcn": {
+      "fetched": 0,
+      "in_window": 0,
+      "undated": 0,
+      "out_of_window": 0,
+      "elapsed_s": 0.08,
+      "error": "ConnectionError: HTTPSConnectionPool(host='api-one.wallstcn.com', port=443): Max retries exceeded with url: /apiv1/content/lives?channel=global-channel&limit=50 (Caused by NameResolutionError(\"HTTPSConnection(host='api-one.wallstcn.com', port=443): Failed to resolve 'api-one.wallstcn.com' ([Errno 11001] getaddrinfo "
+    },
+    "kr36": {
+      "fetched": 30,
+      "in_window": 30,
+      "undated": 0,
+      "out_of_window": 0,
+      "tz_assumed": 0,
+      "tz_unmarked_band": 0,
+      "elapsed_s": 1.53
+    },
+    "google_news": {
+      "fetched": 26,
+      "in_window": 26,
+      "undated": 0,
+      "out_of_window": 0,
+      "tz_assumed": 0,
+      "tz_unmarked_band": 0,
+      "elapsed_s": 1.45
+    },
+    "cninfo": {
+      "fetched": 30,
+      "in_window": 0,
+      "undated": 0,
+      "out_of_window": 30,
+      "tz_assumed": 0,
+      "tz_unmarked_band": 0,
+      "elapsed_s": 0.5
+    }
+  },
+  "raw_fetched_total": 136,
+  "in_window_total": 106,
+  "undated_excluded": 0,
+  "out_of_window_excluded": 30,
+  "tz_assumed_items": 50,
+  "tz_unmarked_band_items": 0,
+  "before_dedupe": 106,
+  "duplicates_merged": 11,
+  "after_dedupe": 95,
+  "target": 0,
+  "sampled_out": 0,
+  "random_seed": null,
+  "items_count": 95,
+  "items_sha256": "3a68e8ecfa50cdb8b0858d2ea6693d394e8fbaa590443512f1f92294cedda7a1",
+  "items_bytes": 86366,
+  "per_source_items": {
+    "eastmoney_news": 44,
+    "google_news_zh": 24,
+    "kr36": 27
+  },
+  "fetched_at_utc_first": "2026-12-13T08:04:37Z",
+  "fetched_at_utc_last": "2026-12-13T08:04:47Z",
+  "dedupe": {
+    "params": {
+      "merge_sources": [
+        "google_news_zh",
+        "eastmoney_news",
+        "sina_roll",
+        "wallstreetcn",
+        "kr36"
+      ],
+      "day_tolerance": 3,
+      "jaccard_min": 0.6
+    },
+    "note": "沿用 rulesets/zh.json 的 dedupe 参数；动作锚点只作标题同一事的文本特征，不产生 is_event 判定"
+  },
+  "engine_results_included": false,
+  "freeze_rule": "此后不得增删；任何改动必须新建版本（新目录 + 新 manifest + 新 SHA-256）"
+}
