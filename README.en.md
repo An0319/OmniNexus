@@ -101,6 +101,7 @@ This repository is licensed by asset type:
 - **Software code and executable rulesets**: **[GNU AGPL-3.0](LICENSE)** (AGPL-3.0-only). Specific rights and obligations are governed by the license text.
 - **Author-original documentation and annotated data**: **[CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt)**. Specific rights and obligations are governed by the license text.
 - **Third-party content**: news titles and excerpts in sample files, market snapshots under `data/`, and third-party dependencies are not licensed by this project; rights remain with their respective owners.
+- **Names and marks**: the project name and logo identify the official version only; no trademark rights are granted with them. The SVG files under `dashboard/public/brand/` are themselves distributed under AGPL-3.0; see section 7 of [NOTICE](NOTICE).
 
 Commercial dual licensing: if you need to embed this software in a closed-source product, contact the maintainer via the repository issues; whether a license can be granted and its terms are subject to a separate agreement. The CLA process for external contributions will be enabled when the first external PR arrives; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
