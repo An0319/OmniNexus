@@ -1,0 +1,86 @@
+{
+  "data": [
+    {
+      "role": "lead",
+      "path": "phase0/output/openalex_weekly.csv",
+      "rows": 261,
+      "first": "2021-09-24",
+      "last": "2026-09-18",
+      "note": "取用列 paper_count；chain01 领先面：OpenAlex 关键词 large language model / inference optimization 的周度论文计数"
+    },
+    {
+      "role": "lag",
+      "path": "phase0/output/sector_weekly.csv",
+      "rows": 260,
+      "first": "2021-10-04",
+      "last": "2026-09-21",
+      "note": "取用列 ret（周收益率）/ amount（周成交额）；chain01 滞后面：光模块板块周频序列"
+    }
+  ],
+  "fingerprint": [
+    {
+      "path": "phase0/output/openalex_weekly.csv",
+      "sha256": "01eb4f0d9a3d7d8367eee4a282a5e1ab102d809b6515188935812b80fc23a748",
+      "bytes": 4562
+    },
+    {
+      "path": "phase0/output/sector_weekly.csv",
+      "sha256": "e1e82a5a7e902f0abd153868322e52cb1622bb0e043745b018e44c16724cb522",
+      "bytes": 13390
+    },
+    {
+      "path": "chains/chain01.yaml",
+      "sha256": "72e402749090e0e678daff38d13cd4f2742538962320ed1ae0fb1f91f4c13e90",
+      "bytes": 1298
+    }
+  ],
+  "params": {
+    "lag_range": [
+      0,
+      8
+    ],
+    "pass_window": [
+      1,
+      4
+    ],
+    "pass_corr": 0.3,
+    "noise_band": 0.15,
+    "z_roll_window": 52,
+    "z_min_periods": 26,
+    "lead_weeks_back": 260,
+    "lag_weeks_back": 260
+  },
+  "rules": [
+    {
+      "id": "judgement.pass_corr",
+      "file": "chains/chain01.yaml",
+      "line": 21,
+      "value": 0.3
+    },
+    {
+      "id": "judgement.pass_window",
+      "file": "chains/chain01.yaml",
+      "line": 20,
+      "value": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "judgement.noise_band",
+      "file": "chains/chain01.yaml",
+      "line": 22,
+      "value": 0.15
+    },
+    {
+      "id": "judgement.lag_range",
+      "file": "chains/chain01.yaml",
+      "line": 19,
+      "value": [
+        0,
+        8
+      ]
+    }
+  ],
+  "run_at": "2026-12-15T02:00:30+09:00"
+}

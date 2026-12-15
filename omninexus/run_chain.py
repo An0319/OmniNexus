@@ -8,16 +8,24 @@
 """
 from __future__ import annotations
 
+import datetime as dt
+import hashlib
+import json
 import sys
 from pathlib import Path
 
 import pandas as pd
 import yaml
 
-from .core import STATUS_CN, align_weekday, judge, roll_z, to_weekly, xcorr
+from .core import (DEFAULT_MIN_PERIODS, DEFAULT_Z_ROLL, STATUS_CN, align_weekday,
+                   judge, roll_z, to_weekly, xcorr)
 from .guard import check_discipline, init_ledger, write_record
 from .sources import (DEFAULT_MAILTO, default_out_dir, fetch_openalex_weekly,
-                      fetch_sector_daily, fetch_us_index_daily)
+                      fetch_sector_daily, fetch_us_index_daily, openalex_cache_path)
+# 规则行号的扫描逻辑 owner 在 transmit._rule_items，这里复用，不维护第二份（R3）
+from .transmit import _rule_items
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def run_chain(config_path: str, init: bool = False, fetch_only: bool = False) -> int:
@@ -143,9 +151,87 @@ def run_chain(config_path: str, init: bool = False, fetch_only: bool = False) ->
     out = out_dir or default_out_dir()
     wk.to_csv(out / f"sector_weekly_{prefix}.csv")
     corr_tbl.to_csv(out / f"xcorr_{prefix}.csv")
+    # 留痕（A4-2）：结论级指针，形状见 schemas/trace.schema.json、合格线见 docs/留痕字段.md。
+    # 只列这份结论真读过的文件：领先面缓存（在线取数且无缓存文件时没有可指的路径，故不列）与本次落盘的滞后面。
+    data_refs = []
+    if lead_source == "openalex":
+        data_refs.append(_data_ref(
+            "lead", openalex_cache_path(lp["keywords"], lp.get("cache_file"), out),
+            "取用列 paper_count；本链领先面为 OpenAlex 周度论文计数的本地缓存"))
+    data_refs.append(_data_ref(
+        "lag", out / f"sector_weekly_{prefix}.csv",
+        "取用列 ret（周收益率）/ amount（周成交额）；本链滞后面为在线取数，此行指本次运行落盘的周频序列"))
+    (out / f"trace_{prefix}.json").write_text(
+        json.dumps(build_trace(cfg, config_path, data_refs), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8")
     write_record(record_path, cfg, verdicts)
-    print(f"完成。输出在 {out}（前缀 {prefix}）；纪律记录 {record_path.name} 已更新。")
+    print(f"完成。输出在 {out}（前缀 {prefix}）；留痕 trace_{prefix}.json、"
+          f"纪律记录 {record_path.name} 已更新。")
     return 0
+
+
+def _rel_path(path: Path) -> str:
+    """trace 里的 path 一律相对仓库根；落在仓库外就报错，不静默写绝对路径。"""
+    return path.resolve().relative_to(ROOT).as_posix()
+
+
+def _data_ref(role: str, path: Path, note: str | None = None) -> dict:
+    """把一份已落盘的数据变成 data[] 的一行：行数与首末日期一律从文件本身数。
+
+    不拿内存里的序列充数——领先面序列在内存里被归到周一，而缓存文件里的标签仍是原始周起点，
+    两者首末日期会差几天；trace 的地址要能当场点开数出来，只能以文件为准。
+    """
+    idx = pd.read_csv(path, index_col=0, parse_dates=True).index
+    ref = {"role": role, "path": _rel_path(path), "rows": int(len(idx)),
+           "first": idx.min().date().isoformat(), "last": idx.max().date().isoformat()}
+    if note:
+        ref["note"] = note
+    return ref
+
+
+def _sha256_entry(rel_path: str) -> dict:
+    blob = (ROOT / rel_path).read_bytes()
+    return {"path": rel_path, "sha256": hashlib.sha256(blob).hexdigest(), "bytes": len(blob)}
+
+
+def build_trace(cfg: dict, chain_path: str | Path, data_refs: list[dict],
+                run_at: str | None = None) -> dict:
+    """按 docs/留痕字段.md 组装一条结论的 trace 五个字段（A4-2）。
+
+    - `data` 由调用方传入「这份结论读过哪几份文件」，本函数不猜、不补；
+    - `fingerprint` 覆盖 `data[].path` ∪ `rules[].file`，按文件记，不做总哈希；
+    - `params` 只放本次实际代入的判定线与取数窗口，数值 owner 仍是 `chains/*.yaml`；
+    - `rules` 的行号复用 `transmit._rule_items`，找不到行号就报错，不写空行号；
+    - `run_at` 现取带时区偏移的本机时钟（账本 `last_run` 无偏移，不能搬，见留痕字段 2.5）。
+    """
+    j = cfg.get("judgement") or {}
+    params = {
+        "lag_range": j["lag_range"],
+        "pass_window": j["pass_window"],
+        "pass_corr": j["pass_corr"],
+        "noise_band": j["noise_band"],
+        "z_roll_window": DEFAULT_Z_ROLL,
+        "z_min_periods": DEFAULT_MIN_PERIODS,
+        "lead_weeks_back": cfg["lead"]["params"]["weeks_back"],
+        "lag_weeks_back": cfg["lag"]["params"]["weeks_back"],
+    }
+    chain_file = _rel_path(Path(chain_path))
+    rules = []
+    for item in _rule_items(chain_path, j):
+        if item["line"] is None:
+            raise ValueError(f"规则 {item['key']} 在 {chain_file} 里找不到行号，留痕不写空行号")
+        rules.append({"id": item["key"], "file": chain_file,
+                      "line": int(item["line"]), "value": item["value"]})
+
+    fingerprint, seen = [], set()
+    for path in [r["path"] for r in data_refs] + [r["file"] for r in rules]:
+        if path not in seen:
+            seen.add(path)
+            fingerprint.append(_sha256_entry(path))
+
+    return {"data": data_refs, "fingerprint": fingerprint, "params": params,
+            "rules": rules,
+            "run_at": run_at or dt.datetime.now().astimezone().isoformat(timespec="seconds")}
 
 
 if __name__ == "__main__":
