@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/An0319/OmniNexus/schemas/trace.schema.json",
+  "title": "结论留痕（trace）",
+  "description": "一条结论的留痕形状：数据地址、指纹、参数、规则编号、运行时刻五项必填。字段含义、合格线与交叉规则见 docs/留痕字段.md。本 schema 只校验形状与格式，不校验哈希是否与文件字节相符、行号是否真指到那条规则——那两件事要靠读文件与复算，属 A4-3 的拒绝器与结果页复算脚本。",
+  "type": "object",
+  "required": ["data", "fingerprint", "params", "rules", "run_at"],
+  "properties": {
+    "data": {
+      "type": "array",
+      "minItems": 1,
+      "description": "数据地址：这条结论读过的每份数据一行（不是每个字段一行，也不是每条链一行）。",
+      "items": {
+        "type": "object",
+        "required": ["role", "path", "rows", "first", "last"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "description": "该数据在这条结论里的角色（如 lead / lag / corr_table）；自由命名，schema 不设品类白名单（R24）。"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "相对仓库根的文件路径；账本类来源写账本路径，并在 note 里写记录号。"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "该文件自身的数据行数（点开文件即可数出，不许写估计值）；参与计算的样本量归结果层（transmit 的 data_ref、gap 的逐周表），两层不互替。"
+          },
+          "first": {
+            "$ref": "#/$defs/date"
+          },
+          "last": {
+            "$ref": "#/$defs/date"
+          },
+          "note": {
+            "type": "string",
+            "description": "可选说明（取用列、账本记录号等）；说明不作为证据。"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "fingerprint": {
+      "type": "array",
+      "minItems": 1,
+      "description": "指纹：data 与 rules 引用的每个文件各一行 SHA256，一个不漏。不做成所有文件的总哈希——总哈希只能说明「有东西变了」，说不出是哪个文件。",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "相对仓库根的文件路径，与 data[].path / rules[].file 同一套写法。"
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "可选：字节数，便于发现换行符或编码变化。"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "params": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "参数：这条结论实际代入的键值（如 k / window_weeks / min_pairs / axis）。键名由产出方按业务命名，schema 不预设白名单；不在此处新增默认值或常量（缺键给默认即第二份判定线，R6）。",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "null", "array", "object"]
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "description": "规则编号：这条结论依据的每条规则一行；文件、规则标识、行号三者都要能当场核到。",
+      "items": {
+        "type": "object",
+        "required": ["id", "file", "line"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "规则标识：yaml 用键路径（如 judgement.pass_corr），文档用章节号（如 落差口径 3.2）；须能在该文件内唯一定位。"
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "description": "规则所在文件，相对仓库根。"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "run_at 时刻该规则在文件里的行号（从 1 起）。文件事后被改，行号可能漂移，按 fingerprint 记的字节核。"
+          },
+          "value": {
+            "type": ["string", "number", "boolean", "null", "array", "object"],
+            "description": "可选：该规则在这次结论里取的值。判定线的 owner 仍是 chains/*.yaml 的 judgement，这里只是指针旁的读数。"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "run_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "运行时刻：写下这条 trace 的进程本地时钟，ISO 8601 且必须带时区偏移。无偏移的本地时间不算；现有账本字段 last_run 即无偏移，不得直接搬用。"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "小写十六进制的 SHA256（64 位）；大写、截断、「待补」都不算。"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "ISO 8601 日期（YYYY-MM-DD）。"
+    }
+  }
+}

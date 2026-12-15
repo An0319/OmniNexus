@@ -49,7 +49,7 @@ def fetch_openalex_weekly(keywords: list[str], weeks_back: int,
     """
     out_dir = out_dir or default_out_dir()
     out_dir.mkdir(parents=True, exist_ok=True)
-    cache = out_dir / (cache_file or f"openalex_weekly_{keywords[0].replace(' ', '_')}.csv")
+    cache = openalex_cache_path(keywords, cache_file, out_dir)
 
     counts: dict = {}
     if cache.exists():
@@ -368,6 +368,13 @@ def fetch_via_sina_proxy(proxy_stock: tuple[str, str], weeks_back: int) -> pd.Da
     except Exception as e:
         print(f"  [路径4] 新浪个股失败：{e.__class__.__name__}")
         return None
+
+
+def openalex_cache_path(keywords: list[str], cache_file: str | None = None,
+                        out_dir: Path | None = None) -> Path:
+    """OpenAlex 缓存的落点：取数层读它、留痕层把它当数据地址，命名规则只有这一份。"""
+    out_dir = out_dir or default_out_dir()
+    return out_dir / (cache_file or f"openalex_weekly_{keywords[0].replace(' ', '_')}.csv")
 
 
 # 源注册表推迟到 M1（三次法则：出现第三个源时再做通用分发）
