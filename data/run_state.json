@@ -1,7 +1,7 @@
 {
-  "run_id": "2026-12-15T19:47:56Z",
-  "started_utc": "2026-12-15T19:47:56Z",
-  "slot": "30 0 * * *",
-  "finished_utc": "2026-12-15T19:51:11Z",
-  "status": "ok"
+  "run_id": "2026-12-16T06:02:06Z",
+  "started_utc": "2026-12-16T06:02:06Z",
+  "slot": "30 12 * * *",
+  "finished_utc": "2026-12-16T06:06:17Z",
+  "status": "failed"
 }
