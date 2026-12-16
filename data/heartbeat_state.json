@@ -1,7 +1,7 @@
 {
-  "kind": "success",
+  "kind": "failure",
   "url_present": true,
-  "last_attempt_utc": "2026-12-15T19:51:15Z",
+  "last_attempt_utc": "2026-12-16T06:06:22Z",
   "last_ok": true,
   "last_error": null
 }
