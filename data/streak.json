@@ -5,7 +5,7 @@
   "current_streak": 18,
   "started_utc_date": "2026-12-06",
   "last_success_utc_date": "2026-12-23",
-  "last_run_utc": "2026-12-23T06:26:03Z",
+  "last_run_utc": "2026-12-23T19:12:26Z",
   "days": [
     {
       "utc_date": "2026-09-30",
@@ -1016,7 +1016,7 @@
     {
       "utc_date": "2026-12-23",
       "status": "success",
-      "runs": 1,
+      "runs": 2,
       "chains": {
         "chain01": "ok",
         "chain10": "ok",
@@ -1056,14 +1056,14 @@
     }
   ],
   "hash_chain": {
-    "checked_utc": "2026-12-23T06:26:03Z",
-    "head": "d2410a04fb5e9acfa268b700b7897fc7d09918ce",
-    "head_parent": "36f980d0268cc0b2cc768d4dc57730d9b063efa3",
-    "expected": "3f01f3342578326dae1416cc2e2ea9c17cc38c25",
+    "checked_utc": "2026-12-23T19:12:26Z",
+    "head": "7cd2da001ca5ce864b453075f555dbf387b408e0",
+    "head_parent": "9d7fddb70ffa6bc4897e6c00d3b5e9458709f56d",
+    "expected": "d2410a04fb5e9acfa268b700b7897fc7d09918ce",
     "status": "gap",
     "note": "记录 SHA 不是 HEAD 直接父提交，但仍在历史中（人工提交夹层）"
   },
-  "last_commit_sha": "d2410a04fb5e9acfa268b700b7897fc7d09918ce",
+  "last_commit_sha": "7cd2da001ca5ce864b453075f555dbf387b408e0",
   "migration_breakpoint": {
     "legacy_head": "9dcd1b32c042e7799344f382019ca6f0d81f9cd3",
     "new_head": "7d32b17da95aab3de89db3b96c73b0c973f6d4b4",
