@@ -93,8 +93,8 @@ Node 版本满足 Vite 8 的要求（`^20.19.0 || >=22.12.0`）。
 - 截图与构建日志原文都在 `docs/` 下，已被 `.gitignore` 排除，**不入库**；本节不写具体时刻，产物与截图的修改时间只能按本机文件系统时间（客户端时间）引用，没有独立于本机的时刻记录，不据此宣称任何服务端时刻或「已冻结」。
 - 没有安装包：`tauri.conf.json` 的 `bundle.active` 为 `false`，启动仍要 `cargo run`；打包归 D3-1。
 - 解释器发现只核「文件在、跑得起来、是 Python 3」，不核 `requests` 是否装好；缺依赖时表现为脚本自身报 `ModuleNotFoundError`，桥原样回传 `stderr`，不改写、不替用户装包。发现结果不缓存，每次桥命令都重新走一遍（一条命令多起一次探测进程），换机后无需重启即可生效。
-- `npm install` 留下的 `desktop/ui/package-lock.json` 一行改动（补 `"license": "AGPL-3.0-only"`）仍在工作区，未提交。
-- 本轮未改 `chains/*.yaml` 的 `judgement`、`chains/project_budget.json`、`*.record.runs.jsonl`、`.github/workflows/test.yml`；未提交、未推送。
+- `npm install` 留下的 `desktop/ui/package-lock.json` 一行改动（补 `"license": "AGPL-3.0-only"`）已随提交 978fa1691e451a78046fad1a6c82dd6cf66d26af 入库并推送，工作区无未提交改动。
+- 本轮未改 `chains/*.yaml` 的 `judgement`、`chains/project_budget.json`、`*.record.runs.jsonl`、`.github/workflows/test.yml`；本轮改动已随提交 978fa1691e451a78046fad1a6c82dd6cf66d26af 入库并推送。
 
 ### Python 解释器发现（D3-2 实跑）
 
