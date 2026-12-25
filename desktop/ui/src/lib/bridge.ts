@@ -104,10 +104,11 @@ export interface VerifyPayload {
   results: VerifyRow[]
 }
 
-/* ── 环境常量（与 CLI 默认值保持一致，界面上可改并显式传给 Python） ── */
+/* ── 环境常量（与 CLI 默认值保持一致） ── */
 export const CONTRACT_VERSION = 'mnx-shell-bridge/v1'
 
-export const PYTHON_PATH = 'C:\\Users\\24063\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+/* `pythonPath` 不再有前端默认值：传 null 表示交给壳自动发现解释器
+   （壳的顺序是 调用方传入 → 环境变量 MNX_PYTHON → PATH → 常见安装目录）。 */
 
 export const DEFAULTS = {
   outDir: 'phase0/timeline/out',
@@ -159,7 +160,7 @@ function fail(command: string, code: string, message: string, isAvailable: boole
   }
 }
 
-function invoke<T>(command: string, request: unknown): Promise<BridgeResult<T>> {
+export function invoke<T>(command: string, request: unknown): Promise<BridgeResult<T>> {
   const core = tauriCore()
   if (!core) {
     return Promise.resolve(
@@ -259,7 +260,7 @@ export function runTimeline(request: TimelineRequest): Promise<BridgeResult<Time
     sources: Array.isArray(request.sources) && request.sources.length ? request.sources : null,
     maxPerSource: Math.floor(max),
     outDir: request.outDir || DEFAULTS.outDir,
-    pythonPath: request.pythonPath || PYTHON_PATH,
+    pythonPath: request.pythonPath || null,
   })
 }
 
@@ -276,7 +277,7 @@ export function registryRegister(request: {
     payload: request.payload,
     at: request.at.trim(),
     ledger: request.ledger || DEFAULTS.ledger,
-    pythonPath: request.pythonPath || PYTHON_PATH,
+    pythonPath: request.pythonPath || null,
   })
 }
 
@@ -293,7 +294,7 @@ export function registryVerify(request: {
     at: request.at.trim(),
     id: request.id ? request.id.trim() : null,
     ledger: request.ledger || DEFAULTS.ledger,
-    pythonPath: request.pythonPath || PYTHON_PATH,
+    pythonPath: request.pythonPath || null,
   })
 }
 
@@ -303,7 +304,7 @@ export function registryList(request: {
 }): Promise<BridgeResult<RegistryRow[]>> {
   return invoke('registry_list', {
     ledger: request.ledger || DEFAULTS.ledger,
-    pythonPath: request.pythonPath || PYTHON_PATH,
+    pythonPath: request.pythonPath || null,
   })
 }
 
@@ -313,7 +314,7 @@ export function registryChainCheck(request: {
 }): Promise<BridgeResult<{ ok?: boolean; broken_at?: number | null; total?: number; note?: string }>> {
   return invoke('registry_chain_check', {
     ledger: request.ledger || DEFAULTS.ledger,
-    pythonPath: request.pythonPath || PYTHON_PATH,
+    pythonPath: request.pythonPath || null,
   })
 }
 
@@ -323,7 +324,7 @@ export function registryReconcile(request: {
 }): Promise<BridgeResult<Record<string, unknown>>> {
   return invoke('registry_reconcile', {
     ledger: request.ledger || DEFAULTS.ledger,
-    pythonPath: request.pythonPath || PYTHON_PATH,
+    pythonPath: request.pythonPath || null,
   })
 }
 

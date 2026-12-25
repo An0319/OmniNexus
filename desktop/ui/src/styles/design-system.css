@@ -575,8 +575,13 @@ body {
 
   .header-version,
   .header-divider,
-  .header-theme-label {
+  .header-theme-label,
+  .header-tz-label {
     display: none;
+  }
+
+  .header-tz-select {
+    max-width: 128px !important;
   }
 
   .header-search {

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/An0319/OmniNexus/schemas/layout.schema.json",
+  "title": "面板布局（layout）",
+  "description": "一份可保存的界面布局：一个工作面上有哪些块、每块放在网格的哪一格、占多大。字段含义、合格线与交叉规则见 docs/面板拼装口径.md。本 schema 只校验形状、类型与单格取值范围，不校验块与块是否重叠、是否越出列宽、编号是否唯一、panel 是否真被壳实现——那几件事要读全份布局并与壳的块表对照，属 D2-2 的布局校验器与界面行为，schema 不做。",
+  "type": "object",
+  "required": ["version", "layout_id", "surface", "grid", "blocks", "saved_at"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^mnx-layout/[0-9]+$",
+      "description": "布局格式版本，当前为 mnx-layout/1。换格式必须升号，不许在旧号上改语义（同号不同义会让旧布局被新壳静默读错）。"
+    },
+    "layout_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "description": "这份布局的编号（保存名），同一工作面下唯一。只允许字母、数字、点、下划线、连字符，便于直接当文件名或 localStorage 键名。"
+    },
+    "surface": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "这份布局作用在哪个工作面（如 home / judgments）。自由命名，schema 不设工作面白名单；壳认不认这个面由 D2-2 的块表决定，不在本 schema 里写死。"
+    },
+    "grid": {
+      "type": "object",
+      "required": ["columns"],
+      "description": "坐标网格：块的横向位置与宽度都以「列」为单位，纵向以「行」为单位。只记格子数，不记像素——像素按屏幕缩放变，写进布局就不可移植（本机 150% 缩放下 1280×900 逻辑像素即 1920×1350 物理像素，见 desktop/README.md 构建记录）。",
+      "properties": {
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24,
+          "description": "网格总列数。当前壳的默认布局用 12；上限 24 只为挡住把像素当列数写进来的误用。"
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "可选：网格至少多少行。不写表示行数由块的最低点到最高点决定（自适应）。行高由壳定义，本 schema 不记行高。"
+        }
+      },
+      "additionalProperties": true
+    },
+    "blocks": {
+      "type": "array",
+      "description": "块清单：一块一条，顺序不承担语义（位置由 x/y 决定，不靠数组次序）。允许 0 条——用户把块全移掉是合法选择，壳不许替用户补回默认块。",
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    },
+    "saved_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "这份布局写下的绝对时刻，ISO 8601 且必须带时区偏移（与 trace 的 run_at 同一口径：无偏移的本地时间不算，账本里的 last_run 即无偏移，不得搬用）。偏移按写入时所选的 IANA 时区渲染（见 saved_at_tz），不是独立的配置项；换时区显示不改变这个瞬间。它只说明「布局是什么时候存的」，不证明布局里的块当时真在界面上渲染过。"
+    },
+    "saved_at_tz": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_+\\-]*(/[A-Za-z0-9_+\\-]+)*$",
+      "description": "可选：写入 saved_at 时所用的 IANA 时区标识（如 Asia/Seoul）。时区以这个字段为准，saved_at 里的偏移只是该时区在那一刻的渲染结果。历史布局没有这个字段，读取时按当前所选时区显示，不回填、不批改。"
+    },
+    "note": {
+      "type": "string",
+      "description": "可选说明（为什么这么拼、从哪份布局改来的）。说明不作为证据。"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "block": {
+      "type": "object",
+      "required": ["id", "panel", "x", "y", "w", "h"],
+      "description": "一个块：编号、内容来源、左上角格位、占几列几行。",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+          "description": "块编号，本份布局内唯一（唯一性 schema 查不了，见 docs/面板拼装口径.md 第 5 节）。它是实例编号：同一个 panel 可以放两块，编号分别为 result 与 result-2。"
+        },
+        "panel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "这块装什么：内容提供方的名字（当前是壳内置面板，C3-4 之后可指面板插件）。自由命名，schema 不设品类白名单（R24 同理：加一种面板不该改这份 schema）。"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "左上角所在列，从 0 起。x 与 w 之和不得超过 grid.columns —— 这条是交叉规则，schema 查不了。"
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "左上角所在行，从 0 起。行高由壳定，本字段只记「第几行」。"
+        },
+        "w": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "横向占几列，至少 1。"
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "纵向占几行，至少 1。"
+        },
+        "title": {
+          "type": "string",
+          "description": "可选：用户给这块起的显示名。它只是显示名，不替代文案表——界面文案的唯一 owner 仍是 desktop/ui/src/i18n/，未起名时由面板自带的文案渲染。"
+        },
+        "props": {
+          "type": "object",
+          "description": "可选：这块自己的参数（如筛选条件、排序、取数范围）。只放面板参数，不放判定线与门槛——判定线的 owner 是 chains/*.yaml 的 judgement，布局里再写一份等于第二处权威（R6）。",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean", "null", "array", "object"]
+          }
+        },
+        "collapsed": {
+          "type": "boolean",
+          "description": "可选：这块是否收起。收起只影响展开状态，不表示这块被停用——停用的表达方式是从 blocks 里移除。"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

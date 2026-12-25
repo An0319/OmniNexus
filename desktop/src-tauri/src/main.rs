@@ -16,10 +16,15 @@ use std::thread;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
-/// 系统解释器（作者已拍板：先用系统 Python312，运行时冻结属打包阶段）。
-const PYTHON_FALLBACK: &str = r"C:\Users\24063\AppData\Local\Programs\Python\Python312\python.exe";
+/// 显式指路用的环境变量名：换机或装到非常规位置时用它，优先于自动发现。
+const PYTHON_ENV: &str = "MNX_PYTHON";
+/// 解释器文件名（Windows 是 `python.exe`；其他平台未验证，只按常见名找）。
+#[cfg(windows)]
+const PYTHON_EXE: &str = "python.exe";
+#[cfg(not(windows))]
+const PYTHON_EXE: &str = "python3";
 /// 进度事件名，与 `bridge.js` 的 `onTimelineProgress` 对齐。
 const PROGRESS_EVENT: &str = "timeline-progress";
 /// 隐藏子进程控制台窗口（Windows）。
@@ -73,6 +78,20 @@ struct VerifyRequest {
 struct LedgerRequest {
     ledger: String,
     python_path: Option<String>,
+}
+
+/// 布局读写：名字由前端拼成 `<surface>__<layout_id>`，这里只当文件名用。
+#[derive(Debug, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct LayoutReadRequest {
+    name: String,
+}
+
+#[derive(Debug, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct LayoutWriteRequest {
+    name: String,
+    content: String,
 }
 
 /* ── 校验 ──────────────────────────────────────────────────────── */
@@ -167,14 +186,224 @@ fn resolve_path(raw: &str) -> Result<PathBuf, String> {
     }
 }
 
-fn python_binary(requested: Option<String>) -> Result<String, String> {
-    let chosen = requested
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| PYTHON_FALLBACK.to_string());
-    if !Path::new(&chosen).is_file() {
-        return Err(format!("Python 解释器不存在：{chosen}"));
+/* ── 解释器发现（D3-2）─────────────────────────────────────────────
+ *
+ * 不写死任何本机绝对路径。顺序：调用方传入 → `MNX_PYTHON` → 自动发现。
+ * 显式路径不存在不直接报死，继续往下找——换机时最可能发生的就是「旧路径不在」。
+ * 自动发现只认跑得起来的 Python 3：每个候选真起一次 `-c` 探测，
+ * 免得把坏掉的安装、Python 2 或别的东西当成解释器。
+ * 全部失败时报错必须说清「找过哪些地方」与「怎么手动指定」。
+ */
+
+/// 一个候选解释器：`source` 写进报错文案，`path` 用于探测。
+struct PythonCandidate {
+    source: String,
+    path: PathBuf,
+}
+
+/// 版本探测：真起一次，只认 Python 3；Windows 下隐藏子进程窗口。
+fn probe_python(path: &Path) -> Result<(), String> {
+    if !path.is_file() {
+        return Err("文件不存在".into());
     }
-    Ok(chosen)
+    let mut cmd = Command::new(path);
+    cmd.arg("-c")
+        .arg("import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    match cmd.status() {
+        Ok(status) if status.success() => Ok(()),
+        Ok(status) => {
+            let code = status
+                .code()
+                .map(|c| c.to_string())
+                .unwrap_or_else(|| "无（被信号终止）".to_string());
+            Err(format!("探测未通过（退出码 {code}），不是可用的 Python 3"))
+        }
+        Err(err) => Err(format!("无法启动（{err}）")),
+    }
+}
+
+/// PATH 里的解释器，按 PATH 顺序。
+fn path_candidates() -> Vec<PythonCandidate> {
+    let mut out = Vec::new();
+    if let Some(raw) = std::env::var_os("PATH") {
+        for dir in std::env::split_paths(&raw) {
+            let exe = dir.join(PYTHON_EXE);
+            if exe.is_file() {
+                out.push(PythonCandidate {
+                    source: format!("PATH 中的 {PYTHON_EXE}"),
+                    path: exe,
+                });
+            }
+        }
+    }
+    out
+}
+
+#[cfg(windows)]
+fn env_dir(name: &str) -> Option<PathBuf> {
+    std::env::var_os(name)
+        .map(PathBuf::from)
+        .filter(|p| !p.as_os_str().is_empty())
+}
+
+/// 常见安装落点。刻意不含 `%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe`：
+/// 那是应用商店别名，不是真解释器，起它可能弹出商店窗口。
+#[cfg(windows)]
+fn install_dir_candidates() -> Vec<PythonCandidate> {
+    let mut out: Vec<PythonCandidate> = Vec::new();
+
+    // python.org 安装器：<root>\Python3xx\python.exe；同根下版本号大的先试。
+    let mut roots: Vec<(&str, PathBuf)> = Vec::new();
+    if let Some(base) = env_dir("LOCALAPPDATA") {
+        roots.push((
+            "LOCALAPPDATA\\Programs\\Python",
+            base.join("Programs").join("Python"),
+        ));
+    }
+    if let Some(base) = env_dir("ProgramFiles") {
+        roots.push(("ProgramFiles", base));
+    }
+    if let Some(base) = env_dir("ProgramFiles(x86)") {
+        roots.push(("ProgramFiles(x86)", base));
+    }
+    if let Some(base) = env_dir("SystemDrive") {
+        roots.push(("SystemDrive 根目录", base));
+    }
+    for (label, root) in roots {
+        let Ok(entries) = std::fs::read_dir(&root) else {
+            continue;
+        };
+        let mut hits: Vec<(u32, PathBuf)> = Vec::new();
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            let Some(minor) = name
+                .strip_prefix("Python3")
+                .and_then(|v| v.parse::<u32>().ok())
+            else {
+                continue;
+            };
+            let exe = entry.path().join(PYTHON_EXE);
+            if exe.is_file() {
+                hits.push((minor, exe));
+            }
+        }
+        hits.sort_by(|a, b| b.0.cmp(&a.0));
+        for (_, path) in hits {
+            out.push(PythonCandidate {
+                source: format!("{label}\\Python3*\\{PYTHON_EXE}"),
+                path,
+            });
+        }
+    }
+
+    // Conda 系。
+    if let Some(home) = env_dir("USERPROFILE") {
+        for dir in ["miniconda3", "anaconda3", "miniforge3"] {
+            let exe = home.join(dir).join(PYTHON_EXE);
+            if exe.is_file() {
+                out.push(PythonCandidate {
+                    source: format!("{dir}\\{PYTHON_EXE}"),
+                    path: exe,
+                });
+            }
+        }
+    }
+
+    // py 启动器：老安装器只装它、不写 PATH。
+    if let Some(base) = env_dir("LOCALAPPDATA") {
+        let exe = base
+            .join("Programs")
+            .join("Python")
+            .join("Launcher")
+            .join("py.exe");
+        if exe.is_file() {
+            out.push(PythonCandidate {
+                source: "LOCALAPPDATA\\Programs\\Python\\Launcher\\py.exe".into(),
+                path: exe,
+            });
+        }
+    }
+    if let Some(base) = env_dir("SystemRoot") {
+        let exe = base.join("py.exe");
+        if exe.is_file() {
+            out.push(PythonCandidate {
+                source: "SystemRoot\\py.exe".into(),
+                path: exe,
+            });
+        }
+    }
+
+    out
+}
+
+#[cfg(not(windows))]
+fn install_dir_candidates() -> Vec<PythonCandidate> {
+    Vec::new()
+}
+
+fn python_missing_message(tried: &[String]) -> String {
+    let mut text = String::from("找不到可用的 Python 3 解释器。已检查：\n");
+    for line in tried {
+        text.push_str("· ");
+        text.push_str(line);
+        text.push('\n');
+    }
+    text.push_str(&format!(
+        "手动指定（任选其一）：\n\
+         1) 设环境变量 {PYTHON_ENV}=<python.exe 的绝对路径>，然后重启本程序；\n\
+         2) 调用时在请求里带 pythonPath（绝对路径）。\n\
+         装好 Python 3 并 `pip install requests` 后重试即可，无需改配置（发现结果不缓存）。"
+    ));
+    text
+}
+
+fn python_binary(requested: Option<String>) -> Result<String, String> {
+    let mut tried: Vec<String> = Vec::new();
+
+    // 1) 调用方传入；2) 环境变量。任一失败都不报死，继续走自动发现。
+    let explicit: Vec<(&str, String)> = vec![
+        ("调用方指定", requested.unwrap_or_default()),
+        (PYTHON_ENV, std::env::var(PYTHON_ENV).unwrap_or_default()),
+    ]
+    .into_iter()
+    .filter(|(_, raw)| !raw.trim().is_empty())
+    .map(|(label, raw)| (label, raw.trim().to_string()))
+    .collect();
+    if explicit.is_empty() {
+        tried.push(format!("调用方指定：无；环境变量 {PYTHON_ENV}：未设置"));
+    }
+    for (label, raw) in &explicit {
+        match probe_python(Path::new(raw)) {
+            Ok(()) => return Ok(raw.clone()),
+            Err(why) => tried.push(format!("{label} {raw}：{why}")),
+        }
+    }
+
+    // 3) 自动发现。
+    let candidates: Vec<PythonCandidate> = path_candidates()
+        .into_iter()
+        .chain(install_dir_candidates())
+        .collect();
+    for candidate in candidates {
+        match probe_python(&candidate.path) {
+            Ok(()) => return Ok(candidate.path.to_string_lossy().to_string()),
+            Err(why) => tried.push(format!(
+                "{}（{}）：{why}",
+                candidate.path.display(),
+                candidate.source
+            )),
+        }
+    }
+
+    Err(python_missing_message(&tried))
 }
 
 fn base_command(python: &str) -> Command {
@@ -216,6 +445,96 @@ fn run_once(python: &str, root: &Path, script: &str, args: &[String]) -> Result<
         stdout,
         stderr,
         data,
+    })
+}
+
+/* ── 布局落盘（D2-3）：本机应用数据目录，不进仓库 ──────────────────
+ *
+ * 布局是个人配置，不进 git 跟踪的目录；写到 Tauri 的 app_data_dir().join("layouts")。
+ * 目录不可写时本文件不回退——回退由前端做（退到 localStorage），这里只如实报 writable。
+ */
+
+/// 文件名挡住路径分隔符、通配符与 `..`；中文等非 ASCII 允许（surface 是自由字符串）。
+fn is_layout_name_ok(name: &str) -> bool {
+    let trimmed = name.trim();
+    if trimmed.is_empty() || trimmed.len() > 200 {
+        return false;
+    }
+    if trimmed.starts_with('.') || trimmed.contains("..") {
+        return false;
+    }
+    !trimmed.chars().any(|c| {
+        c.is_control() || matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|')
+    })
+}
+
+fn layout_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    let base = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("取应用数据目录失败：{e}"))?;
+    let dir = base.join("layouts");
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| format!("建布局目录失败（{}）：{e}", dir.display()))?;
+    Ok(dir)
+}
+
+/// 真写一次再删：目录能建出来不等于可写（只读盘、组策略都可能让 create_dir_all 也返回成功）。
+fn probe_writable(dir: &Path) -> bool {
+    let probe = dir.join(".mnx-write-probe");
+    match std::fs::write(&probe, b"mnx") {
+        Ok(()) => {
+            let _ = std::fs::remove_file(&probe);
+            true
+        }
+        Err(_) => false,
+    }
+}
+
+#[tauri::command]
+fn layout_read(app: AppHandle, request: LayoutReadRequest) -> Result<Outcome, String> {
+    let name = request.name.trim();
+    if !is_layout_name_ok(name) {
+        return Err(format!("布局名不合法：{name:?}"));
+    }
+    let dir = layout_dir(&app)?;
+    let path = dir.join(format!("{name}.json"));
+    let content = match std::fs::read_to_string(&path) {
+        Ok(text) => Some(text),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => None,
+        Err(err) => return Err(format!("读布局失败（{}）：{err}", path.display())),
+    };
+    let writable = probe_writable(&dir);
+    Ok(Outcome {
+        exit_code: Some(0),
+        stdout: path.to_string_lossy().to_string(),
+        stderr: String::new(),
+        data: Some(serde_json::json!({
+            "path": path.to_string_lossy(),
+            "writable": writable,
+            "content": content,
+        })),
+    })
+}
+
+#[tauri::command]
+fn layout_write(app: AppHandle, request: LayoutWriteRequest) -> Result<Outcome, String> {
+    let name = request.name.trim();
+    if !is_layout_name_ok(name) {
+        return Err(format!("布局名不合法：{name:?}"));
+    }
+    let dir = layout_dir(&app)?;
+    let path = dir.join(format!("{name}.json"));
+    std::fs::write(&path, request.content.as_bytes())
+        .map_err(|e| format!("写布局失败（{}）：{e}", path.display()))?;
+    Ok(Outcome {
+        exit_code: Some(0),
+        stdout: path.to_string_lossy().to_string(),
+        stderr: String::new(),
+        data: Some(serde_json::json!({
+            "path": path.to_string_lossy(),
+            "bytes": request.content.len(),
+        })),
     })
 }
 
@@ -509,8 +828,67 @@ fn main() {
             registry_verify,
             registry_list,
             registry_chain_check,
-            registry_reconcile
+            registry_reconcile,
+            layout_read,
+            layout_write
         ])
         .run(tauri::generate_context!())
         .expect("桌面壳启动失败");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn probe_rejects_missing_file() {
+        let why = probe_python(Path::new(r"C:\mnx-nonexistent\python.exe")).unwrap_err();
+        assert!(why.contains("文件不存在"), "{why}");
+    }
+
+    #[test]
+    fn missing_message_lists_places_and_manual_step() {
+        let text = python_missing_message(&[
+            r"调用方指定 C:\gone\python.exe：文件不存在".to_string(),
+            r"C:\Python312\python.exe（PATH 中的 python.exe）：文件不存在".to_string(),
+        ]);
+        assert!(text.contains("已检查"), "{text}");
+        assert!(text.contains(r"C:\gone\python.exe"), "{text}");
+        assert!(text.contains(r"C:\Python312\python.exe"), "{text}");
+        assert!(text.contains("MNX_PYTHON"), "{text}");
+        assert!(text.contains("pythonPath"), "{text}");
+    }
+
+    /// 换机场景：写死的旧路径不存在时，仍要按发现规则找到另一个可用解释器。
+    #[test]
+    fn falls_back_when_explicit_path_is_missing() {
+        let found = python_binary(Some(r"C:\mnx-nonexistent\python.exe".to_string()))
+            .expect("显式路径不存在时应回退到自动发现");
+        assert!(Path::new(&found).is_file(), "{found}");
+        probe_python(Path::new(&found)).expect("发现到的解释器要能真跑起来");
+    }
+
+    /// 可配置项优先：`MNX_PYTHON` 指向的可用解释器要被直接采用。
+    #[test]
+    fn env_override_is_used() {
+        let found = python_binary(None).expect("本机至少要有一个可用的 Python 3");
+        std::env::set_var(PYTHON_ENV, &found);
+        let chosen = python_binary(None);
+        std::env::remove_var(PYTHON_ENV);
+        assert_eq!(chosen.unwrap(), found);
+    }
+
+    /// 换机场景（第二层）：PATH 里没有解释器时，常见安装目录要能兜住。
+    #[cfg(windows)]
+    #[test]
+    fn install_dir_scan_finds_a_working_python() {
+        let hits: Vec<PythonCandidate> = install_dir_candidates()
+            .into_iter()
+            .filter(|c| probe_python(&c.path).is_ok())
+            .collect();
+        assert!(!hits.is_empty(), "常见安装目录里应能找到可用的 Python 3");
+        for hit in &hits {
+            println!("可用解释器：{}（{}）", hit.path.display(), hit.source);
+        }
+    }
 }

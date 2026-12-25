@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/An0319/OmniNexus/schemas/report.schema.json",
+  "title": "结论三态报告（report）",
+  "description": "一份报告的机器可读形状：结论段只收「已核」与「推定」两种状态，未核实的条目必须单列在 unverified（未核段）并写明原因。模板与套用方法见 docs/报告模板-三态.md（该文件在 docs/ 下、被 .gitignore 排除、不入库、外部不可核）。本 schema 只判形状与「有没有」：已核必带至少一条指针、推定必带依据、未核必带原因、未核段条目不得带状态标签。指针本身成不成立（文件在不在、行号越不越界、sha256 等不等于磁盘字节、退出码是不是 0）不归本 schema 判——那件事的唯一 owner 是 omninexus/cite_check.py，按它的退出码表达结果（幂等重跑即可复核）。",
+  "type": "object",
+  "required": ["report_id", "title", "claims", "unverified"],
+  "properties": {
+    "report_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "报告标识，仓库内唯一（如同一份结果页的不同版本各用各的）。"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "报告标题，与人对得上号即可，不设命名规范。"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "可选：本报告套自哪份文档（相对仓库根的路径）。"
+    },
+    "report_at": {
+      "type": "string",
+      "description": "可选：成稿时刻，ISO 8601 且必须带时区偏移（无偏移的本地时间不算，理由同 trace.schema.json 的 run_at）。"
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "description": "结论段：只放已核与推定两种状态。至少要有一条——一份报告没有结论就没有存在的理由。",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "unverified": {
+      "type": "array",
+      "description": "未核段：所有「未核实」条目只能放这里，且每条必须写原因。空数组表示本报告没有未核项——空要显式声明，不许省略这个键。",
+      "items": {
+        "$ref": "#/$defs/unverified"
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "可选：不属于任何一条结论的说明；说明不作为证据。"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "claim": {
+      "type": "object",
+      "required": ["id", "text", "status"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "条目编号（如 C1），报告内唯一，供正文与索引引用。"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "结论原文。正文怎么写不归本 schema 管，不解析里面的数字（那是人写、人读的部分）。"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["verified", "presumed"],
+          "description": "verified＝已核（必附指针）；presumed＝推定（必写依据）。「未核实」不在枚举里：它只能进 unverified 数组，写进结论段即被判为非法状态。"
+        },
+        "pointers": {
+          "type": "array",
+          "minItems": 1,
+          "description": "指针清单，至少一条。三种指针的形状与 cite_check 的输入一致：file / fingerprint / command，可混用。推定条目有指针时应一并给，让读者能顺手核。",
+          "items": {
+            "$ref": "#/$defs/pointer"
+          }
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "推定的依据：凭什么这么推（依据本身由人判断是否站得住，本 schema 只判「写没写」）。"
+        },
+        "note": {
+          "type": "string",
+          "description": "可选说明；说明不作为证据。"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "const": "verified"
+              }
+            }
+          },
+          "then": {
+            "required": ["pointers"]
+          }
+        },
+        {
+          "if": {
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "const": "presumed"
+              }
+            }
+          },
+          "then": {
+            "required": ["basis"]
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "unverified": {
+      "type": "object",
+      "required": ["id", "text", "reason"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "条目编号（如 U1），与结论段编号不共用同一套序号。"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "没核成的那个断言或数字，原样写；不许改写成「待补充」这类空话。"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "为什么没核成：缺哪份材料、差哪一步实测、被哪条边界挡住。写不出原因的不算未核项，按作废处理。"
+        },
+        "note": {
+          "type": "string",
+          "description": "可选说明；说明不作为证据。"
+        }
+      },
+      "not": {
+        "required": ["status"]
+      },
+      "description": "未核段条目：状态标签只属于结论段，未核条目再带 status 即属分裂，机器直接判非法（not/required/status）。",
+      "additionalProperties": true
+    },
+    "pointer": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/pointer_file"
+        },
+        {
+          "$ref": "#/$defs/pointer_fingerprint"
+        },
+        {
+          "$ref": "#/$defs/pointer_command"
+        }
+      ],
+      "description": "三种指针任选其一，kind 决定形状；指针指向的文件必须入过库（cite_check 的 CITE-114），否则外部读者核不到。"
+    },
+    "pointer_file": {
+      "type": "object",
+      "required": ["kind", "path", "line"],
+      "properties": {
+        "kind": {
+          "const": "file"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "相对仓库根的文件路径。"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "从 1 起的行号；越界由 cite_check 判（CITE-113）。"
+        }
+      },
+      "additionalProperties": true
+    },
+    "pointer_fingerprint": {
+      "type": "object",
+      "required": ["kind", "path", "sha256"],
+      "properties": {
+        "kind": {
+          "const": "fingerprint"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "相对仓库根的文件路径。"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 1,
+          "description": "SHA256。是不是 64 位小写、对不对得上磁盘字节由 cite_check 判（CITE-121 / CITE-123），本 schema 不复制这份判据。"
+        }
+      },
+      "additionalProperties": true
+    },
+    "pointer_command": {
+      "type": "object",
+      "required": ["kind", "cmd", "exit_code"],
+      "properties": {
+        "kind": {
+          "const": "command"
+        },
+        "cmd": {
+          "type": "string",
+          "minLength": 1,
+          "description": "命令原文，读者可照着重跑。"
+        },
+        "exit_code": {
+          "type": "integer",
+          "description": "该命令当时的退出码。必须为 0 才支撑得住结论，这一判定归 cite_check（CITE-132），本 schema 只要求是整数。"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

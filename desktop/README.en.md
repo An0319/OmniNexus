@@ -19,9 +19,12 @@ Two prerequisites. If either is missing, the app will not run — that is expect
 
 Two more constraints worth stating up front:
 
-- **The Python path is hardcoded.** `PYTHON_PATH` in `desktop/ui/src/lib/bridge.ts` and `PYTHON_FALLBACK` in
-  `desktop/src-tauri/src/main.rs` both point at the author's machine. On a different machine you must change
-  both, or the UI will only report "Python interpreter not found".
+- **The Python interpreter is discovered, never hardcoded.** Order: `pythonPath` passed by the caller →
+  `MNX_PYTHON` environment variable → `python.exe` on `PATH` → common install locations
+  (`%LOCALAPPDATA%\Programs\Python\Python3*`, `Program Files`, `Program Files (x86)`, the system-drive root, Conda,
+  the `py` launcher). Every candidate is really executed once (`python -c`) and must be Python 3; whether `requests`
+  is installed is **not** checked. If nothing is found, the error lists every location it tried plus both ways to
+  point at an interpreter by hand.
 - **Repo root is discovered, not configured.** The shell reads `MNX_REPO_ROOT` first; otherwise it walks up from
   the current directory looking for `phase0/timeline/timeline.py`. If you move that layout, set the variable.
 
@@ -35,6 +38,9 @@ Two more constraints worth stating up front:
   so — it does not pretend success.
 - Register a one-sentence claim together with its criteria into "my records", then re-check items once due.
   Criteria freeze at registration time; a rejected registration leaves nothing half-written.
+- Switch the UI time zone from the header (defaults to the system zone). It only affects how a layout's
+  "last saved" timestamp is displayed and how new timestamps are written; existing layout files are read with
+  their own offset and never rewritten.
 
 ## What it does not do (yet)
 

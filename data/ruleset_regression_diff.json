@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "description": "判据修订的改前/改后回归差异（G2-2）。机器可读 owner；docs/判据修订登记.md 只做索引与说明。",
+  "hash_basis": "SHA-256 of git blob bytes (LF); workspace bytes normalized CRLF->LF before hashing. Not raw workspace bytes.",
+  "verdict_fields": [
+    "emitted",
+    "reason",
+    "action",
+    "subject",
+    "value_kind"
+  ],
+  "how_to_recompute": "python tests/run_ruleset_regression.py --verify-registry",
+  "revisions": [
+    {
+      "id": "REV-2026-12-09-zh-8",
+      "ruling_date": "2026-12-09",
+      "commit": "e4b516be113c3af80e9eb84abb583033ef20fa83",
+      "commit_object_time": "2026-12-14T03:45:29+09:00",
+      "summary_note": "F5–F11 七条歧义裁决；rules_v2-zh.7 → rules_v2-zh.8；新增 6 个过滤器与 6 个拒绝码，引擎未改一行",
+      "before": {
+        "commit": "bd5f5431d49ced4dfb962b3f243a30215aae05df",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.7",
+        "ruleset_sha256": "f693c5200a3648bf452e2b2778929c9f03f59db4cdd0ec6e68482a5b7ba61655",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "c5d5f650e7b934ca8c7ad967707ffc62a0b663343f0e063f31465f5961cd9cbb"
+      },
+      "after": {
+        "commit": "e4b516be113c3af80e9eb84abb583033ef20fa83",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "4c3b42f88b94d59a63e5768227e38ece58b790f43b5c87ac23cb5f2698051c1e",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "61ac5378213f953d74d6bfe36dd65df6c4b7ea70bf443b28c37874eb7352b284"
+      },
+      "engine": {
+        "path": "phase0/timeline/timeline.py",
+        "sha256_before": "8e7e989579f9b98be6c8e44878b57d0100324b8d3205d828948e2414c0a9dd4f",
+        "sha256_after": "8e7e989579f9b98be6c8e44878b57d0100324b8d3205d828948e2414c0a9dd4f"
+      },
+      "engine_changed": false,
+      "corpus": {
+        "commit": "e4b516be113c3af80e9eb84abb583033ef20fa83",
+        "path": "phase0/timeline/zh_fresh_20261129/items.json",
+        "sha256": "264dbdc147a03edb2dfa7e9f591bf4c8119dacd5f2b3e91c9f81741301680892",
+        "count": 92,
+        "window_start": "2020-01-01",
+        "window_end": "2026-12-31",
+        "usage_note": "旧批次，冻结已失效（ERR-085）；只作只读观察语料，不作验证证据"
+      },
+      "attempts": {
+        "this_registration": 0,
+        "note": "G2-2 只登记与复算，不调用 run_chain、不消耗尝试额度；原修订轮尝试次数见 frozen_issues.md 2026-12-09 段（历史累计 1 次 + 该轮 1 次）"
+      },
+      "summary": {
+        "total": 92,
+        "changed": 8,
+        "unchanged": 84,
+        "emitted_before": 25,
+        "emitted_after": 23,
+        "emitted_flipped": 2,
+        "changed_ids": [
+          "S030",
+          "S038",
+          "S056",
+          "S067",
+          "S072",
+          "S078",
+          "S083",
+          "S092"
+        ]
+      },
+      "changes": [
+        {
+          "id": "S030",
+          "changed_fields": [
+            "reason"
+          ],
+          "before": {
+            "emitted": false,
+            "reason": "not_an_event",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          },
+          "after": {
+            "emitted": false,
+            "reason": "zh_cumulative_statistic",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          }
+        },
+        {
+          "id": "S038",
+          "changed_fields": [
+            "reason"
+          ],
+          "before": {
+            "emitted": false,
+            "reason": "not_an_event",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          },
+          "after": {
+            "emitted": false,
+            "reason": "zh_progress_aggregate",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          }
+        },
+        {
+          "id": "S056",
+          "changed_fields": [
+            "reason"
+          ],
+          "before": {
+            "emitted": false,
+            "reason": "zh_future_not_happened",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          },
+          "after": {
+            "emitted": false,
+            "reason": "zh_percapita_bonus",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          }
+        },
+        {
+          "id": "S067",
+          "changed_fields": [
+            "emitted",
+            "reason",
+            "action",
+            "subject",
+            "value_kind"
+          ],
+          "before": {
+            "emitted": true,
+            "reason": null,
+            "action": "trial_start",
+            "subject": "赣江至赣南1000千伏交流输变电工程",
+            "value_kind": "money"
+          },
+          "after": {
+            "emitted": false,
+            "reason": "zh_groundbreaking_no_approval",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          }
+        },
+        {
+          "id": "S072",
+          "changed_fields": [
+            "reason"
+          ],
+          "before": {
+            "emitted": false,
+            "reason": "not_an_event",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          },
+          "after": {
+            "emitted": false,
+            "reason": "zh_engineering_milestone",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          }
+        },
+        {
+          "id": "S078",
+          "changed_fields": [
+            "emitted",
+            "reason",
+            "action",
+            "subject",
+            "value_kind"
+          ],
+          "before": {
+            "emitted": true,
+            "reason": null,
+            "action": "personnel",
+            "subject": "月之暗面开发者关系负责人自曝",
+            "value_kind": "none"
+          },
+          "after": {
+            "emitted": false,
+            "reason": "zh_personal_self_report",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          }
+        },
+        {
+          "id": "S083",
+          "changed_fields": [
+            "reason"
+          ],
+          "before": {
+            "emitted": false,
+            "reason": "not_an_event",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          },
+          "after": {
+            "emitted": false,
+            "reason": "zh_percapita_bonus",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          }
+        },
+        {
+          "id": "S092",
+          "changed_fields": [
+            "reason"
+          ],
+          "before": {
+            "emitted": false,
+            "reason": "not_an_event",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          },
+          "after": {
+            "emitted": false,
+            "reason": "zh_cumulative_statistic",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          }
+        }
+      ]
+    }
+  ]
+}
