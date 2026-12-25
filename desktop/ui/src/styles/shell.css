@@ -697,6 +697,209 @@
   font: 600 14px/22px var(--font-zh-body);
 }
 
+/* ─── 面板拼装（D2-2：加块 / 换块 / 挪块） ─────────────────── */
+.mnx-layout-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.mnx-layout-hint {
+  color: var(--text-4);
+  font: 400 11px/18px var(--font-zh-body);
+}
+
+/* 最后保存时刻（D2-4）：按顶栏所选时区渲染，不写死偏移。 */
+.mnx-layout-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mnx-layout-saved {
+  color: var(--text-4);
+  font: 400 11px/18px var(--font-mono);
+  word-break: break-all;
+}
+
+/* 落点提示（D2-3）：布局存在本机应用数据目录，不进仓库。 */
+.mnx-layout-store {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: -4px 0 12px;
+  color: var(--text-4);
+  font: 400 11px/18px var(--font-zh-body);
+}
+
+.mnx-layout-store.is-local {
+  color: var(--warn);
+}
+
+.mnx-layout-store-path {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-4);
+  word-break: break-all;
+}
+
+.mnx-layout-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: var(--surface-1);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.mnx-layout-add > span {
+  color: var(--text-3);
+  font: 600 10px/16px var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+.mnx-layout-add select,
+.mnx-block-swap {
+  padding: 6px 8px;
+  color: var(--text-1);
+  background: var(--control-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  outline: none;
+  font: 400 11px/16px var(--font-mono);
+}
+
+.mnx-layout-add select:focus,
+.mnx-block-swap:focus {
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.mnx-layout-issues {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  color: var(--warn);
+  background: var(--warn-dim);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-sm);
+  font: 400 11px/18px var(--font-zh-body);
+}
+
+.mnx-layout-issues > strong { font-weight: 600; }
+.mnx-layout-issues ul { margin: 4px 0 0 18px; }
+
+.mnx-layout-grid { display: grid; }
+
+.mnx-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 20px 20px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mnx-block:hover {
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-glow), var(--shadow-float);
+}
+
+.mnx-block.is-editing { border-style: dashed; }
+.mnx-block.is-dragging { opacity: 0.5; }
+
+.mnx-block.is-ghost {
+  border: 1px dashed var(--accent);
+  background: var(--accent-dim);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.mnx-block-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+
+.mnx-block-title {
+  color: var(--text-3);
+  font: 600 10px/16px var(--font-mono);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mnx-block-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.mnx-block-handle,
+.mnx-block-icon {
+  padding: 2px 6px;
+  color: var(--text-4);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  font: 600 11px/16px var(--font-mono);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.mnx-block-handle { letter-spacing: -0.1em; cursor: grab; }
+.mnx-block-handle:active { cursor: grabbing; }
+
+.mnx-block-handle:hover,
+.mnx-block-icon:hover,
+.mnx-block-icon:focus-visible {
+  color: var(--accent);
+  border-color: var(--border-accent);
+}
+
+.mnx-block-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.mnx-block-missing {
+  color: var(--warn);
+  font: 400 12px/18px var(--font-zh-body);
+}
+
+@media (max-width: 900px) {
+  .mnx-layout-grid {
+    grid-template-columns: 1fr !important;
+    grid-auto-rows: auto !important;
+  }
+
+  .mnx-block {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    min-height: 140px;
+  }
+
+  .mnx-block-body { overflow: visible; }
+}
+
 /* ─── 减少动态 ───────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .mnx-main,

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GlassCard, ResultBanner, SectionLabel } from '../components/ds'
+import { ResultBanner, SectionLabel } from '../components/ds'
 import { strings } from '../i18n'
 import {
   DEFAULTS,
@@ -13,6 +13,9 @@ import {
 } from '../lib/bridge'
 import { byExpiryAsc, groupRecords, type JudgmentState } from '../lib/records'
 import { mapVerdict, reasonInfo } from '../lib/status-map'
+import LayoutCanvas from '../layout/LayoutCanvas'
+import type { StoreState } from '../layout/store'
+import type { LayoutBlock, LayoutDoc, PanelMap } from '../layout/types'
 
 const EXAMPLE_PAYLOAD = {
   id: 'REG-UI-001',
@@ -39,7 +42,77 @@ interface Notice {
   tags: string[]
 }
 
+/** 三个工作块共用的状态：拆块之后状态仍在页面这一层，块只是渲染入口。 */
+interface JudgmentsModel {
+  loading: boolean
+  error: string | null
+  ledger: string
+  onLedgerChange: (path: string) => void
+  grouped: ReturnType<typeof groupRecords>
+  total: number
+  verifying: boolean
+  verifyResult: BridgeResult<VerifyPayload> | null
+  verifyNotice: Notice | null
+  verifyDueRecords: () => void
+  registering: boolean
+  registerNotice: Notice | null
+  formId: string
+  setFormId: (value: string) => void
+  formClaim: string
+  setFormClaim: (value: string) => void
+  formExpires: string
+  setFormExpires: (value: string) => void
+  formAt: string
+  setFormAt: (value: string) => void
+  formCriterion: string
+  setFormCriterion: (value: string) => void
+  loadExample: () => void
+  submitJudgment: () => void
+}
+
+/* 默认布局：块表见 docs/面板拼装口径.md 第 3 节；5 块固定框架不进布局。 */
+export function createJudgmentBlocks(): LayoutBlock[] {
+  return [
+    { id: 'records', panel: 'records', x: 0, y: 0, w: 12, h: 6 },
+    { id: 'record-form', panel: 'record-form', x: 0, y: 6, w: 12, h: 4, collapsed: true },
+    { id: 'ledger-path', panel: 'ledger-path', x: 0, y: 10, w: 12, h: 2, collapsed: true },
+  ]
+}
+
+function buildJudgmentPanels(model: JudgmentsModel): PanelMap {
+  return {
+    records: {
+      label: strings.panels.records,
+      minW: 4,
+      minH: 3,
+      defaultW: 12,
+      defaultH: 6,
+      render: () => <RecordsPanel model={model} />,
+    },
+    'record-form': {
+      label: strings.panels.recordForm,
+      minW: 4,
+      minH: 3,
+      defaultW: 12,
+      defaultH: 4,
+      render: () => <RecordFormPanel model={model} />,
+    },
+    'ledger-path': {
+      label: strings.panels.ledgerPath,
+      minW: 4,
+      minH: 2,
+      defaultW: 12,
+      defaultH: 2,
+      render: () => <LedgerPathPanel model={model} />,
+    },
+  }
+}
+
 export default function Judgments({
+  layout,
+  onLayoutChange,
+  storage,
+  timeZone,
   rows,
   loading,
   error,
@@ -48,6 +121,10 @@ export default function Judgments({
   reload,
   bootVerify,
 }: {
+  layout: LayoutDoc
+  onLayoutChange: (next: LayoutDoc) => void
+  storage: StoreState | null
+  timeZone: string
   rows: RegistryRow[] | null
   loading: boolean
   error: string | null
@@ -62,7 +139,6 @@ export default function Judgments({
 
   const [verifying, setVerifying] = useState(false)
   const [verifyResult, setVerifyResult] = useState<BridgeResult<VerifyPayload> | null>(null)
-  const [formOpen, setFormOpen] = useState(false)
   const [registerNotice, setRegisterNotice] = useState<Notice | null>(null)
   const [registering, setRegistering] = useState(false)
 
@@ -155,7 +231,40 @@ export default function Judgments({
     await reload()
   }
 
-  const verifyNotice = buildVerifyNotice(verifyResult ?? bootVerify)
+  function loadExample() {
+    setFormId(EXAMPLE_PAYLOAD.id)
+    setFormClaim(EXAMPLE_PAYLOAD.claim)
+    setFormExpires(EXAMPLE_PAYLOAD.expires_on)
+    setFormAt(utcNowIso())
+    setFormCriterion(JSON.stringify(EXAMPLE_PAYLOAD.criterion, null, 2))
+  }
+
+  const model: JudgmentsModel = {
+    loading,
+    error,
+    ledger,
+    onLedgerChange,
+    grouped,
+    total,
+    verifying,
+    verifyResult,
+    verifyNotice: buildVerifyNotice(verifyResult ?? bootVerify),
+    verifyDueRecords: () => void verifyDueRecords(),
+    registering,
+    registerNotice,
+    formId,
+    setFormId,
+    formClaim,
+    setFormClaim,
+    formExpires,
+    setFormExpires,
+    formAt,
+    setFormAt,
+    formCriterion,
+    setFormCriterion,
+    loadExample,
+    submitJudgment: () => void submitJudgment(),
+  }
 
   return (
     <>
@@ -166,134 +275,74 @@ export default function Judgments({
         <p className="mnx-page-lede">{strings.judgments.lede}</p>
       </div>
 
-      <GlassCard>
-        <div className="mnx-result-head" style={{ marginBottom: 0 }}>
-          <div>
-            <div className="mnx-result-title">
-              {loading
-                ? strings.judgments.loading
-                : total === 0
-                  ? strings.judgments.noRecords
-                  : strings.judgments.recordCount(total)}
-            </div>
-            <div className="mnx-result-meta">
-              {strings.judgments.summary({
-                hit: grouped.hit.length,
-                miss: grouped.miss.length,
-                undetermined: grouped.undetermined.length,
-                due: grouped.due.length,
-                notDue: grouped.notDue.length,
-              })}
-            </div>
+      <LayoutCanvas
+        layout={layout}
+        panels={buildJudgmentPanels(model)}
+        storage={storage}
+        timeZone={timeZone}
+        onChange={onLayoutChange}
+      />
+    </>
+  )
+}
+
+/* ── 块 1：六组记录与汇总 ───────────────────────────────────── */
+function RecordsPanel({ model }: { model: JudgmentsModel }) {
+  const { grouped, loading, error, total, verifying, verifyNotice } = model
+  return (
+    <>
+      <div className="mnx-result-head" style={{ marginBottom: 0 }}>
+        <div>
+          <div className="mnx-result-title">
+            {loading
+              ? strings.judgments.loading
+              : total === 0
+                ? strings.judgments.noRecords
+                : strings.judgments.recordCount(total)}
           </div>
-          <div className="mnx-ask-row" style={{ marginTop: 0 }}>
-            <button
-              type="button"
-              className="mnx-btn is-primary"
-              onClick={() => void verifyDueRecords()}
-              disabled={verifying || grouped.due.length === 0}
-            >
-              {verifying
-                ? strings.judgments.verifyRunning
-                : grouped.due.length > 0
-                  ? strings.judgments.verifyDue(grouped.due.length)
-                  : strings.judgments.verifyNothingDue}
-            </button>
-            <button type="button" className="mnx-btn" onClick={() => setFormOpen((v) => !v)}>
-              {formOpen ? strings.judgments.formClose : strings.judgments.formOpen}
-            </button>
+          <div className="mnx-result-meta">
+            {strings.judgments.summary({
+              hit: grouped.hit.length,
+              miss: grouped.miss.length,
+              undetermined: grouped.undetermined.length,
+              due: grouped.due.length,
+              notDue: grouped.notDue.length,
+            })}
           </div>
         </div>
+        <div className="mnx-ask-row" style={{ marginTop: 0 }}>
+          <button
+            type="button"
+            className="mnx-btn is-primary"
+            onClick={model.verifyDueRecords}
+            disabled={verifying || grouped.due.length === 0}
+          >
+            {verifying
+              ? strings.judgments.verifyRunning
+              : grouped.due.length > 0
+                ? strings.judgments.verifyDue(grouped.due.length)
+                : strings.judgments.verifyNothingDue}
+          </button>
+        </div>
+      </div>
 
-        {verifyNotice && (
-          <div style={{ marginTop: 16 }}>
-            <ResultBanner tone={verifyNotice.tone} title={verifyNotice.title} tags={verifyNotice.tags} />
-          </div>
-        )}
+      {verifyNotice && (
+        <div style={{ marginTop: 16 }}>
+          <ResultBanner tone={verifyNotice.tone} title={verifyNotice.title} tags={verifyNotice.tags} />
+        </div>
+      )}
 
-        {registerNotice && (
-          <div style={{ marginTop: 16 }}>
-            <ResultBanner tone={registerNotice.tone} title={registerNotice.title} tags={registerNotice.tags} />
-          </div>
-        )}
-
-        {error && (
-          <div style={{ marginTop: 16 }}>
-            <ResultBanner tone="neg" title={strings.judgments.readFailed} tags={[error]} />
-          </div>
-        )}
-
-        {formOpen && (
-          <div className="mnx-disclosure-body" style={{ marginTop: 20 }}>
-            <div className="mnx-grid">
-              <div className="mnx-field is-wide">
-                <label htmlFor="mnx-claim">{strings.judgments.form.claimLabel}</label>
-                <input
-                  id="mnx-claim"
-                  value={formClaim}
-                  onChange={(e) => setFormClaim(e.target.value)}
-                  placeholder={strings.judgments.form.claimPlaceholder}
-                />
-              </div>
-              <div className="mnx-field">
-                <label htmlFor="mnx-expires">{strings.judgments.form.expiresLabel}</label>
-                <input
-                  id="mnx-expires"
-                  value={formExpires}
-                  onChange={(e) => setFormExpires(e.target.value)}
-                  placeholder="YYYY-MM-DD"
-                />
-              </div>
-              <div className="mnx-field">
-                <label htmlFor="mnx-reg-id">{strings.judgments.form.idLabel}</label>
-                <input id="mnx-reg-id" value={formId} onChange={(e) => setFormId(e.target.value)} placeholder="REG-2026-001" />
-              </div>
-              <div className="mnx-field is-wide">
-                <label htmlFor="mnx-reg-at">{strings.judgments.form.atLabel}</label>
-                <input id="mnx-reg-at" value={formAt} onChange={(e) => setFormAt(e.target.value)} placeholder="2026-11-08T09:00:00Z" />
-              </div>
-              <div className="mnx-field is-full">
-                <label htmlFor="mnx-criterion">{strings.judgments.form.criterionLabel}</label>
-                <textarea
-                  id="mnx-criterion"
-                  value={formCriterion}
-                  onChange={(e) => setFormCriterion(e.target.value)}
-                  spellCheck={false}
-                  placeholder='{"syntax_version":"criterion/v1", ...}'
-                />
-                <div className="mnx-field-help">
-                  {strings.judgments.form.criterionHelp}{' '}
-                  <button
-                    type="button"
-                    className="mnx-btn is-quiet"
-                    onClick={() => {
-                      setFormId(EXAMPLE_PAYLOAD.id)
-                      setFormClaim(EXAMPLE_PAYLOAD.claim)
-                      setFormExpires(EXAMPLE_PAYLOAD.expires_on)
-                      setFormAt(utcNowIso())
-                      setFormCriterion(JSON.stringify(EXAMPLE_PAYLOAD.criterion, null, 2))
-                    }}
-                  >
-                    {strings.judgments.form.loadExample}
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div className="mnx-ask-row">
-              <button type="button" className="mnx-btn is-primary" onClick={() => void submitJudgment()} disabled={registering}>
-                {registering ? strings.judgments.form.submitRunning : strings.judgments.form.submit}
-              </button>
-              <span className="mnx-ask-hint">{strings.judgments.form.submitHint}</span>
-            </div>
-          </div>
-        )}
-      </GlassCard>
+      {error && (
+        <div style={{ marginTop: 16 }}>
+          <ResultBanner tone="neg" title={strings.judgments.readFailed} tags={[error]} />
+        </div>
+      )}
 
       {!loading && total === 0 && !error && (
         <div className="mnx-empty" style={{ marginTop: 24 }}>
           <strong>{strings.judgments.empty.title}</strong>
           {strings.judgments.empty.before}
-          <span style={{ fontFamily: 'var(--font-mono)' }}> {ledger}</span>
+          <span style={{ fontFamily: 'var(--font-mono)' }}> {model.ledger}</span>
           {strings.judgments.empty.after}
         </div>
       )}
@@ -363,34 +412,122 @@ export default function Judgments({
           </div>
         </section>
       )}
+    </>
+  )
+}
 
-      <div className="mnx-section-gap">
-        <details className="mnx-disclosure">
-          <summary>{strings.judgments.detailSummary}</summary>
-          <div className="mnx-disclosure-body">
-            <div className="mnx-field is-full">
-              <label htmlFor="mnx-ledger">{strings.judgments.ledgerLabel}</label>
-              <input id="mnx-ledger" value={ledger} onChange={(e) => onLedgerChange(e.target.value)} spellCheck={false} />
-              <div className="mnx-field-help">{strings.judgments.ledgerHelp(DEFAULTS.ledger)}</div>
-            </div>
-            {verifyResult && (
-              <dl className="mnx-details-grid" style={{ marginTop: 16 }}>
-                <dt>{strings.common.dt.command}</dt>
-                <dd>{verifyResult.command}</dd>
-                <dt>{strings.common.dt.exitCode}</dt>
-                <dd>{verifyResult.exitCode === null ? strings.common.none : verifyResult.exitCode}</dd>
-                {verifyResult.code && (
-                  <>
-                    <dt>{strings.common.dt.bridgeCode}</dt>
-                    <dd>{verifyResult.code}</dd>
-                  </>
-                )}
-              </dl>
-            )}
-            {verifyResult?.stderr.trim() && <div className="mnx-log">{verifyResult.stderr.trim()}</div>}
+/* ── 块 2：登记一条判断 ─────────────────────────────────────── */
+function RecordFormPanel({ model }: { model: JudgmentsModel }) {
+  return (
+    <>
+      {model.registerNotice && (
+        <div style={{ marginBottom: 16 }}>
+          <ResultBanner
+            tone={model.registerNotice.tone}
+            title={model.registerNotice.title}
+            tags={model.registerNotice.tags}
+          />
+        </div>
+      )}
+
+      <div className="mnx-grid">
+        <div className="mnx-field is-wide">
+          <label htmlFor="mnx-claim">{strings.judgments.form.claimLabel}</label>
+          <input
+            id="mnx-claim"
+            value={model.formClaim}
+            onChange={(e) => model.setFormClaim(e.target.value)}
+            placeholder={strings.judgments.form.claimPlaceholder}
+          />
+        </div>
+        <div className="mnx-field">
+          <label htmlFor="mnx-expires">{strings.judgments.form.expiresLabel}</label>
+          <input
+            id="mnx-expires"
+            value={model.formExpires}
+            onChange={(e) => model.setFormExpires(e.target.value)}
+            placeholder="YYYY-MM-DD"
+          />
+        </div>
+        <div className="mnx-field">
+          <label htmlFor="mnx-reg-id">{strings.judgments.form.idLabel}</label>
+          <input
+            id="mnx-reg-id"
+            value={model.formId}
+            onChange={(e) => model.setFormId(e.target.value)}
+            placeholder="REG-2026-001"
+          />
+        </div>
+        <div className="mnx-field is-wide">
+          <label htmlFor="mnx-reg-at">{strings.judgments.form.atLabel}</label>
+          <input
+            id="mnx-reg-at"
+            value={model.formAt}
+            onChange={(e) => model.setFormAt(e.target.value)}
+            placeholder="2026-11-08T09:00:00Z"
+          />
+        </div>
+        <div className="mnx-field is-full">
+          <label htmlFor="mnx-criterion">{strings.judgments.form.criterionLabel}</label>
+          <textarea
+            id="mnx-criterion"
+            value={model.formCriterion}
+            onChange={(e) => model.setFormCriterion(e.target.value)}
+            spellCheck={false}
+            placeholder='{"syntax_version":"criterion/v1", ...}'
+          />
+          <div className="mnx-field-help">
+            {strings.judgments.form.criterionHelp}{' '}
+            <button type="button" className="mnx-btn is-quiet" onClick={model.loadExample}>
+              {strings.judgments.form.loadExample}
+            </button>
           </div>
-        </details>
+        </div>
       </div>
+      <div className="mnx-ask-row">
+        <button
+          type="button"
+          className="mnx-btn is-primary"
+          onClick={model.submitJudgment}
+          disabled={model.registering}
+        >
+          {model.registering ? strings.judgments.form.submitRunning : strings.judgments.form.submit}
+        </button>
+        <span className="mnx-ask-hint">{strings.judgments.form.submitHint}</span>
+      </div>
+    </>
+  )
+}
+
+/* ── 块 3：记录文件路径与核验技术信息 ───────────────────────── */
+function LedgerPathPanel({ model }: { model: JudgmentsModel }) {
+  return (
+    <>
+      <div className="mnx-field is-full">
+        <label htmlFor="mnx-ledger">{strings.judgments.ledgerLabel}</label>
+        <input
+          id="mnx-ledger"
+          value={model.ledger}
+          onChange={(e) => model.onLedgerChange(e.target.value)}
+          spellCheck={false}
+        />
+        <div className="mnx-field-help">{strings.judgments.ledgerHelp(DEFAULTS.ledger)}</div>
+      </div>
+      {model.verifyResult && (
+        <dl className="mnx-details-grid" style={{ marginTop: 16 }}>
+          <dt>{strings.common.dt.command}</dt>
+          <dd>{model.verifyResult.command}</dd>
+          <dt>{strings.common.dt.exitCode}</dt>
+          <dd>{model.verifyResult.exitCode === null ? strings.common.none : model.verifyResult.exitCode}</dd>
+          {model.verifyResult.code && (
+            <>
+              <dt>{strings.common.dt.bridgeCode}</dt>
+              <dd>{model.verifyResult.code}</dd>
+            </>
+          )}
+        </dl>
+      )}
+      {model.verifyResult?.stderr.trim() && <div className="mnx-log">{model.verifyResult.stderr.trim()}</div>}
     </>
   )
 }
@@ -408,7 +545,15 @@ function RecordItem({ row, state }: { row: RegistryRow; state: JudgmentState }) 
   const verdict = mapVerdict(row.verdict)
   const reason = reasonInfo(row.reason_code)
   const cls =
-    state === 'due' ? 'is-due' : state === 'undetermined' ? 'is-undetermined' : state === 'miss' ? 'is-miss' : state === 'hit' ? 'is-hit' : 'is-pending'
+    state === 'due'
+      ? 'is-due'
+      : state === 'undetermined'
+        ? 'is-undetermined'
+        : state === 'miss'
+          ? 'is-miss'
+          : state === 'hit'
+            ? 'is-hit'
+            : 'is-pending'
 
   const flagClass =
     state === 'due'

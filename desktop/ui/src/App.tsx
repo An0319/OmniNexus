@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DisclaimerBar, MeshBg, SystemIcon, type SystemIconName } from './components/ds'
 import { strings } from './i18n'
-import Home from './pages/Home'
-import Judgments from './pages/Judgments'
+import Home, { createHomeBlocks } from './pages/Home'
+import Judgments, { createJudgmentBlocks } from './pages/Judgments'
+import { createLayout, stampLayout } from './layout/grid'
+import { loadLayout, saveLayout, type StoreState } from './layout/store'
+import type { LayoutDoc } from './layout/types'
 import {
   DEFAULTS,
   registryList,
@@ -14,6 +17,7 @@ import {
   type VerifyPayload,
 } from './lib/bridge'
 import { countDue } from './lib/records'
+import { listTimeZones, loadTimeZone, saveTimeZone } from './lib/timezone'
 
 type Page = 'home' | 'judgments'
 
@@ -30,6 +34,57 @@ export default function App() {
   )
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const [introSeen, setIntroSeen] = useState(() => localStorage.getItem(INTRO_KEY) === '1')
+
+  /* 时区（D2-4）：默认取系统时区；改完立即对显示与后续写入生效，不用重启。
+     设置入口只有顶栏这一处，两个工作面共用同一个值。 */
+  const [timeZone, setTimeZone] = useState(() => loadTimeZone())
+  const [timeZones] = useState(() => listTimeZones())
+
+  /* 面板拼装：布局存在本机应用数据目录（不进仓库）；读不到就是首次打开，用默认布局。 */
+  const [homeLayout, setHomeLayout] = useState(() =>
+    createLayout('home', 'default-home', createHomeBlocks(), strings.layout.notes.home, timeZone),
+  )
+  const [judgmentLayout, setJudgmentLayout] = useState(() =>
+    createLayout('judgments', 'default-judgments', createJudgmentBlocks(), strings.layout.notes.judgments, timeZone),
+  )
+  const [homeStore, setHomeStore] = useState<StoreState | null>(null)
+  const [judgmentStore, setJudgmentStore] = useState<StoreState | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      const [home, judgments] = await Promise.all([
+        loadLayout('home', 'default-home'),
+        loadLayout('judgments', 'default-judgments'),
+      ])
+      if (!alive) return
+      if (home.layout) setHomeLayout(home.layout)
+      if (judgments.layout) setJudgmentLayout(judgments.layout)
+      setHomeStore(home.state)
+      setJudgmentStore(judgments.state)
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  /* 每次改布局都整份写回：布局很小，且每块挪动都是一次离散动作，不做增量合并。 */
+  function updateHomeLayout(next: LayoutDoc) {
+    const stamped = stampLayout(next, timeZone)
+    setHomeLayout(stamped)
+    void saveLayout(stamped).then(setHomeStore)
+  }
+
+  function updateJudgmentLayout(next: LayoutDoc) {
+    const stamped = stampLayout(next, timeZone)
+    setJudgmentLayout(stamped)
+    void saveLayout(stamped).then(setJudgmentStore)
+  }
+
+  function changeTimeZone(zone: string) {
+    setTimeZone(zone)
+    saveTimeZone(zone)
+  }
 
   const [ledger, setLedger] = useState(() => localStorage.getItem(LEDGER_KEY) || DEFAULTS.ledger)
   const [rows, setRows] = useState<RegistryRow[] | null>(null)
@@ -191,6 +246,45 @@ export default function App() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          {/* 时区设置（D2-4）：壳里唯一入口，默认系统时区，改完立即生效。 */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+            <span
+              className="header-tz-label"
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.6875rem',
+                fontWeight: 500,
+                color: 'var(--text-3)',
+                letterSpacing: '0.06em',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {strings.app.timeZoneLabel}
+            </span>
+            <select
+              className="header-tz-select"
+              aria-label={strings.app.timeZoneLabel}
+              title={strings.app.timeZoneHelp}
+              value={timeZone}
+              onChange={(event) => changeTimeZone(event.target.value)}
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.6875rem',
+                color: 'var(--text-2)',
+                background: 'var(--surface-2)',
+                border: '1px solid var(--border-strong)',
+                borderRadius: 6,
+                padding: '3px 6px',
+                maxWidth: 180,
+              }}
+            >
+              {timeZones.map((zone) => (
+                <option key={zone} value={zone}>
+                  {zone}
+                </option>
+              ))}
+            </select>
+          </div>
           <span
             className="header-theme-label"
             style={{
@@ -268,9 +362,20 @@ export default function App() {
         <div className="app-content">
           <main className={`mnx-main${mounted ? ' is-mounted' : ''}`} key={page}>
             {page === 'home' ? (
-              <Home introSeen={introSeen} onDismissIntro={dismissIntro} />
+              <Home
+                layout={homeLayout}
+                onLayoutChange={updateHomeLayout}
+                storage={homeStore}
+                timeZone={timeZone}
+                introSeen={introSeen}
+                onDismissIntro={dismissIntro}
+              />
             ) : (
               <Judgments
+                layout={judgmentLayout}
+                onLayoutChange={updateJudgmentLayout}
+                storage={judgmentStore}
+                timeZone={timeZone}
                 rows={rows}
                 loading={loading}
                 error={error}

@@ -12,18 +12,24 @@
 用法：
     python phase0/timeline/agreement_kappa.py --a labels_g.json --b labels_h.json
     python phase0/timeline/agreement_kappa.py --a labels_g.json --b labels_h.json --fold-unsure --out agreement.md
+    python phase0/timeline/agreement_kappa.py --a labels_a.json --b labels_b.json --gate
 
-退出码：0 正常；2 有 ID 对不上（缺条 / 多条）。
+退出码：0 正常；2 有 ID 对不上（缺条 / 多条）或取值无法归一。
+加 --gate 时（G2-3 双标注门槛）：严格三态一致率 ≥ ROADMAP.md §2.2 第一关门槛 → 0（证据层），
+低于门槛 → 1（观察层）；门槛从 ROADMAP.md 读取，不在本脚本另存数值；--gate 不可与 --fold-unsure 同用。
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+ROADMAP = ROOT / "ROADMAP.md"
 sys.path.insert(0, str(HERE))
 
 from normalize_labels import ALLOWED, load_labels  # noqa: E402
@@ -142,13 +148,27 @@ def render_markdown(r: dict) -> str:
     return "\n".join(lines)
 
 
+def roadmap_agreement_threshold() -> float:
+    """门槛唯一 owner 是 ROADMAP.md §2.2 第一关；从文件现读，不在脚本里存第二份。"""
+    text = ROADMAP.read_text(encoding="utf-8")
+    match = re.search(r"一致率\s*\*\*≥\s*([0-9]+)%", text)
+    if not match:
+        raise ValueError("ROADMAP.md 中找不到「一致率 **≥ N%」门槛")
+    return int(match.group(1)) / 100.0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="两份标注的一致率与 Cohen's κ")
     ap.add_argument("--a", required=True, help="A 侧标注文件")
     ap.add_argument("--b", required=True, help="B 侧标注文件")
     ap.add_argument("--fold-unsure", action="store_true", help="把「说不清」折成「不是」再算（换了问题）")
+    ap.add_argument("--gate", action="store_true", help="按 ROADMAP.md §2.2 的严格三态一致率门槛判证据层/观察层")
     ap.add_argument("--out", default=None, help="输出 Markdown 路径；缺省打印到屏幕")
     args = ap.parse_args()
+
+    if args.gate and args.fold_unsure:
+        print("[agreement] --gate 只接受默认严格三态口径，不能与 --fold-unsure 同用", file=sys.stderr)
+        return 2
 
     result = compare(Path(args.a), Path(args.b), fold_unsure=args.fold_unsure)
     report = render_markdown(result)
@@ -173,6 +193,18 @@ def main() -> int:
         if result["missing_in_b"]:
             print(f"  - B 缺、A 有：{result['missing_in_b']}", file=sys.stderr)
         return 2
+    if args.gate:
+        try:
+            threshold = roadmap_agreement_threshold()
+        except (OSError, ValueError) as exc:
+            print(f"[agreement] 读取门槛失败：{exc}", file=sys.stderr)
+            return 2
+        layer = "证据层" if result["observed_agreement"] >= threshold else "观察层"
+        print(
+            f"[gate] 一致率={result['observed_agreement']:.4f} 门槛={threshold:.2f} "
+            f"κ={result['kappa']:.4f} → {layer}"
+        )
+        return 0 if result["observed_agreement"] >= threshold else 1
     return 0
 
 

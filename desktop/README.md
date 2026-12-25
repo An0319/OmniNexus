@@ -17,7 +17,7 @@
 
 另外两个现实约束，先写清楚：
 
-- **Python 路径是写死的**：`desktop/ui/src/lib/bridge.ts` 的 `PYTHON_PATH` 与 `desktop/src-tauri/src/main.rs` 的 `PYTHON_FALLBACK` 都是作者机器上的绝对路径。换机器必须把这两处改成你自己的 `python.exe`，否则界面只会报「Python 解释器不存在」。
+- **Python 解释器自动发现**：壳不写死任何绝对路径。顺序是「调用时传入 `pythonPath` → 环境变量 `MNX_PYTHON` → `PATH` 里的 `python.exe` → 常见安装目录（`%LOCALAPPDATA%\Programs\Python\Python3*`、`Program Files`、`Program Files (x86)`、系统盘根目录、Conda、`py` 启动器）」。每个候选都真起一次 `python -c` 探测，只认 Python 3；**不检查 `requests` 是否装好**。全找不到时报错会逐条列出检查过的位置，并给出两种手动指路方式。
 - **仓库根靠猜**：壳优先读环境变量 `MNX_REPO_ROOT`，否则从当前目录向上找 `phase0/timeline/timeline.py`。移动了这个目录结构就需要显式设置该变量。
 
 ## 现在能做什么
@@ -26,6 +26,7 @@
 - 结果按档展示：正常完成 / 真无数据 / 实体零命中 / 判不了 / 部分覆盖 / 失败 / 状态未知。**这七档不合并**，因为「没抓到」和「抓到了但认不出」是两件事。
 - 每条线索都带来源地址，点一下交给系统默认浏览器打开原文；打不开会如实报错，不假装成功。
 - 把一句话判断连同判据一起登记进「我的记录」，到期项可以一键核对。判据在登记时冻结，被拒不会留下半条。
+- 顶栏可切换界面时区（默认取系统时区）：只影响布局「最后保存」这类新建时间戳的显示与写入；已存布局按自带偏移原样读取，不改写。
 
 ## 现在不能做什么（别指望）
 
@@ -51,6 +52,61 @@ cargo run
 ```
 
 只想调界面布局时，可以 `cd desktop/ui && npm run dev` 在普通浏览器里看；此时**没有进程桥**，界面会显示「进程桥未接入」，这是预期行为，不是坏了。
+
+## 构建与启动记录（本机实跑）
+
+> 本节记本机实跑结果，对应验收清单的 D1「能在 PC 上启动的图形界面程序」。构建日志原文另存 `docs/桌面壳构建记录.md`，窗口截图是 `docs/桌面壳启动截图.png`；`docs/` 被 `.gitignore` 排除，**两者都不入库、外部不可核**，外部读者只能按上面的命令在自己机器上复跑。
+
+### 环境
+
+| 项 | 取值 | 来源 |
+|---|---|---|
+| Node.js | v24.14.1 | `node --version` |
+| npm | 11.11.0 | `npm --version` |
+| cargo / rustc | 1.99.1 / 1.99.1 | `cargo --version`、`rustc --version` |
+| WebView2 | 158.0.4370.61 | 本机注册表 `EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}` 的 `pv` |
+| 显示缩放 | 150% | 本机显示设置 |
+
+Node 版本满足 Vite 8 的要求（`^20.19.0 || >=22.12.0`）。
+
+### 命令与结果
+
+| 命令 | 工作目录 | 结果 |
+|---|---|---|
+| `npm run build` | `desktop/ui` | 退出码 0；`✓ 26 modules transformed`；`✓ built in 454ms`；产物在 `desktop/ui/dist/`：`index.html` 412 B、`index-*.css` 65770 B、`index-*.js` 280855 B |
+| `cargo build` | `desktop/src-tauri` | 退出码 0；全量构建耗时 2m54s；产物 `target\debug\mnx-shell.exe`，13,469,184 字节 |
+| `cargo run` | `desktop/src-tauri` | 打开窗口，标题「脉络 · 预注册验证流水线（F 桌面壳）」，尺寸按逻辑像素 1280×900 |
+
+窗口宽高写在 `desktop/src-tauri/tauri.conf.json` 的 `width`/`height`（1280/900），按逻辑像素解释。本机为 150% 缩放，屏幕上实际占 1920×1350 物理像素；**判据定为逻辑像素，不改 `tauri.conf.json`**，免得不同缩放的机器各写一套尺寸。
+
+截图 `docs/桌面壳启动截图.png` 为 1942×1406 像素（比窗口物理尺寸多出的部分是窗口边框与阴影），记录了窗口标题、左侧导航与「你想看什么？」页面。
+
+### 启动时会发生什么
+
+- 窗口打开后，界面挂载时会发一次**只读**的 `registry_list`，取「我的判断」里的记录列表：`desktop/ui/src/App.tsx` 的 `load()`（L101–L115，挂载副作用在 L117–L119）→ `desktop/ui/src/lib/bridge.ts` 的 `registryList`（L301–L309）→ `desktop/src-tauri/src/main.rs` 的 `registry_list`（L766–L782）。
+- 启动阶段不跑抓取、不跑判定，也不写账本。这条只读请求会先过 `main.rs` 的 `python_binary()`（L368–L407）：显式传入与 `MNX_PYTHON` 都不可用时按发现规则自动找解释器，一个都找不到才报「找不到可用的 Python 3 解释器」并列出检查过的位置；本机实测能自动找到 Python 3.12.10，所以打开界面不会被这一步挡住。
+- 解释器发现实现在 `main.rs` L189–L407：`probe_python()`（L205–L231）真起一次 `-c` 探测，`path_candidates()`（L234–L248）与 `install_dir_candidates()`（L259–L346）出候选，`python_missing_message()`（L352–L366）拼报错文案，`python_binary()`（L368–L407）按序定夺。`desktop/ui/src/lib/bridge.ts` 已无默认路径：`pythonPath` 传 `null` 表示交给壳。
+- 写死的解释器绝对路径在壳里已零处（D3-2 完成）。仓库内仍有一处解释器绝对路径是**历史记录**——`phase0/timeline/zh_fresh_20261130_rolling/manifest.json` L112 的 `sampling_command_actual`，记的是当时跑过的命令，壳不读它、改它也不改变壳的行为，**不归 D3-2**。
+
+### 边界
+
+- 截图与构建日志原文都在 `docs/` 下，已被 `.gitignore` 排除，**不入库**；本节不写具体时刻，产物与截图的修改时间只能按本机文件系统时间（客户端时间）引用，没有独立于本机的时刻记录，不据此宣称任何服务端时刻或「已冻结」。
+- 没有安装包：`tauri.conf.json` 的 `bundle.active` 为 `false`，启动仍要 `cargo run`；打包归 D3-1。
+- 解释器发现只核「文件在、跑得起来、是 Python 3」，不核 `requests` 是否装好；缺依赖时表现为脚本自身报 `ModuleNotFoundError`，桥原样回传 `stderr`，不改写、不替用户装包。发现结果不缓存，每次桥命令都重新走一遍（一条命令多起一次探测进程），换机后无需重启即可生效。
+- `npm install` 留下的 `desktop/ui/package-lock.json` 一行改动（补 `"license": "AGPL-3.0-only"`）仍在工作区，未提交。
+- 本轮未改 `chains/*.yaml` 的 `judgement`、`chains/project_budget.json`、`*.record.runs.jsonl`、`.github/workflows/test.yml`；未提交、未推送。
+
+### Python 解释器发现（D3-2 实跑）
+
+| 命令 | 工作目录 | 结果 |
+|---|---|---|
+| `cargo test` | `desktop/src-tauri` | 退出码 0；5 条测试全绿（含 1 条 Windows 专用） |
+| `cargo test -- --nocapture --test-threads=1` | `desktop/src-tauri` | 退出码 0；打印出常见安装目录里探测通过的 4 个解释器 |
+| `npm run build` | `desktop/ui` | 退出码 0；`✓ 29 modules transformed`、`✓ built in 699ms` |
+
+五条测试各管一件事：`probe_rejects_missing_file`（不存在的路径判「文件不存在」）、`missing_message_lists_places_and_manual_step`（报错逐条列位置并给出 `MNX_PYTHON` 与 `pythonPath` 两种指路）、`falls_back_when_explicit_path_is_missing`（**换机场景**：显式路径不存在时仍发现到可用解释器并探测通过）、`env_override_is_used`（`MNX_PYTHON` 指向的解释器被直接采用）、`install_dir_scan_finds_a_working_python`（PATH 里没有解释器时，常见安装目录兜住；本机列出 `Python314`、`Python313`、`Python312` 与 `Launcher\py.exe` 四个可用解释器）。
+
+没做到的一层：没有卸掉本机 Python 去真跑界面，「换机」是用不存在的显式路径模拟的；真机安装与启动验证归 D3-3。
 
 ## 目录
 

@@ -11,7 +11,7 @@
 
 用法：
     python -m omninexus.trace_check data/trace_sample.json [更多文件 ...]
-退出码：0 全过；1 有拒绝项；2 用法或读取失败。
+退出码：0 全过（含 -h/--help）；1 有拒绝项或读取失败；2 未给文件（用法错误）。
 """
 from __future__ import annotations
 

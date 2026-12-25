@@ -12,6 +12,8 @@ export const strings = {
     readExit: (code: string | number | null) => `读记录退出码 ${code}`,
     themeToDark: '切换到暗色',
     themeToLight: '切换到亮色',
+    timeZoneLabel: '时区',
+    timeZoneHelp: '只影响「最后保存」这类新建时间戳的显示与写入；已有记录按自带偏移原样读取，不改写。',
   },
   nav: {
     home: '看什么',
@@ -30,6 +32,55 @@ export const strings = {
   },
   disclaimer: {
     text: '只筛线索，不替你下结论。关机期间不会核验，开机补算；到期项会在打开时补核一次。',
+  },
+  /* 面板显示名：键是 panel 字符串（布局里的自由取值），未登记的面板直接显示原字符串。 */
+  panels: {
+    ask: '看什么',
+    crawlSettings: '抓取设置',
+    result: '结果',
+    resultDetail: '结果详情',
+    records: '我的判断',
+    recordForm: '记一条判断',
+    ledgerPath: '记录文件与技术信息',
+  },
+  /* 面板拼装：加块 / 换块 / 挪块的操作口径。 */
+  layout: {
+    canvasLabel: '面板拼装区',
+    edit: '布局',
+    done: '退出布局',
+    hint: '按住块左上角的 ⋮⋮ 拖动挪块；用下拉换块；× 删块。改完点「退出布局」。',
+    summary: (n: number) => `共 ${n} 块 · 只记格子，不记像素`,
+    savedAt: (rendered: string, writtenZone?: string) =>
+      writtenZone ? `最后保存：${rendered} · 写入时区 ${writtenZone}` : `最后保存：${rendered}`,
+    addLabel: '加块',
+    add: '加块',
+    drag: '按住拖动，挪这块',
+    swapLabel: '换成哪个面板',
+    remove: '删块',
+    collapse: '收起',
+    expand: '展开',
+    empty: '这份布局里一个块都没有；要放回来就点「布局」再「加块」。',
+    unknownPanel: (panel: string) => `没有这个面板：${panel}。块还在，壳不替你悄悄删掉。`,
+    issuesTitle: '这份布局现在有问题：',
+    issue: {
+      duplicateId: (id: string) => `块编号重复：${id}`,
+      overflow: (id: string, columns: string) => `${id} 的右边界越过网格（网格 ${columns} 列）`,
+      overlap: (a: string, b: string) => `${a} 与 ${b} 重叠`,
+      tooSmall: (id: string, size: string) => `${id} 小于该面板的最小尺寸（最小 ${size}）`,
+      unknownPanel: (id: string, panel: string) => `${id} 指向未实现的面板：${panel}`,
+    },
+    emptyResult: '还没有结果。先在「看什么」里发起一次查询。',
+    emptyDetail: '还没有结果，所以没有技术信息可看。',
+    /* 布局存到哪：D2-3 的落点，不写进仓库。只说落点，不说「已保存」——首次打开时目录里还没有文件。 */
+    store: {
+      appdata: '布局落点：本机应用数据目录，不进仓库',
+      local: '布局落点：浏览器缓存（清缓存即丢失）',
+      failed: (message: string) => `没存成：${message}`,
+    },
+    notes: {
+      home: '壳的默认布局；只记格子，不记像素',
+      judgments: '壳的默认布局；只记格子，不记像素',
+    },
   },
   common: {
     bridgeNoResult: '桌面壳没有返回结果。',
@@ -86,18 +137,14 @@ export const strings = {
     isEntity: '是一家公司 / 一只代号',
     startingCrawl: '正在启动抓取进程…',
     settings: {
-      summary: '更多设置（时间范围、消息源、每源上限）',
       maxPerSource: '每源上限',
       sources: '消息源',
       sourceHelp: '至少留一个源；参数会显式传给抓取脚本，壳不替它决定默认值。',
     },
   },
   result: {
-    sectionTitle: '结果',
-    actionHideDetail: '收起详情',
     quoted: (query: string) => `「${query}」`,
     sourceCount: (n: number) => `${n} 个消息源`,
-    detailSummary: '详情（技术信息）',
     failedToRun: '桌面壳没有返回结果，这次什么都没拿到。',
     blocked: (exit: string | number) =>
       `这次的内容不当结果展示。抓取进程退出码 ${exit}；技术原因在下面的详情里，不做推测。`,
@@ -148,8 +195,6 @@ export const strings = {
     verifyRunning: '正在核对…',
     verifyDue: (n: number) => `核对到期的 ${n} 条`,
     verifyNothingDue: '没有到期的',
-    formClose: '收起',
-    formOpen: '记一条新判断',
     readFailed: '读记录失败，界面不替你补一个空列表。',
     form: {
       claimLabel: '一句话判断',
@@ -178,7 +223,6 @@ export const strings = {
       notDue: '还没到期',
       pending: '还没核对',
     },
-    detailSummary: '详情（记录文件、技术信息）',
     ledgerLabel: '我的记录文件',
     ledgerHelp: (path: string) => `默认与 CLI 一致：${path}。改成别的文件只影响界面读取与写入目标。`,
     notice: {

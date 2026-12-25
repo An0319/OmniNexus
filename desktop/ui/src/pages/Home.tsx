@@ -15,6 +15,9 @@ import {
 } from '../lib/bridge'
 import { classifyTimeline, type TimelineClass } from '../lib/status-map'
 import { detectMode, modeLabel, type QueryMode } from '../lib/mode'
+import LayoutCanvas from '../layout/LayoutCanvas'
+import type { StoreState } from '../layout/store'
+import type { LayoutBlock, LayoutDoc, PanelMap } from '../layout/types'
 
 interface RunState {
   mode: QueryMode
@@ -28,16 +31,33 @@ interface BannerSpec {
   tags: string[]
 }
 
-export default function Home({
-  introSeen,
-  onDismissIntro,
-}: {
-  introSeen: boolean
-  onDismissIntro: () => void
-}) {
+/** 四个工作块共用的状态：拆块之后状态仍在页面这一层，块只是渲染入口。 */
+interface HomeModel {
+  query: string
+  askMode: boolean
+  setAskMode: (value: boolean) => void
+  changeQuery: (value: string) => void
+  start: string
+  end: string
+  setStart: (value: string) => void
+  setEnd: (value: string) => void
+  sources: string[]
+  toggleSource: (name: string) => void
+  maxPerSource: number
+  setMaxPerSource: (value: number) => void
+  running: boolean
+  log: { seq?: number; line: string }[]
+  run: RunState | null
+  detected: QueryMode | null
+  cls: TimelineClass | null
+  exitCode: number | null
+  submit: () => void
+  startRun: (mode: QueryMode) => void
+}
+
+function useHomeModel(): HomeModel {
   const [query, setQuery] = useState('')
   const [askMode, setAskMode] = useState(false)
-  const [settingsOpen, setSettingsOpen] = useState(false)
   const [end, setEnd] = useState(utcToday())
   const [start, setStart] = useState(() => shiftDays(utcToday(), -30))
   const [sources, setSources] = useState<string[]>(DEFAULTS.sources)
@@ -45,7 +65,6 @@ export default function Home({
   const [running, setRunning] = useState(false)
   const [log, setLog] = useState<{ seq?: number; line: string }[]>([])
   const [run, setRun] = useState<RunState | null>(null)
-  const [showDetail, setShowDetail] = useState(false)
 
   const detected = detectMode(query)
   const cls: TimelineClass | null = run && run.result.ok ? classifyTimeline(run.result.data?.eventsDoc) : null
@@ -55,6 +74,11 @@ export default function Home({
     setSources((prev) => (prev.includes(name) ? prev.filter((s) => s !== name) : [...prev, name]))
   }
 
+  function changeQuery(value: string) {
+    setQuery(value)
+    setAskMode(false)
+  }
+
   async function startRun(mode: QueryMode) {
     const text = query.trim()
     if (!text || running) return
@@ -62,7 +86,6 @@ export default function Home({
     setRunning(true)
     setLog([])
     setRun(null)
-    setShowDetail(false)
 
     const unsubscribe = onTimelineProgress((payload) => {
       if (payload.kind === 'line' && typeof payload.line === 'string') {
@@ -98,17 +121,93 @@ export default function Home({
     void startRun(mode)
   }
 
-  const banner = run && run.result.ok ? buildBanner(cls, exitCode) : null
+  return {
+    query,
+    askMode,
+    setAskMode,
+    changeQuery,
+    start,
+    end,
+    setStart,
+    setEnd,
+    sources,
+    toggleSource,
+    maxPerSource,
+    setMaxPerSource,
+    running,
+    log,
+    run,
+    detected,
+    cls,
+    exitCode,
+    submit,
+    startRun,
+  }
+}
 
-  const resultMeta = cls
-    ? [
-        run ? modeLabel(run.mode) : null,
-        cls.windowStart && cls.windowEnd ? `${cls.windowStart} → ${cls.windowEnd}` : null,
-        cls.requested.length ? strings.result.sourceCount(cls.requested.length) : null,
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    : ''
+/* 默认布局：块表见 docs/面板拼装口径.md 第 3 节；5 块固定框架不进布局。 */
+export function createHomeBlocks(): LayoutBlock[] {
+  return [
+    { id: 'ask', panel: 'ask', x: 0, y: 0, w: 6, h: 2 },
+    { id: 'crawl-settings', panel: 'crawl-settings', x: 6, y: 0, w: 6, h: 2, collapsed: true },
+    { id: 'result', panel: 'result', x: 0, y: 2, w: 12, h: 6 },
+    { id: 'result-detail', panel: 'result-detail', x: 0, y: 8, w: 12, h: 3, collapsed: true },
+  ]
+}
+
+function buildHomePanels(model: HomeModel): PanelMap {
+  return {
+    ask: {
+      label: strings.panels.ask,
+      minW: 3,
+      minH: 2,
+      defaultW: 6,
+      defaultH: 2,
+      render: () => <AskPanel model={model} />,
+    },
+    'crawl-settings': {
+      label: strings.panels.crawlSettings,
+      minW: 3,
+      minH: 2,
+      defaultW: 6,
+      defaultH: 2,
+      render: () => <CrawlSettingsPanel model={model} />,
+    },
+    result: {
+      label: strings.panels.result,
+      minW: 4,
+      minH: 3,
+      defaultW: 12,
+      defaultH: 6,
+      render: () => <ResultPanel model={model} />,
+    },
+    'result-detail': {
+      label: strings.panels.resultDetail,
+      minW: 4,
+      minH: 2,
+      defaultW: 12,
+      defaultH: 3,
+      render: () => <ResultDetailPanel model={model} />,
+    },
+  }
+}
+
+export default function Home({
+  layout,
+  onLayoutChange,
+  storage,
+  timeZone,
+  introSeen,
+  onDismissIntro,
+}: {
+  layout: LayoutDoc
+  onLayoutChange: (next: LayoutDoc) => void
+  storage: StoreState | null
+  timeZone: string
+  introSeen: boolean
+  onDismissIntro: () => void
+}) {
+  const model = useHomeModel()
 
   return (
     <>
@@ -120,7 +219,7 @@ export default function Home({
       </div>
 
       {!introSeen && (
-        <GlassCard accent style={{ marginBottom: 32 }}>
+        <GlassCard accent style={{ marginBottom: 24 }}>
           <div className="mnx-intro-copy">
             <p>
               <strong>{strings.home.intro.abilityTitle}</strong>
@@ -144,197 +243,225 @@ export default function Home({
         </GlassCard>
       )}
 
-      <GlassCard accent>
-        <label className="mnx-ask-label" htmlFor="mnx-ask">
-          {strings.home.askLabel}
-        </label>
-        <input
-          id="mnx-ask"
-          className="mnx-ask-input"
-          value={query}
-          placeholder={strings.home.placeholder}
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(e) => {
-            setQuery(e.target.value)
-            setAskMode(false)
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              submit()
-            }
-          }}
-        />
+      <LayoutCanvas
+        layout={layout}
+        panels={buildHomePanels(model)}
+        storage={storage}
+        timeZone={timeZone}
+        onChange={onLayoutChange}
+      />
+    </>
+  )
+}
 
-        <div className="mnx-examples">
-          <span>{strings.home.exampleLabel}</span>
-          {strings.home.examples.map((item) => (
-            <button
-              key={item.text}
-              type="button"
-              className="mnx-example"
-              title={strings.home.exampleTitle(item.hint)}
-              onClick={() => {
-                setQuery(item.text)
-                setAskMode(false)
-              }}
-            >
-              {item.text}
-            </button>
-          ))}
-        </div>
+/* ── 块 1：输入与发起 ───────────────────────────────────────── */
+function AskPanel({ model }: { model: HomeModel }) {
+  return (
+    <>
+      <label className="mnx-ask-label" htmlFor="mnx-ask">
+        {strings.home.askLabel}
+      </label>
+      <input
+        id="mnx-ask"
+        className="mnx-ask-input"
+        value={model.query}
+        placeholder={strings.home.placeholder}
+        autoComplete="off"
+        spellCheck={false}
+        onChange={(e) => model.changeQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            model.submit()
+          }
+        }}
+      />
 
-        <div className="mnx-ask-row">
-          <button type="button" className="mnx-btn is-primary" onClick={submit} disabled={running || !query.trim()}>
-            {running ? strings.home.starting : strings.home.start}
+      <div className="mnx-examples">
+        <span>{strings.home.exampleLabel}</span>
+        {strings.home.examples.map((item) => (
+          <button
+            key={item.text}
+            type="button"
+            className="mnx-example"
+            title={strings.home.exampleTitle(item.hint)}
+            onClick={() => model.changeQuery(item.text)}
+          >
+            {item.text}
           </button>
-          <span className="mnx-ask-hint">
-            {askMode
-              ? strings.home.confirmAsk
-              : detected
-                ? strings.home.willQuery(modeLabel(detected))
-                : strings.home.enterHint}
-          </span>
-        </div>
+        ))}
+      </div>
 
-        {askMode && (
-          <div className="mnx-ask-row" role="group" aria-label={strings.home.confirmGroupLabel}>
-            <span className="mnx-ask-hint">{strings.home.bothWork(query.trim())}</span>
-            <button type="button" className="mnx-btn" onClick={() => void startRun('topic')}>
-              {strings.home.isTopic}
-            </button>
-            <button type="button" className="mnx-btn" onClick={() => void startRun('entity')}>
-              {strings.home.isEntity}
-            </button>
-          </div>
-        )}
-
-        {running && (
-          <div className="mnx-ask-row">
-            <div className="mnx-progress-line">
-              <i />
-              <span>{log.length ? log[log.length - 1].line : strings.home.startingCrawl}</span>
-            </div>
-          </div>
-        )}
-
-        <details
-          className="mnx-disclosure"
-          open={settingsOpen}
-          onToggle={(e) => setSettingsOpen((e.currentTarget as HTMLDetailsElement).open)}
+      <div className="mnx-ask-row">
+        <button
+          type="button"
+          className="mnx-btn is-primary"
+          onClick={model.submit}
+          disabled={model.running || !model.query.trim()}
         >
-          <summary>{strings.home.settings.summary}</summary>
-          <div className="mnx-disclosure-body">
-            <div className="mnx-grid">
-              <div className="mnx-field">
-                <label htmlFor="mnx-start">{strings.common.startDate}</label>
-                <input id="mnx-start" value={start} onChange={(e) => setStart(e.target.value)} placeholder="YYYY-MM-DD" />
-              </div>
-              <div className="mnx-field">
-                <label htmlFor="mnx-end">{strings.common.endDate}</label>
-                <input id="mnx-end" value={end} onChange={(e) => setEnd(e.target.value)} placeholder="YYYY-MM-DD" />
-              </div>
-              <div className="mnx-field">
-                <label htmlFor="mnx-max">{strings.home.settings.maxPerSource}</label>
-                <input
-                  id="mnx-max"
-                  type="number"
-                  min={1}
-                  max={200}
-                  value={maxPerSource}
-                  onChange={(e) => setMaxPerSource(Number(e.target.value))}
-                />
-              </div>
-              <div className="mnx-field is-full">
-                <label>{strings.home.settings.sources}</label>
-                <div className="mnx-examples" style={{ marginTop: 0 }}>
-                  {DEFAULTS.sources.map((name) => {
-                    const on = sources.includes(name)
-                    return (
-                      <button
-                        key={name}
-                        type="button"
-                        className="mnx-example"
-                        aria-pressed={on}
-                        onClick={() => toggleSource(name)}
-                        style={
-                          on
-                            ? {
-                                color: 'var(--accent)',
-                                borderColor: 'var(--border-accent)',
-                                background: 'var(--accent-dim)',
-                              }
-                            : undefined
-                        }
-                      >
-                        {on ? '✓ ' : '＋ '}
-                        {SOURCE_LABELS[name] ?? name}
-                      </button>
-                    )
-                  })}
-                </div>
-                <div className="mnx-field-help">{strings.home.settings.sourceHelp}</div>
-              </div>
-            </div>
+          {model.running ? strings.home.starting : strings.home.start}
+        </button>
+        <span className="mnx-ask-hint">
+          {model.askMode
+            ? strings.home.confirmAsk
+            : model.detected
+              ? strings.home.willQuery(modeLabel(model.detected))
+              : strings.home.enterHint}
+        </span>
+      </div>
+
+      {model.askMode && (
+        <div className="mnx-ask-row" role="group" aria-label={strings.home.confirmGroupLabel}>
+          <span className="mnx-ask-hint">{strings.home.bothWork(model.query.trim())}</span>
+          <button type="button" className="mnx-btn" onClick={() => void model.startRun('topic')}>
+            {strings.home.isTopic}
+          </button>
+          <button type="button" className="mnx-btn" onClick={() => void model.startRun('entity')}>
+            {strings.home.isEntity}
+          </button>
+        </div>
+      )}
+
+      {model.running && (
+        <div className="mnx-ask-row">
+          <div className="mnx-progress-line">
+            <i />
+            <span>
+              {model.log.length ? model.log[model.log.length - 1].line : strings.home.startingCrawl}
+            </span>
           </div>
-        </details>
-      </GlassCard>
-
-      {run && (
-        <div className="mnx-section-gap-lg">
-          <SectionLabel index="02" title={strings.result.sectionTitle} />
-
-          {run.result.ok ? (
-            <>
-              {banner && (
-                <div style={{ marginBottom: 16 }}>
-                  <ResultBanner
-                    tone={banner.tone}
-                    title={banner.title}
-                    tags={banner.tags}
-                    actionLabel={
-                      showDetail ? strings.result.actionHideDetail : strings.common.actionShowDetail
-                    }
-                    onAction={() => setShowDetail((v) => !v)}
-                  />
-                </div>
-              )}
-              <GlassCard>
-                <div className="mnx-result-head">
-                  <div>
-                    <div className="mnx-result-title">{strings.result.quoted(run.query)}</div>
-                    <div className="mnx-result-meta">{resultMeta}</div>
-                  </div>
-                  {cls && <div className="mnx-result-meta">{cls.coverageText}</div>}
-                </div>
-
-                {cls && <ResultBody cls={cls} exitCode={exitCode} />}
-
-                <details className="mnx-disclosure" open={showDetail}>
-                  <summary>{strings.result.detailSummary}</summary>
-                  <div className="mnx-disclosure-body">
-                    <DetailBlock run={run} cls={cls} exitCode={exitCode} log={log} />
-                  </div>
-                </details>
-              </GlassCard>
-            </>
-          ) : (
-            <>
-              <ResultBanner
-                tone="neg"
-                title={run.result.message ?? strings.result.failedToRun}
-                tags={run.result.code ? [run.result.code] : []}
-              />
-              <GlassCard style={{ marginTop: 16 }}>
-                <DetailBlock run={run} cls={null} exitCode={exitCode} log={log} />
-              </GlassCard>
-            </>
-          )}
         </div>
       )}
     </>
   )
+}
+
+/* ── 块 2：抓取设置 ─────────────────────────────────────────── */
+function CrawlSettingsPanel({ model }: { model: HomeModel }) {
+  return (
+    <div className="mnx-grid">
+      <div className="mnx-field">
+        <label htmlFor="mnx-start">{strings.common.startDate}</label>
+        <input
+          id="mnx-start"
+          value={model.start}
+          onChange={(e) => model.setStart(e.target.value)}
+          placeholder="YYYY-MM-DD"
+        />
+      </div>
+      <div className="mnx-field">
+        <label htmlFor="mnx-end">{strings.common.endDate}</label>
+        <input id="mnx-end" value={model.end} onChange={(e) => model.setEnd(e.target.value)} placeholder="YYYY-MM-DD" />
+      </div>
+      <div className="mnx-field">
+        <label htmlFor="mnx-max">{strings.home.settings.maxPerSource}</label>
+        <input
+          id="mnx-max"
+          type="number"
+          min={1}
+          max={200}
+          value={model.maxPerSource}
+          onChange={(e) => model.setMaxPerSource(Number(e.target.value))}
+        />
+      </div>
+      <div className="mnx-field is-full">
+        <label>{strings.home.settings.sources}</label>
+        <div className="mnx-examples" style={{ marginTop: 0 }}>
+          {DEFAULTS.sources.map((name) => {
+            const on = model.sources.includes(name)
+            return (
+              <button
+                key={name}
+                type="button"
+                className="mnx-example"
+                aria-pressed={on}
+                onClick={() => model.toggleSource(name)}
+                style={
+                  on
+                    ? {
+                        color: 'var(--accent)',
+                        borderColor: 'var(--border-accent)',
+                        background: 'var(--accent-dim)',
+                      }
+                    : undefined
+                }
+              >
+                {on ? '✓ ' : '＋ '}
+                {SOURCE_LABELS[name] ?? name}
+              </button>
+            )
+          })}
+        </div>
+        <div className="mnx-field-help">{strings.home.settings.sourceHelp}</div>
+      </div>
+    </div>
+  )
+}
+
+/* ── 块 3：结果 ─────────────────────────────────────────────── */
+function ResultPanel({ model }: { model: HomeModel }) {
+  const { run, cls, exitCode } = model
+  if (!run) {
+    return (
+      <div className="mnx-neutral-note">
+        <i>·</i>
+        <span>{strings.layout.emptyResult}</span>
+      </div>
+    )
+  }
+
+  if (!run.result.ok) {
+    return (
+      <ResultBanner
+        tone="neg"
+        title={run.result.message ?? strings.result.failedToRun}
+        tags={run.result.code ? [run.result.code] : []}
+      />
+    )
+  }
+
+  const banner = buildBanner(cls, exitCode)
+  const resultMeta = cls
+    ? [
+        modeLabel(run.mode),
+        cls.windowStart && cls.windowEnd ? `${cls.windowStart} → ${cls.windowEnd}` : null,
+        cls.requested.length ? strings.result.sourceCount(cls.requested.length) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : ''
+
+  return (
+    <>
+      {banner && (
+        <div style={{ marginBottom: 16 }}>
+          <ResultBanner tone={banner.tone} title={banner.title} tags={banner.tags} />
+        </div>
+      )}
+      <div className="mnx-result-head">
+        <div>
+          <div className="mnx-result-title">{strings.result.quoted(run.query)}</div>
+          <div className="mnx-result-meta">{resultMeta}</div>
+        </div>
+        {cls && <div className="mnx-result-meta">{cls.coverageText}</div>}
+      </div>
+
+      {cls && <ResultBody cls={cls} exitCode={exitCode} />}
+    </>
+  )
+}
+
+/* ── 块 4：结果详情 ─────────────────────────────────────────── */
+function ResultDetailPanel({ model }: { model: HomeModel }) {
+  if (!model.run) {
+    return (
+      <div className="mnx-neutral-note">
+        <i>·</i>
+        <span>{strings.layout.emptyDetail}</span>
+      </div>
+    )
+  }
+  return <DetailBlock run={model.run} cls={model.cls} exitCode={model.exitCode} log={model.log} />
 }
 
 /* ── 结果正文：只在这里决定「什么能读、什么不能读」 ─────────── */
@@ -443,7 +570,7 @@ function EventRow({ event }: { event: TimelineEvent }) {
   )
 }
 
-/* ── 详情：排障用，默认合上 ──────────────────────────────────── */
+/* ── 详情：排障用，默认由块自身收起 ──────────────────────────── */
 function DetailBlock({
   run,
   cls,
