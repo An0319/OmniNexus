@@ -1,12 +1,12 @@
 {
   "degraded_bootstrapped_from_history": 60,
-  "degraded_days": 87,
-  "degraded_last_date": "2026-12-25",
+  "degraded_days": 88,
+  "degraded_last_date": "2026-12-26",
   "degraded_since": "2026-09-28",
   "last_alert_bucket": 2,
-  "last_streak_seen": 20,
-  "last_checked_utc": "2026-12-25T18:57:05Z",
-  "last_checked_date": "2026-12-25",
+  "last_streak_seen": 21,
+  "last_checked_utc": "2026-12-26T06:33:57Z",
+  "last_checked_date": "2026-12-26",
   "sector_chains": [
     "chain01",
     "chain10"
