@@ -108,7 +108,7 @@ arguably、tends。
 
 | 时刻 | 来源 | 说明 |
 |---|---|---|
-| 写入时刻 | 命令行 `--at` | 必填。脚本不读系统时钟；缺失即报错退出。 |
+| 写入时刻 | 命令行 `--at` | 必填。脚本不读系统时钟；缺失即报错退出。落账前统一归一为 UTC（`Z` 结尾），带偏移的输入换算后写入。 |
 | 申报时刻 | 请求里的 `registered_at` | 这条预测「声称」是什么时候写下的。 |
 | 到期日 | `expires_on` | `YYYY-MM-DD`；核验在 `expires_on + settlement_lag_days` 之后才允许。 |
 | 抓取时刻 | 账本指纹里的 `fetched_at_utc` | 取自当次 `--at`，不用系统时钟。 |
@@ -142,6 +142,7 @@ arguably、tends。
 
 规则：`undetermined` 不是「倾向于不成立」。它不参与命中率计算，也不允许在报告里折算成 `miss`。
 只有 `undetermined` 允许补跑一次；补跑记录带 `supersedes` 与 `retry_of_undetermined`。
+补跑一次后仍为 `undetermined` 的，再次核验会被拒绝（`RetryLimitExceeded`，`verify_all` 报状态 `retry_limit`），账本不再增长。
 `hit` / `miss` 一旦落账即冻结，重跑会被拒绝——否则就成了「重复跑到命中」。
 
 ---

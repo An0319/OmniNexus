@@ -15,6 +15,8 @@ import urllib.request
 
 import pandas as pd
 
+import timeutil as T
+
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 YAHOO_URL = ("https://query1.finance.yahoo.com/v8/finance/chart/{sym}"
              "?period1={p1}&period2={p2}&interval=1d&events=div%7Csplit"
@@ -122,7 +124,7 @@ def probe(provider: str, series_id: str, field: str, at: str) -> tuple[pd.Series
         "id": series_id,
         "field": field,
         "url": _url(provider, series_id, at),
-        "fetched_at_utc": at,
+        "fetched_at_utc": T.format_utc(at),
         "sha256": digest,
         "rows": int(len(series)),
         "first": str(series.index.min().date()),

@@ -13,6 +13,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import timeutil as T
+
 DEFAULT_LEDGER = Path(__file__).resolve().parent / "registry.ledger.jsonl"
 
 
@@ -58,7 +60,7 @@ def tail_parseable(path: Path) -> bool:
 
 
 def append(path: Path | str, record: dict, *, at: str) -> dict:
-    """追加一条记录。``at`` 必填且必须来自调用方。
+    """追加一条记录。``at`` 必填、必须来自调用方，落账前统一归一为 UTC（``Z`` 结尾）。
 
     返回落账后的完整记录（含 ``at`` 与 ``prev_record_sha256``）。
     """
@@ -70,6 +72,8 @@ def append(path: Path | str, record: dict, *, at: str) -> dict:
     if "prev_record_sha256" in record:
         raise LedgerError("PREV_IN_PAYLOAD", "prev_record_sha256 由账本层写入，调用方不得预置")
 
+    utc_at = T.format_utc(at)
+
     if path.exists():
         if not tail_parseable(path):
             raise LedgerError("LEDGER_TAIL_BAD", f"{path} 尾部不是合法 JSON，拒绝继续追加")
@@ -78,7 +82,7 @@ def append(path: Path | str, record: dict, *, at: str) -> dict:
         path.parent.mkdir(parents=True, exist_ok=True)
         prev = None
 
-    full = {"at": at, **record, "prev_record_sha256": prev}
+    full = {"at": utc_at, **record, "prev_record_sha256": prev}
     line = json.dumps(full, ensure_ascii=False)
     with path.open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(line + "\n")

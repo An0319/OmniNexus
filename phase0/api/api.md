@@ -615,8 +615,8 @@ $ … chain-check
 |---|---|---|---|
 | ① | timeline **没有库级 API**：`run(args: Namespace) -> int`，返回退出码，结果只能读文件；`args.sources` / `args.out_dir` 为 `None` 时直接崩 | 调用方必须伪造 `argparse.Namespace` 8 个字段并知道 CLI 的默认值逻辑；壳层容易被"函数返回 0 = 成功"骗到 | 加一层 `run_topic(topic, start, end, sources=None) -> (meta, events, rejects)` 薄包装，内部仍调 `run()` |
 | ② | registry 把"无数据 / 不可达 / 判不了"**统一收敛到 `undetermined`** | 壳层必须自己维护 `reason_code` 分桶表，否则界面上三种完全不同的事会显示成同一句"无法判定" | 在 `evaluate.py` 输出里加 `reason_class: "no_data"\|"unreachable"\|"undefined"`（不新增状态，只加分类字段） |
-| ③ | `syntax.md §五` 写"`undetermined` 允许补跑**一次**"，但 `ops.verify_one` 只拦 `hit`/`miss`，对 `undetermined` **可无限次补跑** | 文档的"一次"是纪律承诺，代码没兑现；下游可能据此假设"最多两条记录" | 在 `verify_one` 里查 `retry_of_undetermined` 是否已存在，存在即拒；或把文档改成"可多次补跑，每次带 supersedes" |
-| ④ | 账本 `at` 字段**原样写入**，不归一 UTC（`2026-11-07T23:40:00+09:00` 实测可跑通并落账） | 账本上看到的时刻与判定用的 UTC 日期字面不一致；哈希链锁的是非归一字符串 | `ledger.append` 里对 `at` 做 `parse_iso_utc(at).isoformat()` 归一后再写；或在 `timeutil` 拒收非 `Z` 结尾 |
+| ③ | **已修**：`ops.verify_one` 在 `undetermined` 已补跑一次后再次核验会抛 `RetryLimitExceeded`（不落账）；`verify_all` 对该条报状态 `retry_limit` | 不适用（`syntax.md §五`「补跑一次」的承诺已由代码兑现） | 已落地：`phase0/registry/ops.py` 的 `verify_one` / `verify_all`，`syntax.md §五` 同步写明拒绝行为 |
+| ④ | **已修**：账本 `at` 落账前统一归一为 UTC（`Z` 结尾），`2026-11-07T23:40:00+09:00` 落账为 `2026-11-07T14:40:00Z`；`registered_at` 与指纹 `fetched_at_utc` 同步归一 | 不适用（同一账本不再混写偏移与 `Z` 两种形态） | 已落地：`phase0/registry/ledger.py` 的 `append` 调 `timeutil.format_utc`，`ops.py` / `sources.py` 与 `cli.py` 输出同步归一 |
 | ⑤ | timeline 的 `--entity` 模式默认源是 `yahoo_finance,google_news,cnbc`，对不存在的标的**静默返回 0 条**（实测 `NOTAREALTICKER123` → 0 条、无 error） | 与"这个标的没新闻"无法区分；下游会误判为"该主体无事件" | 参考 §5.0-A 的思路：把"查询词毫无命中"与"源正常但无匹配"分开标注 |
 | ⑥ | `sources.py` `TIMEOUT=90`、**无重试**、无退避 | 单条核验最坏要等 90 s×条数；批量 `verify_all` 在源半死时会长时间卡住 | 加 `retries=1` + 指数退避，或把 timeout 收到 15–20 s 并按条计失败 |
 

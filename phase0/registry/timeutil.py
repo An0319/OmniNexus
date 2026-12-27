@@ -21,5 +21,10 @@ def parse_iso_utc(text: str) -> datetime:
     return stamp.astimezone(timezone.utc)
 
 
+def format_utc(text: str) -> str:
+    """把带时区的 ISO-8601 时刻归一为 UTC、以 ``Z`` 结尾的规范串。"""
+    return parse_iso_utc(text).isoformat().replace("+00:00", "Z")
+
+
 def utc_date(text: str) -> date:
     return parse_iso_utc(text).date()

@@ -111,8 +111,7 @@ def main() -> int:
     except (AttributeError, ValueError):
         pass
 
-    at = args.at
-    T.parse_iso_utc(at)
+    at = T.format_utc(args.at)
     if BACKFILL_LEDGER.exists():
         if not args.reset:
             print(f"{BACKFILL_LEDGER} 已存在；确认要重建请加 --reset", file=sys.stderr)

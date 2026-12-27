@@ -59,15 +59,16 @@ def cmd_register(args) -> int:
 
 def cmd_verify(args) -> int:
     try:
-        results = O.verify_all(args.at, args.ledger, only_id=args.id)
-    except (O.RegistrationRejected, T.TimeFormatError, L.LedgerError,
-            C.CriterionError, S.SourceUnavailable) as exc:
+        at_utc = T.format_utc(args.at)
+        results = O.verify_all(at_utc, args.ledger, only_id=args.id)
+    except (O.RegistrationRejected, O.RetryLimitExceeded, T.TimeFormatError,
+            L.LedgerError, C.CriterionError, S.SourceUnavailable) as exc:
         code = getattr(exc, "code", type(exc).__name__)
         return _fail(code, getattr(exc, "message", str(exc)))
     counts: dict[str, int] = {}
     for row in results:
         counts[row["status"]] = counts.get(row["status"], 0) + 1
-    print(json.dumps({"at": args.at, "counts": counts, "results": results},
+    print(json.dumps({"at": at_utc, "counts": counts, "results": results},
                      ensure_ascii=False, indent=2))
     return 0
 

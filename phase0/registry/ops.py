@@ -39,6 +39,12 @@ class FrozenVerdict(RuntimeError):
         self.message = message
 
 
+class RetryLimitExceeded(RuntimeError):
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.message = message
+
+
 def _provenance(payload: dict) -> dict:
     raw = payload.get("provenance")
     if raw is None:
@@ -60,7 +66,7 @@ def build_registration(payload: dict, at: str, ledger_path) -> dict:
     """校验一条注册请求并落账，返回账本记录。不写系统时间。"""
     if not isinstance(payload, dict):
         raise RegistrationRejected("PAYLOAD_INVALID", "注册请求必须是 JSON 对象")
-    T.parse_iso_utc(at)  # 写入时刻不合法直接拒绝
+    at_utc = T.format_utc(at)  # 写入时刻不合法直接拒绝，合法则归一 UTC
     unknown = sorted(set(payload) - set(ALLOWED_PAYLOAD))
     if unknown:
         raise RegistrationRejected("UNKNOWN_FIELD", f"注册请求含未知字段 {unknown}")
@@ -80,7 +86,7 @@ def build_registration(payload: dict, at: str, ledger_path) -> dict:
     C.lint_claim(payload["claim"])
     criterion = C.validate(payload["criterion"])  # 结构化判据：不合规即拒
 
-    registered_at = payload["registered_at"]
+    registered_at = T.format_utc(payload["registered_at"])
     registered_date = T.utc_date(registered_at)
     expires_text = payload["expires_on"]
     if not isinstance(expires_text, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", expires_text):
@@ -99,7 +105,7 @@ def build_registration(payload: dict, at: str, ledger_path) -> dict:
                                    f"判据窗口末 {window_end} 超出到期日 {expires}")
 
     provenance = _provenance(payload)
-    write_date = T.utc_date(at)
+    write_date = T.utc_date(at_utc)
     if write_date < registered_date:
         raise RegistrationRejected("WRITE_BEFORE_REGISTRATION",
                                    f"写入时刻 {write_date} 早于申报的注册时刻 {registered_date}")
@@ -111,7 +117,7 @@ def build_registration(payload: dict, at: str, ledger_path) -> dict:
 
     src = criterion["source"]
     try:
-        _, fingerprint = S.probe(src["provider"], src["id"], src["field"], at)
+        _, fingerprint = S.probe(src["provider"], src["id"], src["field"], at_utc)
     except S.SourceUnavailable as exc:
         raise RegistrationRejected(
             exc.code, f"数据源当下取不到，拒绝注册：{exc.detail}") from exc
@@ -128,7 +134,7 @@ def build_registration(payload: dict, at: str, ledger_path) -> dict:
         "source_probe": fingerprint,
         "provenance": provenance,
     }
-    return L.append(ledger_path, record, at=at)
+    return L.append(ledger_path, record, at=at_utc)
 
 
 def _check_criterion_unchanged(reg: dict) -> None:
@@ -138,23 +144,32 @@ def _check_criterion_unchanged(reg: dict) -> None:
 
 
 def verify_one(reg: dict, at: str, ledger_path, entries: list[dict] | None = None) -> dict:
-    """核验一条注册。命中/未命中已存在则抛 ``FrozenVerdict``；未到期抛 ``E.NotDue``。"""
+    """核验一条注册。命中/未命中已存在则抛 ``FrozenVerdict``；未到期抛 ``E.NotDue``；
+    ``undetermined`` 已补跑过一次仍无法判定时抛 ``RetryLimitExceeded``。"""
+    at_utc = T.format_utc(at)
     _check_criterion_unchanged(reg)
     entries = entries if entries is not None else L.read_entries(ledger_path)
     previous = R.latest_verdicts(entries).get(reg["id"])
     if previous and previous["verdict"] in (E.HIT, E.MISS):
         raise FrozenVerdict(
             f"{reg['id']} 已于 {previous['at']} 判定为 {previous['verdict']}，不允许重跑")
-    record = E.evaluate(reg, at)
+    if previous and previous["verdict"] == E.UNDETERMINED:
+        seen = sum(1 for e in entries
+                   if e.get("kind") == "verdict" and e.get("id") == reg["id"]
+                   and e.get("verdict") == E.UNDETERMINED)
+        if seen >= 2:
+            raise RetryLimitExceeded(
+                f"{reg['id']} 已补跑过一次 undetermined（判定记录 {seen} 条），不允许再补跑")
+    record = E.evaluate(reg, at_utc)
     if previous:
         record["supersedes"] = previous["at"]
         record["retry_of_undetermined"] = True
-    return L.append(ledger_path, record, at=at)
+    return L.append(ledger_path, record, at=at_utc)
 
 
 def verify_all(at: str, ledger_path, only_id: str | None = None) -> list[dict]:
     """核验全部到期事件，返回逐条状态。"""
-    T.parse_iso_utc(at)
+    at_utc = T.format_utc(at)
     entries = L.read_entries(ledger_path)
     registrations = [e for e in entries if e.get("kind") == "registration"]
     if only_id is not None and not any(r["id"] == only_id for r in registrations):
@@ -170,10 +185,16 @@ def verify_all(at: str, ledger_path, only_id: str | None = None) -> list[dict]:
                             "verdict": previous["verdict"], "reason_code": None})
             continue
         try:
-            record = verify_one(reg, at, ledger_path, entries)
+            record = verify_one(reg, at_utc, ledger_path, entries)
         except E.NotDue as exc:
             results.append({"id": reg["id"], "status": "not_due", "verdict": None,
                             "reason_code": None, "detail": exc.message})
+            continue
+        except RetryLimitExceeded as exc:
+            results.append({"id": reg["id"], "status": "retry_limit",
+                            "verdict": previous["verdict"] if previous else None,
+                            "reason_code": previous.get("reason_code") if previous else None,
+                            "detail": exc.message})
             continue
         entries.append(record)
         results.append({"id": reg["id"], "status": record["verdict"],
