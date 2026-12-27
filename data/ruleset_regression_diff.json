@@ -292,6 +292,58 @@
         "changed_ids": []
       },
       "changes": []
+    },
+    {
+      "id": "REV-2026-12-27-zh-ruleset-literals",
+      "ruling_date": "2026-12-27",
+      "commit": "443d07f109ae6361d19f5086ddf8435691f38762",
+      "commit_object_time": "2026-12-27T22:12:10+09:00",
+      "summary_note": "判据字面量从引擎迁入规则集（schema 新增字段）；rules_v2-zh.8 判定行为零变化；本次仅补登记 92 条语料复算差异",
+      "before": {
+        "commit": "0bb1c87a81e3ee585c14844b7805eb828f1fb6b8",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "4c3b42f88b94d59a63e5768227e38ece58b790f43b5c87ac23cb5f2698051c1e",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "9ed6fc818ae8c5e1f76d1d6dc41e6e15b870a5bf8a1f6a10db8565782503cd44"
+      },
+      "after": {
+        "commit": "443d07f109ae6361d19f5086ddf8435691f38762",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "78a1899633b8e29ab366c7ab8a65c67b00f15e2c0277212fd59de95a16d9ecb7",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "9ed6fc818ae8c5e1f76d1d6dc41e6e15b870a5bf8a1f6a10db8565782503cd44"
+      },
+      "engine": {
+        "path": "phase0/timeline/timeline.py",
+        "sha256_before": "8e7e989579f9b98be6c8e44878b57d0100324b8d3205d828948e2414c0a9dd4f",
+        "sha256_after": "0ac557a203a1cccda9d3b7d2c7ea060f886a18b9064b7fd5df0c0e19ff31c87d"
+      },
+      "engine_changed": true,
+      "corpus": {
+        "commit": "e4b516be113c3af80e9eb84abb583033ef20fa83",
+        "path": "phase0/timeline/zh_fresh_20261129/items.json",
+        "sha256": "264dbdc147a03edb2dfa7e9f591bf4c8119dacd5f2b3e91c9f81741301680892",
+        "count": 92,
+        "window_start": "2020-01-01",
+        "window_end": "2026-12-31",
+        "usage_note": "旧批次，冻结已失效（ERR-085）；只作只读观察语料，不作验证证据"
+      },
+      "attempts": {
+        "this_registration": 0,
+        "note": "补登记 443d07f 重构（规则集判据字面量迁入规则集、引擎同步改），只登记与复算，不调用 run_chain、不消耗尝试额度"
+      },
+      "summary": {
+        "total": 92,
+        "changed": 0,
+        "unchanged": 92,
+        "emitted_before": 23,
+        "emitted_after": 23,
+        "emitted_flipped": 0,
+        "changed_ids": []
+      },
+      "changes": []
     }
   ]
 }
