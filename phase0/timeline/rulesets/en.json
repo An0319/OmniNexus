@@ -117,5 +117,25 @@
     "unparsed_action": "unparsed_action",
     "unparsed_subject": "unparsed_subject",
     "not_an_event": "not_an_event"
+  },
+  "samples": {
+    "positive": [
+      {"text": "Roswell Park, Generate Biomedicines Launch Exclusive Clinical Trial of ‘Armored’ CAR T Therapy for Ovarian Cancer", "ref": "phase0/timeline/benchmark_items.json dev/B01（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json dev.items.B01；判据 event_definition.md §2 S/A", "expect": {"is_event": true, "action": "trial_start", "subject": "Roswell Park"}},
+      {"text": "Breakthrough PTSD treatment achieves 68% remission rate in clinical trial", "ref": "phase0/timeline/benchmark_items.json dev/B08（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json dev.items.B08；判据 event_definition.md §2 A", "expect": {"is_event": true, "action": "trial_result", "subject": "Breakthrough PTSD treatment"}},
+      {"text": "Boehringer, Microsoft team up to explore digital patient twins for clinical trials", "ref": "phase0/timeline/benchmark_items.json dev/B10（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json dev.items.B10；判据 event_definition.md §2 A", "expect": {"is_event": true, "action": "partnership", "subject": "Boehringer"}},
+      {"text": "After two deaths in autoimmune cell therapy trial, Artiva is shutting down", "ref": "phase0/timeline/benchmark_items.json dev/B11（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json dev.items.B11；判据 event_definition.md §2 A", "expect": {"is_event": true, "action": "halt", "subject": "Artiva"}},
+      {"text": "Rescue treatment for medium vessel occlusion by intra-arterial tenecteplase: the RESCUE-TNK randomized clinical trial", "ref": "phase0/timeline/benchmark_items.json dev/B21（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json dev.items.B21；判据 event_definition.md §4 论文题（有载体线索）", "expect": {"is_event": true, "action": "publication", "subject": "Rescue treatment"}},
+      {"text": "Science 37 Named 2026 “BioTechnology Innovation of the Year” for its Direct-to-Patient Clinical Trial Delivery Model", "ref": "phase0/timeline/benchmark_items.json dev/B24（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json dev.items.B24；判据 event_definition.md §2 A", "expect": {"is_event": true, "action": "personnel", "subject": "Science 37 Named 2026 “BioTechnology Innovation of the Year”"}},
+      {"text": "BriaCell Therapeutics Stock Pops 12% on FDA Clearance for New Prostate Cancer Trial", "ref": "phase0/timeline/benchmark_items_test.json test/B22（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json test.items.B22；判据 event_definition.md §2 A", "expect": {"is_event": true, "action": "approval", "subject": "BriaCell Therapeutics Stock Pops 12%"}},
+      {"text": "Decline in commercial clinical trial recruitment selling patients short, says ABPI", "ref": "phase0/timeline/benchmark_items_def.json def/B07（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json def.items.B07；判据 event_definition.md §2 A", "expect": {"is_event": true, "action": "rejection", "subject": "Decline"}}
+    ],
+    "negative": [
+      {"text": "Can Real-Time Clinical Trial Data Accelerate Oversight Without Compromising Evidence?", "ref": "phase0/timeline/benchmark_items.json dev/B17（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json dev.items.B17；判据 event_definition.md §2 N（提问）；规则 en.json filters title_suffix", "expect": {"is_event": false, "code": "not_an_event"}},
+      {"text": "Guest Commentary: Florida’s healthier future starts with clinical trials", "ref": "phase0/timeline/benchmark_items.json dev/B22（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json dev.items.B22；判据 event_definition.md §2 N（观点）；规则 en.json filters title_prefix", "expect": {"is_event": false, "code": "not_an_event"}},
+      {"text": "You want to join a clinical trial. Here’s what to know about the hurdles.", "ref": "phase0/timeline/benchmark_items_test.json test/B24（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json test.items.B24；判据 event_definition.md §2 N（科普）；规则 en.json filters title_prefix", "expect": {"is_event": false, "code": "not_an_event"}},
+      {"text": "Analysis of phase II and phase III clinical trial terminations from 2013 to 2023", "ref": "phase0/timeline/benchmark_items_def.json def/B12（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json def.items.B12；判据 event_definition.md §2 N（分析）；规则 en.json filters title_prefix", "expect": {"is_event": false, "code": "not_an_event"}},
+      {"text": "Industry-Sponsored Clinical Trial Accruals Report Update", "ref": "phase0/timeline/benchmark_items.json dev/B02（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json dev.items.B02；判据 event_definition.md §3 第 3 步（无动作且无载体）；规则 en.json action_patterns", "expect": {"is_event": false, "code": "unparsed_action"}},
+      {"text": "The 83% problem: Why clinical trials fail the Global South and how we can close the equity gap", "ref": "phase0/timeline/benchmark_items.json dev/B05（标题原文）；基线条目 tests/fixtures/timeline_en_baseline.json dev.items.B05；判据 event_definition.md §2 S（主体可指认）；规则 en.json subject.article_strip + gates.subject_first_char", "expect": {"is_event": false, "code": "unparsed_subject"}}
+    ]
   }
 }
