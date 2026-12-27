@@ -783,6 +783,78 @@ def fetch_cninfo(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -
     return out
 
 
+def fetch_bse(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
+    """北交所公告列表：JSONP，公开接口，无需登录（2026-12-28 实测）。
+
+    - 响应主体为 `null([...])`，取 `[0].listInfo.content`；
+    - 服务端 pageSize 上限 20（传 30/50/100 也只回 20），多取按页翻；
+    - `startTime`/`endTime`（yyyy-mm-dd，含端点）是服务端时间窗过滤；
+    - `searchkey` 被服务端忽略，沿用快讯源的本地粗筛；
+    - `publishDate` 为北京日历日，直接作 `date`；`pubDate.time` 是同日 00:00 +08:00
+      对应的 UTC（前一日 16:00Z），用它会把日期整体提前一天；
+    - `destFilePath` 是相对路径，需拼 `https://www.bse.cn` 前缀。
+    """
+    headers = {"User-Agent": UA, "Referer": "https://www.bse.cn/"}
+    page_size = min(limit, 20)
+    max_pages = max(1, (limit + page_size - 1) // page_size)
+    rows: list[dict] = []
+    for page in range(max_pages):
+        resp = requests.post(
+            "https://www.bse.cn/disclosureInfoController/infoResult.do",
+            data={
+                "page": page,
+                "companyCd": "",
+                "disclosureType": 5,
+                "pageSize": page_size,
+                "isNew": 1,
+                "startTime": start.isoformat(),
+                "endTime": end.isoformat(),
+            },
+            headers=headers,
+            timeout=TIMEOUT,
+        )
+        resp.raise_for_status()
+        text = resp.text.strip()
+        if text.startswith("null(") and text.endswith(")"):
+            text = text[5:-1]
+        payload = json.loads(text)
+        content = (((payload or [{}])[0]).get("listInfo") or {}).get("content") or []
+        if not content:
+            break
+        rows.extend(content[: limit - len(rows)])
+        if len(rows) >= limit:
+            break
+    out = []
+    for a in rows:
+        title = clean(a.get("disclosureTitle") or "")
+        if not title or not _match_query(query, title):
+            continue
+        sec = clean(a.get("companyName") or "")
+        path = (a.get("destFilePath") or "").strip()
+        if path:
+            link = path if path.startswith(("http://", "https://")) else f"https://www.bse.cn/{path.lstrip('/')}"
+        else:
+            link = ""
+        date = a.get("publishDate") or _epoch((a.get("pubDate") or {}).get("time"), "ms")
+        out.append(
+            {
+                "source_id": "bse",
+                "title": title,
+                "link": link,
+                "url_kind": "official",
+                "date": date,
+                "excerpt": title,
+                "excerpt_kind": None,
+                "source_name": "北京证券交易所",
+                "fetched_at_utc": now_utc(),
+                "subject_hint": sec or None,
+                "action_hint": None,
+                "object": title,
+            }
+        )
+    return out
+
+
 FETCHERS = {
     "google_news": fetch_google_news,
     "bing_news": fetch_bing_news,
@@ -796,6 +868,7 @@ FETCHERS = {
     "wallstreetcn": fetch_wallstreetcn,
     "kr36": fetch_kr36,
     "cninfo": fetch_cninfo,
+    "bse": fetch_bse,
 }
 
 
