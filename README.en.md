@@ -4,23 +4,21 @@
 
 > **Product positioning**: the single source of truth is [POSITION.md](POSITION.md) (Chinese; not duplicated here).
 > Positioning sub-sentence: "Find cross-domain transmission relations; validation is done with the user's own budget."
->
-> **In one sentence**: OmniNexus turns cross-domain transmission hypotheses into pre-registered, checkable verdicts.
 
-OmniNexus turns "pre-registered verdicts" into a working engineering artifact: thresholds are fixed before the data, revisions leave a trace and consume attempt budget, and failures and falsifications are recorded as they are.
+OmniNexus turns pre-registered verdicts into a working engineering artifact: thresholds are fixed before the data, revisions leave a trace and consume attempt budget, and failures and falsifications are recorded as they are.
 
 ### What this is / scope
 
-OmniNexus is a tool for turning cross-domain transmission hypotheses into checkable verdicts, aimed at researchers, students and developers who want to validate ideas with public data. It provides a reproducible workflow:
+OmniNexus (脉络) is a tool for turning cross-domain transmission hypotheses into checkable verdicts, aimed at researchers, students and developers who want to validate ideas with public data. It provides a reproducible workflow:
 
-1. **Find a relation**: test lead-lag association between two public data series;
+1. **Find a relation**: test the lead-lag association between two public data series;
 2. **Pre-register**: write the window, lag range, verdict threshold and degradation path into config files first;
 3. **Get a verdict**: run under the frozen rules and report passes, failures, grey zones and "not passed" as they are;
 4. **Keep a ledger**: store data sources, parameters, rules and run records for external checking.
 
 **Scope and boundaries**
 
-- All content is for research methodology reference only. It does not constitute investment advice, and no buy/sell calls, price targets or return promises are provided.
+- All content is for research-methodology reference only. It is not investment advice, and the project makes no buy/sell calls, price targets or return promises.
 - Verdict parameters are frozen after pre-registration; revisions must be registered and consume attempt budget, with no post-hoc tuning.
 - Validation is done by the user with their own budget and methods; the project provides verdicts and process records, and leaves decisions to the user.
 - The early concepts "arbitrage engine" and "real-time expectation gap" are retired and are no longer product capabilities or public promises; "signal" wording is likewise historical only.
