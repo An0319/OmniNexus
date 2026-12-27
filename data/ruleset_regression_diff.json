@@ -344,6 +344,85 @@
         "changed_ids": []
       },
       "changes": []
+    },
+    {
+      "id": "REV-2026-12-27-zh-sample-criteria-fix",
+      "ruling_date": "2026-12-27",
+      "commit": "4b1a5720f55fb26029852d3475ef42bd62ca7079",
+      "commit_object_time": "2026-12-27T22:38:32+09:00",
+      "summary_note": "修规则集使其符合判据正本：动作词表补「销售」、主体跳过月份前缀、第三方评论命中「X评」、程序性文种不误匹配报告会/作专题报告；同步 4 条样本期望值",
+      "before": {
+        "commit": "1e55cd1",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "78a1899633b8e29ab366c7ab8a65c67b00f15e2c0277212fd59de95a16d9ecb7",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "9ed6fc818ae8c5e1f76d1d6dc41e6e15b870a5bf8a1f6a10db8565782503cd44"
+      },
+      "after": {
+        "commit": "4b1a5720f55fb26029852d3475ef42bd62ca7079",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "207728d4cbc4835c5002dec20ab5a34e90847086d1eed6c51ecd2c927bfe36d0",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "9ed6fc818ae8c5e1f76d1d6dc41e6e15b870a5bf8a1f6a10db8565782503cd44"
+      },
+      "engine": {
+        "path": "phase0/timeline/timeline.py",
+        "sha256_before": "0ac557a203a1cccda9d3b7d2c7ea060f886a18b9064b7fd5df0c0e19ff31c87d",
+        "sha256_after": "0ac557a203a1cccda9d3b7d2c7ea060f886a18b9064b7fd5df0c0e19ff31c87d"
+      },
+      "engine_changed": false,
+      "corpus": {
+        "commit": "e4b516be113c3af80e9eb84abb583033ef20fa83",
+        "path": "phase0/timeline/zh_fresh_20261129/items.json",
+        "sha256": "264dbdc147a03edb2dfa7e9f591bf4c8119dacd5f2b3e91c9f81741301680892",
+        "count": 92,
+        "window_start": "2020-01-01",
+        "window_end": "2026-12-31",
+        "usage_note": "旧批次，冻结已失效（ERR-085）；只作只读观察语料，不作验证证据"
+      },
+      "attempts": {
+        "this_registration": 0,
+        "note": "只登记规则集修正与复算差异，不调用 run_chain、不消耗尝试额度"
+      },
+      "summary": {
+        "total": 92,
+        "changed": 1,
+        "unchanged": 91,
+        "emitted_before": 23,
+        "emitted_after": 24,
+        "emitted_flipped": 1,
+        "changed_ids": [
+          "S085"
+        ]
+      },
+      "changes": [
+        {
+          "id": "S085",
+          "changed_fields": [
+            "emitted",
+            "reason",
+            "action",
+            "subject",
+            "value_kind"
+          ],
+          "before": {
+            "emitted": false,
+            "reason": "unparsed_subject",
+            "action": null,
+            "subject": null,
+            "value_kind": null
+          },
+          "after": {
+            "emitted": true,
+            "reason": null,
+            "action": "halt",
+            "subject": "镇洋发展",
+            "value_kind": "none"
+          }
+        }
+      ]
     }
   ]
 }
