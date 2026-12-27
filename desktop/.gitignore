@@ -9,3 +9,11 @@ src-tauri/gen/schemas/
 ui/dev-data.js
 .devdata/
 workspace/
+
+# tauri icon 生成的其它平台/商店资产（Windows NSIS 打包不使用）
+src-tauri/icons/ios/
+src-tauri/icons/android/
+src-tauri/icons/icon.icns
+src-tauri/icons/64x64.png
+src-tauri/icons/StoreLogo.png
+src-tauri/icons/Square*Logo.png
