@@ -9,7 +9,9 @@
 6. 统计发布判不是，决定类不受影响。
 """
 
+import copy
 import datetime as dt
+import importlib.util
 import json
 import os
 import sys
@@ -20,6 +22,14 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import timeline  # noqa: E402
+
+
+def load_sample_validator():
+    path = os.path.join(HERE, "..", "..", "tests", "check_ruleset_samples.py")
+    spec = importlib.util.spec_from_file_location("check_ruleset_samples", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def make_item(title, url_kind="publisher"):
@@ -429,6 +439,55 @@ class SevenRulings20261209Test(unittest.TestCase):
         self.assertIsNone(code, f"具名正式承诺应算事件，实际 code={code}")
         self.assertIsNotNone(ev)
         self.assertTrue(ev["future"])
+
+
+class SamplesExecutableTest(unittest.TestCase):
+    """samples 段必须真的能当断言跑：全过，且人为改坏一条即失败。"""
+
+    def test_ruleset_samples_all_pass(self):
+        validator = load_sample_validator()
+        failures, checked = validator.validate_samples(timeline.load_ruleset("zh"))
+        self.assertGreater(checked, 0)
+        self.assertEqual(failures, [], "\n".join(failures))
+
+    def test_corrupted_sample_expectation_fails(self):
+        validator = load_sample_validator()
+        rs = timeline.load_ruleset("zh")
+        samples = copy.deepcopy(rs.samples)
+        flipped = not samples["positive"][0]["expect"]["is_event"]
+        samples["positive"][0]["expect"]["is_event"] = flipped
+        failures, _checked = validator.validate_samples(rs, samples)
+        self.assertTrue(failures, "改坏一条样本 expect 后校验必须失败")
+
+
+class LangRenameDecouplingTest(unittest.TestCase):
+    """引擎不依赖 zh 字面量：只改 lang 的等价规则集必须产出逐条相同的判定。"""
+
+    def test_renamed_lang_ruleset_gives_identical_verdicts(self):
+        zh_path = os.path.join(HERE, "rulesets", "zh.json")
+        with open(zh_path, encoding="utf-8") as fh:
+            zh_data = json.load(fh)
+        xx_data = copy.deepcopy(zh_data)
+        xx_data["lang"] = "xx"
+        rs_zh = timeline.Ruleset(zh_data)
+        rs_xx = timeline.Ruleset(xx_data)
+        self.assertEqual(rs_xx.lang, "xx")
+
+        items_path = os.path.join(HERE, "zh_fresh_20261129", "items.json")
+        with open(items_path, encoding="utf-8") as fh:
+            items = json.load(fh)["items"]
+        from eval_external_sample import to_raw  # noqa: E402
+
+        start, end = dt.date(2020, 1, 1), dt.date(2026, 12, 31)
+        for item in items:
+            raw = to_raw(item)
+            got_zh = timeline.build_event(raw, start, end, ruleset=rs_zh)
+            got_xx = timeline.build_event(raw, start, end, ruleset=rs_xx)
+            self.assertEqual(
+                got_xx,
+                got_zh,
+                f"{item.get('id')} 在派生规则集下判定不同",
+            )
 
 
 if __name__ == "__main__":

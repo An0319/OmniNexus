@@ -50,6 +50,25 @@
     ["publication", ["\\bpreprint\\b", "\\bstudy published\\b", "\\bpublished in\\b", "\\bresearchers? (find|show|report)\\b", "\\bstud(y|ies) (finds?|shows?|suggests?|reports?)\\b", "\\bpaper\\b", "\\brandomi[sz]ed (controlled |clinical )?trial\\b"]],
     ["personnel", ["\\bappoint(s|ed|ment)?\\b", "\\bname[sd]?\\b", "\\bresign(s|ed|ation)?\\b", "\\bsteps? down\\b", "\\bhir(e|es|ed)\\b", "\\bCEO\\b"]]
   ],
+  "action_negation_lookback": 2,
+  "r3": {
+    "missing_publisher_code": "not_an_event",
+    "missing_scope_code": "not_an_event"
+  },
+  "future_commitment": {
+    "reject_code": "not_an_event",
+    "skip_key": "not_an_event"
+  },
+  "procedural_disclosure": {
+    "reject_code": "not_an_event"
+  },
+  "proposal_disclosure": {
+    "action": "proposal",
+    "skip_key": "not_an_event"
+  },
+  "statistical_release": {
+    "reject_code": "not_an_event"
+  },
   "value_patterns": [
     {"kind": "money", "pattern": "\\$\\s?([\\d][\\d,\\.]*)\\s?(billion|million|bn|m|b)\\b", "number_group": 1, "unit_group": 2, "unit": "lower"},
     {"kind": "percent", "pattern": "([\\d][\\d\\.]*)\\s?%", "number_group": 1, "unit": "percent"},

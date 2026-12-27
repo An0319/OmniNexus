@@ -23,7 +23,7 @@
 
 ## 1. 输入：一条 raw item
 
-判定层只认下列键（`build_event()` 读取处：timeline.py L747–834）。
+判定层只认下列键（`build_event()` 读取处：timeline.py L1131–1258）。
 
 | 字段 | 类型 | 必填 | 缺失 / 非法时的行为 |
 |---|---|---|---|
@@ -51,8 +51,8 @@
 | **抓取时刻**（这一条是什么时候抓到的） | `fetched_at_utc` | 取数层（抓取当场写入） | `YYYY-MM-DDTHH:MM:SSZ` |
 
 - 输出侧：`time` 一律截断为 `YYYY-MM-DD`（UTC 口径），另用 `time_precision ∈ {day, minute}`
-  标注源是否给到时分（timeline.py L809）。
-- 时区表达：只接受 `Z` 或 `+00:00`；解析后无时区标记的，按 UTC 处理（`parse_date`，L128–130）。
+  标注源是否给到时分（timeline.py L1229）。
+- 时区表达：只接受 `Z` 或 `+00:00`；解析后无时区标记的，按 UTC 处理（`parse_date`，L272–273）。
   调用方不得另行假设本地时区，也不得把本地时间伪装成 UTC。
 - 缺时间的处理：`date` 缺 → `missing_time` 拒绝；`fetched_at_utc` 缺 → 同样落 `missing_time`。
   **现状不对称**：两者共用一个拒绝码，调用方不能据此反推是"事件时刻缺"还是"抓取时刻缺"。
@@ -62,7 +62,7 @@
 
 - 参数位置：`rulesets/<lang>.json` 的 `source_params.<source>.{hl, gl, ceid, source_id}`（如 google_news）。
 - 引擎行为：缺任一键 → 抛 `RulesetConfigError`，消息为「语言/地区参数必须由规则集提供，引擎不设默认值」
-  （timeline.py L169–179）。**契约固化这条：不许静默兜底**，不许在引擎里写 `if lang == "zh"` 之类分支。
+  （timeline.py L337–343）。**契约固化这条：不许静默兜底**，不许在引擎里写 `if lang == "zh"` 之类分支。
 - 调用方责任：共享接口调用必须显式给 `--lang`；CLI 的默认 `zh` 只是命令行便利，不作为接口默认。
 - 新增一门语言 = 新增 `rulesets/<lang>.json`（含 §7 的必需键 + 该语言的 `source_params` + `reject_codes`），
   再补该语言的基准样本。引擎代码一行不动。
@@ -104,22 +104,23 @@
 ## 6. 去重与排序：现状归属（先查后写）
 
 - **取数层不做去重**：同一 URL 重复抓到就重复进 `raw_items.json`，原样保留。
-- **去重在判定层**：`merge_events()`（timeline.py L894–906），策略参数来自 `ruleset.dedupe`：
+- **去重在判定层**：`merge_events()`（timeline.py L1318–1330），策略参数来自 `ruleset.dedupe`：
   `merge_sources`（只在这些新闻源之间合并；官方记录源每条是独立文书，不合并）、
   `day_tolerance`、`jaccard_min`。
-- **排序**：先按 `(time, sources[0].fetched_at_utc)` 升序（L897），再合并；
-  合并后的 `sources[]` 按抓取时刻升序，上限 8 条（L900）。
+- **排序**：先按 `(time, sources[0].fetched_at_utc)` 升序（L1321），再合并；
+  合并后的 `sources[]` 按抓取时刻升序，上限 8 条（L1324）。
 - **重复不写进 `rejects`**，只记 `meta.stats.merged_duplicates`（`schema.md` §4 的 v1 修订）。
 - 两侧现状一致：没有"取数层也去重一遍"的第二套逻辑。将来若加，必须先改本节。
 
 ## 7. 规则集与引擎的契约（原先没有成文，本节补齐）
 
-实现位置：`Ruleset.__init__`（timeline.py L38–89）、`load_ruleset`（L92–97）。
+实现位置：`Ruleset.__init__`（timeline.py L45–227）、`load_ruleset`（L236–238）。
 
 - **必需键**（引擎直接索引，缺则 `KeyError`）：
   `lang`、`actions`、`action_patterns`、`value_patterns`、`subject`、`gates`、`tokenize`、`dedupe`、`reject_codes`
 - **可选键**：`version`、`extract_method`、`source_params`、`default_sources`、`filters`、`samples`、
-  `vocab_provenance`、`view`、`_comment`
+  `vocab_provenance`、`view`、`action_negation`、`action_negation_lookback`、`data_quality`、`r3`、
+  `future_commitment`、`procedural_disclosure`、`proposal_disclosure`、`statistical_release`、`_comment`
 - **缺键行为分两级（现状，不是理想态）**：
   - 结构键缺 → `KeyError`（未包装成 `RulesetConfigError`）；
   - `source_params.<源>.<语言键>` 缺 → `RulesetConfigError`。
@@ -152,8 +153,8 @@
 
 | 偏差 | 位置 | 影响 | 本轮处理 |
 |---|---|---|---|
-| 抓取时刻缺失与事件时刻缺失共用 `missing_time` | `build_event` L755–757、`validate_event` L848–849 | 调用方无法从拒绝码区分缺的是哪一个 | 按现状写入 §2，不改代码 |
-| 规则集结构键缺失抛 `KeyError`，语言键缺失抛 `RulesetConfigError` | `Ruleset.__init__` L45–82、`_need` L173–179 | 错误类型不统一，捕获方要两种都接 | 按现状写入 §7，不改代码 |
+| 抓取时刻缺失与事件时刻缺失共用 `missing_time` | `build_event` L1139–1141、`validate_event` L1272–1273 | 调用方无法从拒绝码区分缺的是哪一个 | 按现状写入 §2，不改代码 |
+| 规则集结构键缺失抛 `KeyError`，语言键缺失抛 `RulesetConfigError` | `Ruleset.__init__` L45–227、`_need` L337–343 | 错误类型不统一，捕获方要两种都接 | 按现状写入 §7，不改代码 |
 
 本轮**未发现**"契约与现有代码根本对不上、必须改代码才能成立"的条目。
 若后续出现，先上报再动，不在契约文档里假装成立。

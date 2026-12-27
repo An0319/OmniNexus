@@ -56,6 +56,7 @@ class Ruleset:
         self.action_negation = (
             re.compile(data["action_negation"]) if data.get("action_negation") else None
         )
+        self.action_negation_lookback = int(data.get("action_negation_lookback", 0))
         self.value_patterns = [
             (p["kind"], re.compile(p["pattern"], re.I), p) for p in data["value_patterns"]
         ]
@@ -103,6 +104,12 @@ class Ruleset:
                 if view.get("object_evidence")
                 else None,
                 "object_fallback_min_chars": view.get("object_fallback_min_chars", 3),
+                "named_actor_forbidden": re.compile(view["named_actor_forbidden"]),
+                "after_strip_prefix": re.compile(view["after_strip_prefix"]),
+                "after_core_strip": re.compile(view["after_core_strip"]),
+                "genre_suffix": re.compile(view["genre_suffix"]),
+                "object_char_pattern": re.compile(view["object_char_pattern"]),
+                "labels": view["labels"],
             }
             if view
             else None
@@ -121,12 +128,8 @@ class Ruleset:
                 if r3.get("time_or_unit_pattern")
                 else None,
                 "scope": re.compile(r3["scope_pattern"]) if r3.get("scope_pattern") else None,
-                "missing_publisher_code": r3.get(
-                    "missing_publisher_code", "zh_generalized_subject"
-                ),
-                "missing_scope_code": r3.get(
-                    "missing_scope_code", "zh_aggregate_unverifiable"
-                ),
+                "missing_publisher_code": r3["missing_publisher_code"],
+                "missing_scope_code": r3["missing_scope_code"],
             }
             if r3
             else None
@@ -144,6 +147,12 @@ class Ruleset:
                 "schedule": re.compile(fc["schedule_pattern"])
                 if fc.get("schedule_pattern")
                 else None,
+                "head_split": re.compile(fc["head_split_pattern"])
+                if fc.get("head_split_pattern")
+                else None,
+                "head_min_len": fc.get("head_min_len"),
+                "reject_code": fc["reject_code"],
+                "skip_key": fc["skip_key"],
             }
             if fc
             else None
@@ -165,7 +174,7 @@ class Ruleset:
                 if pd.get("result_evidence_pattern")
                 else None,
                 "matter": re.compile(pd["matter_pattern"]) if pd.get("matter_pattern") else None,
-                "reject_code": pd.get("reject_code", "zh_procedural_disclosure"),
+                "reject_code": pd["reject_code"],
             }
             if pd
             else None
@@ -184,6 +193,19 @@ class Ruleset:
                 if pp.get("schedule_pattern")
                 else None,
                 "matter": re.compile(pp["matter_pattern"]) if pp.get("matter_pattern") else None,
+                "head_split": re.compile(pp["head_split_pattern"])
+                if pp.get("head_split_pattern")
+                else None,
+                "head_prefix_split": re.compile(pp["head_prefix_split_pattern"])
+                if pp.get("head_prefix_split_pattern")
+                else None,
+                "head_min_len": pp.get("head_min_len"),
+                "tail_char_pattern": re.compile(pp["tail_char_pattern"])
+                if pp.get("tail_char_pattern")
+                else None,
+                "tail_min_chars": pp.get("tail_min_chars"),
+                "action": pp["action"],
+                "skip_key": pp["skip_key"],
             }
             if pp
             else None
@@ -198,6 +220,7 @@ class Ruleset:
                 "decision": re.compile(st["decision_pattern"])
                 if st.get("decision_pattern")
                 else None,
+                "reject_code": st["reject_code"],
             }
             if st
             else None
@@ -805,7 +828,9 @@ def detect_action(text: str, rs: Ruleset) -> tuple[str | None, str | None, int |
             m = pat.search(text)
             if not m:
                 continue
-            if rs.action_negation and rs.action_negation.search(text[max(0, m.start() - 2) : m.start()]):
+            if rs.action_negation and rs.action_negation.search(
+                text[max(0, m.start() - rs.action_negation_lookback) : m.start()]
+            ):
                 # 「未签署」「不合作」：否定前置时不得命中正向动作词
                 continue
             key = (m.start(), order, action, m.group(0))
@@ -938,12 +963,12 @@ def compute_view(title: str, subject: str, rs: Ruleset) -> dict | None:
     reference_only = action_outside is None
 
     subject_txt = str(subject or "")
-    named_actor = bool(subject_txt) and not re.search(r"[《》「」『』“”\"]", subject_txt)
+    named_actor = bool(subject_txt) and not cfg["named_actor_forbidden"].search(subject_txt)
     if named_actor and cfg["generic_actor"] and cfg["generic_actor"].search(subject_txt):
         named_actor = False
 
     after = main[pos_main + len(_a2 or "") :] if pos_main is not None else main
-    after = re.sub(r"^[的之\s]+", "", after)
+    after = cfg["after_strip_prefix"].sub("", after)
     # 对象可以在动作前（「关于选举职工代表董事的公告」→ 董事在锚点前），
     # 所以先看整条标题；但主体自身不算对象，否则「甲公司…」会被自己的「公司」蒙混过关。
     haystack = (
@@ -956,28 +981,33 @@ def compute_view(title: str, subject: str, rs: Ruleset) -> dict | None:
         identifiable = True
     elif after:
         # 兜底：动作后还剩一段像名字/状态的字，也算可指认；但「的公告」这类体裁尾巴不算
-        core = re.sub(r"[的了暨及与和\s]", "", after)
-        core = re.sub(r"(之?(公告|报告|意见书|意见|说明书|摘要|提示))$", "", core)
+        core = cfg["after_core_strip"].sub("", after)
+        core = cfg["genre_suffix"].sub("", core)
         identifiable = (
-            len(re.findall(r"[\u4e00-\u9fff]", core)) >= cfg["object_fallback_min_chars"]
+            len(cfg["object_char_pattern"].findall(core)) >= cfg["object_fallback_min_chars"]
         )
 
+    yes, no, unknown = (
+        cfg["labels"]["yes"],
+        cfg["labels"]["no"],
+        cfg["labels"]["unknown"],
+    )
     reason = ""
     if reference_only:
-        self_contained = "否"
-        increment = "否"
+        self_contained = no
+        increment = no
         reason = "needs_source_doc"
     else:
-        self_contained = "是" if (named_actor and identifiable) else "判不了"
+        self_contained = yes if (named_actor and identifiable) else unknown
         hit = next(((k, p.search(main)) for k, p in cfg["exclusions"] if p.search(main)), None)
         if hit:
-            increment = "否"
+            increment = no
             reason = hit[0]
         elif action_main is None:
-            increment = "判不了"
+            increment = unknown
             reason = "needs_source_doc"
         else:
-            increment = "是"
+            increment = yes
             if not named_actor or not identifiable:
                 reason = "needs_source_doc"
 
@@ -1017,8 +1047,8 @@ def future_commitment_candidate(title: str, rs: Ruleset) -> bool:
     cfg = rs.future_commitment
     if not cfg or not cfg["marker"] or not cfg["marker"].search(title):
         return False
-    head = re.split(r"[：:，,；;、|｜]", title)[0].strip()
-    if not (2 <= len(head) <= rs.gates["subject_max_len"]):
+    head = cfg["head_split"].split(title)[0].strip()
+    if not (cfg["head_min_len"] <= len(head) <= rs.gates["subject_max_len"]):
         return False
     if cfg["collective"] and cfg["collective"].search(head):
         return False
@@ -1041,9 +1071,9 @@ def proposal_candidate(title: str, rs: Ruleset) -> bool:
     if not m:
         return False
     prefix = title[: m.start()]
-    head = re.split(r"关于", prefix)[0].strip()
-    head = re.split(r"[：:，,；;、|｜]", head)[0].strip()
-    if not (2 <= len(head) <= rs.gates["subject_max_len"]):
+    head = cfg["head_prefix_split"].split(prefix)[0].strip()
+    head = cfg["head_split"].split(head)[0].strip()
+    if not (cfg["head_min_len"] <= len(head) <= rs.gates["subject_max_len"]):
         return False
     if cfg["collective"] and cfg["collective"].search(head):
         return False
@@ -1055,7 +1085,7 @@ def proposal_candidate(title: str, rs: Ruleset) -> bool:
     if cfg["matter"] and cfg["matter"].search(rest):
         return True
     tail = title[m.end() :]
-    return len(re.findall(r"[\u4e00-\u9fff]", tail)) >= 4
+    return len(cfg["tail_char_pattern"].findall(tail)) >= cfg["tail_min_chars"]
 
 
 def procedural_disclosure(title: str, rs: Ruleset) -> bool:
@@ -1129,14 +1159,14 @@ def build_event(
     future_candidate = future_commitment_candidate(title, rs) or proposal
     if not proposal:
         if statistical_release(title, rs):
-            return None, rs.code("zh_statistical_release")
+            return None, rs.code(rs.statistical_release["reject_code"])
         if procedural_disclosure(title, rs):
-            return None, rs.code("zh_procedural_disclosure")
+            return None, rs.code(rs.procedural_disclosure["reject_code"])
     skip = set()
     if future_candidate:
-        skip.add("zh_future_not_happened")
+        skip.add(rs.future_commitment["skip_key"])
     if proposal:
-        skip.add("zh_plan_proposal")
+        skip.add(rs.proposal_disclosure["skip_key"])
     key = apply_filters("title", title.strip(), rs, skip=skip or None)
     if key:
         return None, rs.code(key)
@@ -1152,10 +1182,16 @@ def build_event(
         if proposal and (action is None or action == "publication"):
             m = rs.proposal_disclosure["marker"].search(title)
             if m:
-                action, anchor, action_start = "proposal", m.group(0), m.start()
+                action, anchor, action_start = (
+                    rs.proposal_disclosure["action"],
+                    m.group(0),
+                    m.start(),
+                )
         if action is None:
             return None, rs.code(
-                "zh_future_not_happened" if future_candidate else "unparsed_action"
+                rs.future_commitment["reject_code"]
+                if future_candidate
+                else "unparsed_action"
             )
     else:
         anchor = title[:60] or action
@@ -1165,11 +1201,15 @@ def build_event(
         subject = extract_subject(title, rs, action_start)
         if not subject:
             return None, rs.code(
-                "zh_future_not_happened" if future_candidate else "unparsed_subject"
+                rs.future_commitment["reject_code"]
+                if future_candidate
+                else "unparsed_subject"
             )
     r3 = r3_check(text, str(subject), rs)
     if r3 == "PASS":
-        key = apply_filters("subject", str(subject), rs, skip={"zh_generalized_subject"})
+        key = apply_filters(
+            "subject", str(subject), rs, skip={rs.r3["missing_publisher_code"]}
+        )
     elif r3:
         return None, rs.code(r3)
     else:
