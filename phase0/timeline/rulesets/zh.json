@@ -48,7 +48,7 @@
     "_comment": "2026-12-01 裁决 + 2026-12-02 §7.1.4 标题自足度细化：以发布本身为内容、不含决定动作的公告，是记账不是事件。标题只给出文种/进展/提示/情况/名单/摘要，或仅写「收到某文书」而未写处分结果的，按命题不完整判「不是」；标题已含结果（判赔/已完成过户/具体金额比例）的按实质判。工程名 proposition_complete，不与视图层 self_contained 混用。",
     "_open_set": true,
     "_fallback": "doc_form_pattern 未命中时不进入程序性分支，继续后续判定；不得因未命中直接判「不是」。non_substantive_pattern / result_evidence_pattern 同属开放集，未命中回退到原 decision+matter 判断。扩充词表属于实现维护，不算改判据。",
-    "doc_form_pattern": "(公告|通知|意见书|意见|报告|说明书|摘要|议案|文件|章程|回复|答复)",
+    "doc_form_pattern": "(公告|通知|意见书|意见|(?<!作专题)报告(?!会)|说明书|摘要|议案|文件|章程|回复|答复)",
     "decision_pattern": "(决定|审议通过|批准|核准|否决|驳回|任命|聘任|辞职|辞任|离任|免职|选举|换届|更换|改聘|续聘|届满|收购|出售|转让|签署|签订|中标|发行|回购|增持|减持|注销|终止|撤回|立案|处罚|罚款|判决|裁定|完成|过户|交割|变更|解除|质押|冻结|解冻|变动|划转|受让|竞得|注册|备案|修订|修改|收到|获得|取得|投产|开工|竣工|并网|投运|上线|启动|验收|交付)",
     "completed_state_pattern": "(已完成|完成|已过户|过户完成|交割|变更完成|注销完成|登记完成|控制权.{0,6}完成|股份.{0,6}过户)",
     "non_substantive_pattern": "(进展|提示性|提示公告|情况|名单|摘要|收到.{0,12}(判决书|裁定书|通知书|决定书|报告书|受理通知书|告知书)|核查意见|法律意见书|持股情况|股东情况|决议公告)",
@@ -120,7 +120,7 @@
     ["rejection", ["驳回", "否决", "不予核准", "不予批准", "未获批准", "拒绝"]],
     ["approval", ["获批", "批准", "核准", "许可", "备案通过", "获证", "获注册", "审议通过"]],
     ["designation", ["认定", "入选", "纳入", "指定", "优先审评", "绿色通道", "专精特新", "试点"]],
-    ["trial_result", ["结果", "达标", "未达标", "达到终点", "有效率", "阳性", "阴性", "临床数据", "疗效", "销量"]],
+    ["trial_result", ["结果", "达标", "未达标", "达到终点", "有效率", "阳性", "阴性", "临床数据", "疗效", "销量", "销售"]],
     ["trial_start", ["启动", "开展", "开工", "动工", "投产", "开建", "入组", "招募", "首例", "破土"]],
     ["deal", ["收购", "并购", "重组", "出售", "转让", "竞得", "中标", "签署合同", "签订合同", "重大合同", "摘牌", "买入"]],
     ["partnership", ["战略合作", "合作", "签约", "协议", "合资", "联手", "携手"]],
@@ -155,7 +155,7 @@
     {"key": "zh_plan_proposal", "stage": "title", "where": "contains", "pattern": "预案", "unless_patterns": []},
     {"key": "zh_unconfirmed_rumor", "stage": "title", "where": "contains", "pattern": "(突传|网传|据传|传闻|被曝|曝出|曝：|消息称|据悉|消息人士|据说|知情人士)", "unless_patterns": ["(公告|回应|确认|证实)"]},
     {"key": "zh_trend_or_evaluation", "stage": "title", "where": "contains", "pattern": "(爆发|承压|遇冷|火爆|领涨|领跌|强势|疲软|腰斩|超预期|遇阻|亮眼|暴涨|暴跌|供应偏紧|供应紧张|需求.{0,4}不确定|存不确定性|风险提示)", "unless_patterns": ["[0-9]+(\\.[0-9]+)?%", "[0-9]+亿", "[0-9]+万"]},
-    {"key": "zh_third_party_commentary", "stage": "text", "where": "contains", "pattern": "(分析师|专家|券商|机构)(认为|称|表示|预计|指出|解读|评)"},
+    {"key": "zh_third_party_commentary", "stage": "text", "where": "contains", "pattern": "(分析师|专家|券商|机构)(认为|称|表示|预计|指出|解读|评)|^[\\u4e00-\\u9fff]{2,4}(评|点评|解读)"},
     {"key": "zh_generalized_subject", "stage": "subject", "where": "contains", "pattern": "^(我国|全国|行业|业内|全市场|A股|多家|多股|机构|专家|分析师|巨头|龙头|这些|有关部门|某|存储芯片|芯片|半导体|新能源|光伏|锂电|白酒|医药|地产|汽车)", "unless_patterns": ["(统计局|协会|交易所|委员会|研究院|公司|集团|银行|证券)"]},
     {"key": "zh_topic_nominalization", "stage": "subject", "where": "contains", "pattern": "(涨价潮|降价潮|内卷|扩产潮|量产潮)"},
     {"key": "zh_activity_no_allocation", "stage": "title", "where": "contains", "pattern": "(会见|会谈|座谈|发布会|新闻发布会|报告会|作专题报告|(举办|举行|开展)[^，。；！？]{0,12}活动|(嘉年华|电影节|音乐节|展览|展会|论坛|峰会|专场)[^，。；！？]{0,10}(启动|开幕|举办|举行))", "unless_patterns": ["(签署|签订|签约|中标|竞得|收购|并购|重组|出售|转让|获批|批准|核准|许可|备案|投产|开工|动工|并网|处罚|罚款|立案|留置|召回|整改|约谈|任命|聘任|免职|辞职|当选|换届|降准|降息|加息|印发|出台|施行|发行|募资|增资|定增|配股)"]},
@@ -167,7 +167,7 @@
   ],
   "subject": {
     "anchor_prefix": true,
-    "anchor_skip": ["^关于", "的$", "^[0-9]{4}年"],
+    "anchor_skip": ["^关于", "的$", "^[0-9]{4}年", "^[0-9]{1,2}月"],
     "leading_clause": "",
     "split": "[：:，,；;、|｜]",
     "cut": "",
@@ -241,21 +241,21 @@
   "samples": {
     "positive": [
       {"text": "央行宣布降准降息", "ref": "event_definition_zh.md §4（8 字仍算，R5 不设字数）", "expect": {"is_event": true, "action": "policy"}},
-      {"text": "云南省统计局：光伏装机突破8000万千瓦", "ref": "event_definition_zh.md §7.1.3（2026-12-01 裁决：纯统计发布判不是，优先于 R3 例外）", "expect": {"is_event": false, "code": "zh_statistical_release"}},
-      {"text": "牧原股份：10月销售生猪收入同比降29.79%", "ref": "event_definition_zh.md §2.3 R11 反例（现状：rules_v2-zh.8 动作词表未覆盖「销售/收入」，落 not_an_event；判据缺口保留，本轮只搬位置）", "expect": {"is_event": false, "code": "not_an_event"}},
+      {"text": "牧原股份：10月销售生猪收入同比降29.79%", "ref": "event_definition_zh.md §2.2 A / §2.3 R11 反例 / §4.2 / §4.16（牧原-29.79% 判算；2026-12-27 修动作词表与主体跳过月份后复跑）", "expect": {"is_event": true}},
       {"text": "天孚通信发布关于收购资产的公告", "ref": "event_definition_zh.md §2.2 A2", "expect": {"is_event": true, "action": "publication"}},
       {"text": "金发科技重大合同告吹", "ref": "event_definition_zh.md §2.2 A", "expect": {"is_event": true}},
       {"text": "阿布扎比王储会见比亚迪执行副总裁李柯并签署合作协议", "ref": "event_definition_zh.md §1.3（会见本身不算，但同题有签约＝有分配改变）", "expect": {"is_event": true, "action": "partnership"}}
     ],
     "negative": [
       {"text": "一文读懂央行降准意味着什么", "ref": "event_definition_zh.md §4.11", "expect": {"is_event": false, "code": "zh_explainer_format"}},
+      {"text": "云南省统计局：光伏装机突破8000万千瓦", "ref": "event_definition_zh.md §7.1.3（2026-12-01 裁决：纯统计发布判不是，§7.1.3 明写优先于 §2.3 R3 例外；2026-12-27 复核判据与引擎相符）", "expect": {"is_event": false, "code": "zh_statistical_release"}},
       {"text": "存储芯片集体涨价，这些股票受益", "ref": "event_definition_zh.md §2.3 R3", "expect": {"is_event": false, "code": "zh_generalized_subject"}},
       {"text": "谁将成为AI最大赢家？", "ref": "event_definition_zh.md §2.3 R4", "expect": {"is_event": false, "code": "zh_speculation_question"}},
       {"text": "突传iPhone 18将涨价", "ref": "event_definition_zh.md §2.3 R8", "expect": {"is_event": false, "code": "zh_unconfirmed_rumor"}},
-      {"text": "中金评降准：利好银行板块", "ref": "event_definition_zh.md §2.3 R9（现状：rules_v2-zh.8 过滤器未命中「中金评」，判为事件；判据缺口保留，本轮只搬位置）", "expect": {"is_event": true, "action": "policy"}},
+      {"text": "中金评降准：利好银行板块", "ref": "event_definition_zh.md §2.3 R9 / §4.5 / §4.14（中金评降准判不算；2026-12-27 修第三方评论过滤器后复跑）", "expect": {"is_event": false, "code": "zh_third_party_commentary"}},
       {"text": "A股午评：超3700只个股上涨", "ref": "event_definition_zh.md §2.3 R6/R10", "expect": {"is_event": false, "code": "zh_market_snapshot"}},
       {"text": "白酒板块集体走弱", "ref": "event_definition_zh.md §2.3 R2/R11", "expect": {"is_event": false}},
-      {"text": "南京大学举办“榜样与传承”师德师风专题报告会", "ref": "event_definition_zh.md §7.1.4（2026-12-01 程序性闸门先于活动过滤器命中 zh_procedural_disclosure）", "expect": {"is_event": false, "code": "zh_procedural_disclosure"}}
+      {"text": "南京大学举办“榜样与传承”师德师风专题报告会", "ref": "event_definition_zh.md §1.3（无分配改变：报告会判不是）/ §3.2 Z19 zh_activity_no_allocation（§7.1.4 只管文种与命题完整度，不适用于活动报告会）", "expect": {"is_event": false, "code": "zh_activity_no_allocation"}}
     ]
   }
 }
