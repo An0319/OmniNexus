@@ -53,6 +53,11 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def ruleset_sha256(path: Path) -> str:
+    """规则集指纹唯一口径：git blob 字节（LF）的 SHA-256；工作区 CRLF→LF 归一后计算。"""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def load_items(path: Path) -> list[dict]:
     data = json.loads(path.read_text(encoding="utf-8"))
     rows = data.get("items") if isinstance(data, dict) else data
@@ -151,7 +156,7 @@ def run_eval(items_path: Path, labels_path: Path, ruleset_lang: str, start: dt.d
         "labels_sha256": sha256(labels_path),
         "ruleset": ruleset_lang,
         "ruleset_version": rs.version,
-        "ruleset_sha256": sha256(HERE / "rulesets" / f"{ruleset_lang}.json"),
+        "ruleset_sha256": ruleset_sha256(HERE / "rulesets" / f"{ruleset_lang}.json"),
         "window_start": start.isoformat(),
         "window_end": end.isoformat(),
         "undecidable_codes": sorted(undecidable),

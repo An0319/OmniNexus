@@ -77,7 +77,7 @@
 
 ## 2026-12-13 双标采样冻结指纹（A 线：作者 + 独立模型）
 
-> 性质：本批采样的冻结登记，不改判据、不改规则集。作者决定双标走 A 线：作者本人 + 一个独立模型。
+> 性质：本批采样的冻结登记，不改判据、不改规则集。作者决定双标走 A 线：作者本人 + 一个独立模型。（口径：本段数值为 2026-12-13 冻结时工作区原始字节口径的历史登记，保留不改；现行 git blob LF 值见文末。）
 > 冻结时刻：2026-12-13T08:04:06Z（UTC）。
 
 | 冻结对象 | SHA-256 |
@@ -112,9 +112,9 @@
 
 ## 2026-12-27 判据正文指纹补记（`event_definition_zh.md` §12.5.5 文字修订）
 
-> 性质：只增不改——上方 2026-12-13 冻结段原文（含旧指纹）保留不动；本节追加在文末，作为同一路径的最新登记值。
+> 性质：只增不改——上方 2026-12-13 冻结段原文（含旧指纹）保留不动；本节追加在文末。（口径：本节数值为 2026-12-27 当时工作区原始字节口径的历史登记，保留不改；现行 git blob LF 值见文末。）
 
-| 冻结对象 | 现行 SHA-256（2026-12-27 工作区字节实算） |
+| 冻结对象 | 当时记录值（2026-12-27 工作区字节实算，历史保留；现行值见文末统一口径段） |
 |---|---|
 | `phase0/timeline/event_definition_zh.md` | `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97` |
 | `phase0/timeline/rulesets/zh.json` | `EC6A88D1776DC633F8C0E99C8D001D608BAD1DC05CB45F0CA78DA639BB3D8113` |
@@ -126,14 +126,28 @@
 
 ## 2026-12-27 规则集指纹补记（`rulesets/zh.json` 重构与本日判据对齐修正）
 
-> 性质：只增不改——上方 2026-12-13 冻结段与 2026-12-27 判据正文补记原文（含旧指纹）保留不动；本节追加在文末，作为同一路径的最新登记值。
+> 性质：只增不改——上方 2026-12-13 冻结段与 2026-12-27 判据正文补记原文（含旧指纹）保留不动；本节追加在文末。（口径：本节数值为 2026-12-27 当时工作区原始字节口径的历史登记，保留不改；现行 git blob LF 值见文末。）
 
-| 冻结对象 | 现行 SHA-256（2026-12-27 工作区字节实算） |
+| 冻结对象 | 当时记录值（2026-12-27 工作区字节实算，历史保留；现行值见文末统一口径段） |
 |---|---|
 | `phase0/timeline/rulesets/zh.json` | `20C605C82BD795AD3AB6561F442C82455364CA289AA34B9D7418FC8CEF9C95DC` |
 | `phase0/timeline/event_definition_zh.md` | `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97` |
 
 - **旧记录值与新值**：`rulesets/zh.json` 旧记录值（2026-12-27 判据正文补记，上方原表保留）为 `EC6A88D1776DC633F8C0E99C8D001D608BAD1DC05CB45F0CA78DA639BB3D8113`，现行为 `20C605C82BD795AD3AB6561F442C82455364CA289AA34B9D7418FC8CEF9C95DC`；`event_definition_zh.md` 仍为 `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97`（未变）。
 - **变更原因**：① 提交 `443d07f`（提交对象时间 2026-12-27T22:12:10+09:00）把中文判据字面量迁入规则集，`zh.json` 新增 schema 字段，判定行为零变化（92 条复算差异 0，见 `data/ruleset_regression_diff.json` `REV-2026-12-27-zh-ruleset-literals`）；② 提交 `4b1a572`（提交对象时间 2026-12-27T22:38:32+09:00）按判据正本修词表与过滤器（动作词表补「销售」、主体跳过月份前缀、`zh_third_party_commentary` 覆盖「X评」、`doc_form_pattern` 排除「报告会/作专题报告」），同步 3 条样本期望值；判据正文与引擎未改。
-- **差异核实（A 级）**：`python tests/check_ruleset_samples.py`、`python tests/run_ruleset_regression.py`、`python -m unittest phase0.timeline.test_ruleset_zh`、`python tests/check_cell_ledger.py`、`python tests/run_ruleset_regression.py --verify-registry` 退出码均为 0；工作区字节哈希按本机 CRLF 布局实算与 git blob LF 口径分属两套登记，不互相代替。
+- **差异核实（A 级）**：`python tests/check_ruleset_samples.py`、`python tests/run_ruleset_regression.py`、`python -m unittest phase0.timeline.test_ruleset_zh`、`python tests/check_cell_ledger.py`、`python tests/run_ruleset_regression.py --verify-registry` 退出码均为 0；本段为当时工作区字节口径的历史记录，现已统一为 git blob LF 口径（见文末），不再维护两套口径。
 - **旧指纹作废原因**：旧值对应 2026-12-13 冻结时的文件字节；`443d07f` 迁入字面量、`4b1a572` 修词表后工作区字节已变，旧值不能再用于核验现行 `rulesets/zh.json`（旧值只作历史登记保留，不回改）。
+
+## 2026-12-27 指纹口径统一（唯一口径：git blob 字节 LF 的 SHA-256）
+
+> 性质：只增不改——上方各段数值原样保留，本节不修改任何历史数字；本节是后续指纹核验的唯一口径说明与现行登记值。
+
+- **唯一口径**：本文件所有判据正文与规则集指纹，统一按 **git blob 字节（LF）的 SHA-256** 登记与复算。工作区文件先做 `CRLF→LF` 归一（等价于 git 对象里的 blob 字节），不采用工作区原始字节哈希；换机、换行尾设置均可复算。校验命令见 `docs/样本外评测流程.md` 第 4.4 节，机器登记见 `data/ruleset_regression_diff.json` 的 `hash_basis`。
+- **历史值口径说明**：2026-12-13 冻结段与 2026-12-27 两个补记段的数值是当时按工作区原始字节实算的历史登记（`34784C61…C6F52`、`EC6A88D1…3D8113`、`9671418D…A2E97`、`20C605C8…C95DC`），保留不改；其登记口径为「工作区字节」，不再是现行核验口径，也不得与本节 LF 值混用。
+- **现行登记值（2026-12-27 git blob LF 口径实算）**：
+
+| 冻结对象 | 现行 SHA-256（git blob LF 口径） |
+|---|---|
+| `phase0/timeline/event_definition_zh.md` | `9ED6FC818AE8C5E1F76D1D6DC41E6E15B870A5BF8A1F6A10DB8565782503CD44` |
+| `phase0/timeline/rulesets/zh.json` | `207728D4CBC4835C5002DEC20AB5A34E90847086D1EED6C51ECD2C927BFE36D0` |
+

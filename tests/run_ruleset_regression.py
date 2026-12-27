@@ -23,12 +23,14 @@
   （含范围清单与样本/基线对不上）。
 
 口径（--verify-registry）：
-- 改前/改后规则集、判据正文、引擎、语料一律从登记里写死的 git 提交取 blob 字节
-  （LF 口径），只比对 SHA-256（哈希覆盖的字节数即 blob 字节数），不读工作区字节；
-  语料另核条数。历史规则集不加载、不解析、不实例化。
+- 全库唯一指纹口径：git blob 字节（LF）的 SHA-256。改前/改后规则集、判据正文、
+  引擎、语料一律从登记里写死的 git 提交取 blob 字节（LF 口径），只比对 SHA-256
+  （哈希覆盖的字节数即 blob 字节数），不读工作区字节；语料另核条数。历史规则集
+  不加载、不解析、不实例化。
 - 登记里的 summary / changes 是历史记录，本模式不重算、只保留原样；引擎字节变化
   但登记未声明 engine_changed=true 仍判不一致。
-- 工作区漂移检查把工作区字节 CRLF→LF 归一后再算哈希，与 git blob 口径一致。
+- 工作区漂移检查与指纹登记同一口径：工作区字节 CRLF→LF 归一再算 SHA-256，
+  与 git blob 字节一致；不采用工作区原始字节哈希。
 - 退出码：0 一致；1 不一致或工作区漂移；2 取不到 git 对象、登记文件损坏或参数错误。
 """
 
@@ -92,6 +94,7 @@ def checked_blob(ref: str, path: str, want_sha: str | None, label: str) -> bytes
 
 
 def workspace_sha(path: str) -> str:
+    """工作区文件按唯一口径算指纹：CRLF→LF 归一等价于 git blob 字节（LF）的 SHA-256。"""
     target = ROOT / path
     if not target.is_file():
         raise RegistryError(f"工作区缺少文件：{path}")

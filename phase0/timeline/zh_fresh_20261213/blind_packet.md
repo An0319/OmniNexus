@@ -5,7 +5,7 @@
 > 判据冻结指纹（组织方核对用，你不需要打开这两个文件）：
 > - `event_definition_zh.md` SHA-256：`34784C61496ADDE367A30CD8B75624567896D2B38102A5914FE35A63CE5C6F52`
 > - 规则集文件 SHA-256：`EC6A88D1776DC633F8C0E99C8D001D608BAD1DC05CB45F0CA78DA639BB3D8113`
-> - 补记（2026-12-27）：上方 `event_definition_zh.md` SHA-256 为 2026-12-13 冻结时的历史值（原文保留不改）；现行文件 SHA-256 为 `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97`。差异仅来自 `event_definition_zh.md` §12.5.5 英文回归口径一行文字，判据未动；补记见 `phase0/timeline/frozen_issues.md` 2026-12-27 段。规则集文件 SHA-256 不变。
+> - 补记（2026-12-27）：上方两行为 2026-12-13 冻结时工作区字节口径的历史值（原文保留不改）；统一口径（git blob 字节 LF 的 SHA-256）后的现行值为 `event_definition_zh.md` `9ED6FC818AE8C5E1F76D1D6DC41E6E15B870A5BF8A1F6A10DB8565782503CD44`、规则集 `zh.json` `207728D4CBC4835C5002DEC20AB5A34E90847086D1EED6C51ECD2C927BFE36D0`。差异来自 `event_definition_zh.md` §12.5.5 英文回归口径一行文字（判据未动）与规则集判据字面量迁入/词表对齐；登记见 `phase0/timeline/frozen_issues.md` 文末「2026-12-27 指纹口径统一」段。
 >
 > 本包是 `event_definition_zh.md` 的**判据正文摘编**：保留定义、判据、拒绝类型、已裁决事项与补充规则；剔除实现名、历史逐条标注、分数与修订争论。若你发现摘编有歧义，按「不猜」处理并标「说不清」，在理由里写明歧义点。
 

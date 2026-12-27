@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "description": "判据修订的改前/改后回归差异（G2-2）。机器可读 owner；docs/判据修订登记.md 只做索引与说明。",
-  "hash_basis": "SHA-256 of git blob bytes (LF); workspace bytes normalized CRLF->LF before hashing. Not raw workspace bytes.",
+  "hash_basis": "唯一口径：git blob 字节（LF）的 SHA-256。工作区文件先做 CRLF->LF 归一再算，与 git blob 字节一致；不采用工作区原始字节哈希。与 phase0/timeline/frozen_issues.md 文末「2026-12-27 指纹口径统一」段同一口径。",
   "verdict_fields": [
     "emitted",
     "reason",
