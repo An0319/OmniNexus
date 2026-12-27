@@ -123,3 +123,17 @@
 - **变更原因**：提交 `2afbde7`（提交对象时间 2026-12-27T20:35:44+09:00，「fix: split English regression lock scope + docs: sync coverage」）只改动了 `event_definition_zh.md` §12.5.5 中英文回归口径一行（第 1029 行）的文字——由「同日英文 97 条回归 `tests/run_ruleset_regression.py` 仍输出 `[OK] 97 条英文判定与改造前逐条一致`。」改为「英文回归锁 `tests/run_ruleset_regression.py` 的实际口径：85 条自证样本（正文即标题，自动比对）+ 6 条本机正文样本（正文可得时参与比对，不可得时跳过、不算失败）+ 6 条明示剔除（正文永久缺失，剔除名单与原因见 `tests/fixtures/timeline_en_scope.json`）。」判据条文、规则集、引擎均未动。
 - **差异核实（A 级）**：逐行比对 `e4b516b` 版本与当前文件，唯一不同行为第 1029 行；将 `e4b516b` 版本按当前工作区行尾布局还原后 SHA-256 = `34784C61496ADDE367A30CD8B75624567896D2B38102A5914FE35A63CE5C6F52`，与旧记录逐字符相同；当前工作区文件实算 SHA-256 = `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97`。
 - **旧指纹作废原因**：旧值对应 2026-12-13 冻结时的文件字节；上述一行文字修订后工作区字节已变，旧值不能再用于核验现行 `event_definition_zh.md`（旧值只作 2026-12-13 冻结时的历史登记保留，不回改）。判据内容未动；本节为同一路径的最新登记值。
+
+## 2026-12-27 规则集指纹补记（`rulesets/zh.json` 重构与本日判据对齐修正）
+
+> 性质：只增不改——上方 2026-12-13 冻结段与 2026-12-27 判据正文补记原文（含旧指纹）保留不动；本节追加在文末，作为同一路径的最新登记值。
+
+| 冻结对象 | 现行 SHA-256（2026-12-27 工作区字节实算） |
+|---|---|
+| `phase0/timeline/rulesets/zh.json` | `20C605C82BD795AD3AB6561F442C82455364CA289AA34B9D7418FC8CEF9C95DC` |
+| `phase0/timeline/event_definition_zh.md` | `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97` |
+
+- **旧记录值与新值**：`rulesets/zh.json` 旧记录值（2026-12-27 判据正文补记，上方原表保留）为 `EC6A88D1776DC633F8C0E99C8D001D608BAD1DC05CB45F0CA78DA639BB3D8113`，现行为 `20C605C82BD795AD3AB6561F442C82455364CA289AA34B9D7418FC8CEF9C95DC`；`event_definition_zh.md` 仍为 `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97`（未变）。
+- **变更原因**：① 提交 `443d07f`（提交对象时间 2026-12-27T22:12:10+09:00）把中文判据字面量迁入规则集，`zh.json` 新增 schema 字段，判定行为零变化（92 条复算差异 0，见 `data/ruleset_regression_diff.json` `REV-2026-12-27-zh-ruleset-literals`）；② 提交 `4b1a572`（提交对象时间 2026-12-27T22:38:32+09:00）按判据正本修词表与过滤器（动作词表补「销售」、主体跳过月份前缀、`zh_third_party_commentary` 覆盖「X评」、`doc_form_pattern` 排除「报告会/作专题报告」），同步 3 条样本期望值；判据正文与引擎未改。
+- **差异核实（A 级）**：`python tests/check_ruleset_samples.py`、`python tests/run_ruleset_regression.py`、`python -m unittest phase0.timeline.test_ruleset_zh`、`python tests/check_cell_ledger.py`、`python tests/run_ruleset_regression.py --verify-registry` 退出码均为 0；工作区字节哈希按本机 CRLF 布局实算与 git blob LF 口径分属两套登记，不互相代替。
+- **旧指纹作废原因**：旧值对应 2026-12-13 冻结时的文件字节；`443d07f` 迁入字面量、`4b1a572` 修词表后工作区字节已变，旧值不能再用于核验现行 `rulesets/zh.json`（旧值只作历史登记保留，不回改）。
