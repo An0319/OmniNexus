@@ -109,3 +109,17 @@
 3. 一致率与 κ：`python phase0/timeline/agreement_kappa.py --a phase0/timeline/zh_fresh_20261213/labels_author.json --b phase0/timeline/zh_fresh_20261213/labels_second_annotator.json`；需要二态折叠时另跑 `--fold-unsure` 并并列标注。
 4. **隔离**：两套标签在回收前互不可见；样本 `id` 必须逐条对齐（缺条 / 多条由 `normalize_labels.py` 与 `agreement_kappa.py` 以退出码 2 报出，不得静默补齐）。
 5. 本批只回答「这是不是事件」；不得用它验证 F5–F11 或任何判据改动的效果——它是新样本，但双标材料本身已包含这些裁决，只能用于一致性检验。
+
+## 2026-12-27 判据正文指纹补记（`event_definition_zh.md` §12.5.5 文字修订）
+
+> 性质：只增不改——上方 2026-12-13 冻结段原文（含旧指纹）保留不动；本节追加在文末，作为同一路径的最新登记值。
+
+| 冻结对象 | 现行 SHA-256（2026-12-27 工作区字节实算） |
+|---|---|
+| `phase0/timeline/event_definition_zh.md` | `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97` |
+| `phase0/timeline/rulesets/zh.json` | `EC6A88D1776DC633F8C0E99C8D001D608BAD1DC05CB45F0CA78DA639BB3D8113` |
+
+- **旧记录值与新值**：`event_definition_zh.md` 旧记录值（2026-12-13 冻结登记，上方原表保留）为 `34784C61496ADDE367A30CD8B75624567896D2B38102A5914FE35A63CE5C6F52`，现行为 `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97`；`rulesets/zh.json` 仍为 `EC6A88D1776DC633F8C0E99C8D001D608BAD1DC05CB45F0CA78DA639BB3D8113`（未变）。
+- **变更原因**：提交 `2afbde7`（提交对象时间 2026-12-27T20:35:44+09:00，「fix: split English regression lock scope + docs: sync coverage」）只改动了 `event_definition_zh.md` §12.5.5 中英文回归口径一行（第 1029 行）的文字——由「同日英文 97 条回归 `tests/run_ruleset_regression.py` 仍输出 `[OK] 97 条英文判定与改造前逐条一致`。」改为「英文回归锁 `tests/run_ruleset_regression.py` 的实际口径：85 条自证样本（正文即标题，自动比对）+ 6 条本机正文样本（正文可得时参与比对，不可得时跳过、不算失败）+ 6 条明示剔除（正文永久缺失，剔除名单与原因见 `tests/fixtures/timeline_en_scope.json`）。」判据条文、规则集、引擎均未动。
+- **差异核实（A 级）**：逐行比对 `e4b516b` 版本与当前文件，唯一不同行为第 1029 行；将 `e4b516b` 版本按当前工作区行尾布局还原后 SHA-256 = `34784C61496ADDE367A30CD8B75624567896D2B38102A5914FE35A63CE5C6F52`，与旧记录逐字符相同；当前工作区文件实算 SHA-256 = `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97`。
+- **旧指纹作废原因**：旧值对应 2026-12-13 冻结时的文件字节；上述一行文字修订后工作区字节已变，旧值不能再用于核验现行 `event_definition_zh.md`（旧值只作 2026-12-13 冻结时的历史登记保留，不回改）。判据内容未动；本节为同一路径的最新登记值。

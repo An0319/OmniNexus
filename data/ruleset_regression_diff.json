@@ -240,6 +240,58 @@
           }
         }
       ]
+    },
+    {
+      "id": "REV-2026-12-27-zh-doc-wording",
+      "ruling_date": "2026-12-27",
+      "commit": "2afbde7ba7f811186d9460907b8f69b01af3a7ee",
+      "commit_object_time": "2026-12-27T20:35:44+09:00",
+      "summary_note": "仅 §12.5.5 英文回归口径一行文字修订（判据未动）；rules_v2-zh.8、规则集与引擎未改",
+      "before": {
+        "commit": "e4b516be113c3af80e9eb84abb583033ef20fa83",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "4c3b42f88b94d59a63e5768227e38ece58b790f43b5c87ac23cb5f2698051c1e",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "61ac5378213f953d74d6bfe36dd65df6c4b7ea70bf443b28c37874eb7352b284"
+      },
+      "after": {
+        "commit": "2afbde7ba7f811186d9460907b8f69b01af3a7ee",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "4c3b42f88b94d59a63e5768227e38ece58b790f43b5c87ac23cb5f2698051c1e",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "9ed6fc818ae8c5e1f76d1d6dc41e6e15b870a5bf8a1f6a10db8565782503cd44"
+      },
+      "engine": {
+        "path": "phase0/timeline/timeline.py",
+        "sha256_before": "8e7e989579f9b98be6c8e44878b57d0100324b8d3205d828948e2414c0a9dd4f",
+        "sha256_after": "8e7e989579f9b98be6c8e44878b57d0100324b8d3205d828948e2414c0a9dd4f"
+      },
+      "engine_changed": false,
+      "corpus": {
+        "commit": "e4b516be113c3af80e9eb84abb583033ef20fa83",
+        "path": "phase0/timeline/zh_fresh_20261129/items.json",
+        "sha256": "264dbdc147a03edb2dfa7e9f591bf4c8119dacd5f2b3e91c9f81741301680892",
+        "count": 92,
+        "window_start": "2020-01-01",
+        "window_end": "2026-12-31",
+        "usage_note": "旧批次，冻结已失效（ERR-085）；只作只读观察语料，不作验证证据"
+      },
+      "attempts": {
+        "this_registration": 0,
+        "note": "只登记 §12.5.5 英文回归口径文字修订（判据未动）并复算，不改判据、规则集、引擎；不调用 run_chain，不消耗尝试额度"
+      },
+      "summary": {
+        "total": 92,
+        "changed": 0,
+        "unchanged": 92,
+        "emitted_before": 23,
+        "emitted_after": 23,
+        "emitted_flipped": 0,
+        "changed_ids": []
+      },
+      "changes": []
     }
   ]
 }

@@ -5,6 +5,7 @@
 > 判据冻结指纹（组织方核对用，你不需要打开这两个文件）：
 > - `event_definition_zh.md` SHA-256：`34784C61496ADDE367A30CD8B75624567896D2B38102A5914FE35A63CE5C6F52`
 > - 规则集文件 SHA-256：`EC6A88D1776DC633F8C0E99C8D001D608BAD1DC05CB45F0CA78DA639BB3D8113`
+> - 补记（2026-12-27）：上方 `event_definition_zh.md` SHA-256 为 2026-12-13 冻结时的历史值（原文保留不改）；现行文件 SHA-256 为 `9671418D77A6747E2F0C121EB37164AE3AA57E93F4E2A9AC860F8B484AEA2E97`。差异仅来自 `event_definition_zh.md` §12.5.5 英文回归口径一行文字，判据未动；补记见 `phase0/timeline/frozen_issues.md` 2026-12-27 段。规则集文件 SHA-256 不变。
 >
 > 本包是 `event_definition_zh.md` 的**判据正文摘编**：保留定义、判据、拒绝类型、已裁决事项与补充规则；剔除实现名、历史逐条标注、分数与修订争论。若你发现摘编有歧义，按「不猜」处理并标「说不清」，在理由里写明歧义点。
 
