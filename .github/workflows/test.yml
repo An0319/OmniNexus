@@ -65,6 +65,29 @@ jobs:
       - name: 快照契约守卫（N2）
         run: python tests/run_snapshot_contract_test.py
 
+  ruleset-regression-windows:
+    name: 英文规则集回归锁（Windows）
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt || {
+            echo "::warning::requirements.txt 解析失败，回退核心四件（测试不依赖 akshare）"
+            pip install requests pandas numpy PyYAML
+          }
+
+      - name: 英文规则集回归锁
+        run: python tests/run_ruleset_regression.py
+
   dashboard-build:
     name: 看板构建
     runs-on: ubuntu-latest
