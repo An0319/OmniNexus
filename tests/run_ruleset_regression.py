@@ -2,7 +2,7 @@
 
 用法：
     python tests/run_ruleset_regression.py
-        英文回归锁（原有功能）：97 条英文样本与改造前基线逐条比对。
+        英文回归锁（默认模式）：按范围清单逐条比对英文判定与改造前基线。
     python tests/run_ruleset_regression.py --verify-registry
         按 data/ruleset_regression_diff.json 复算每条判据修订的改前/改后差异，
         并核对登记哈希与工作区当前规则集/判据正文是否仍等于最新登记的改后哈希。
@@ -11,17 +11,26 @@
     python tests/run_ruleset_regression.py --print-diff <revision_id>
         只打印某条修订的复算结果 JSON。
 
+英文回归锁（无参数默认模式）口径：
+- 基准 tests/fixtures/timeline_en_baseline.json 由改造前的 rules_v2 生成，
+  记录 4 套基准样本（dev / test / val / def）共 97 条的逐条判定。
+- 97 条的逐条归属唯一 owner 是 tests/fixtures/timeline_en_scope.json（脚本现读，不把 id 列表写死在代码里）：
+  * self_evident（85 条）：正文即标题（sha256(title) == excerpt_raw_sha256），用标题作 excerpt 复算并逐条比对；
+  * local_body（6 条）：正文≠标题，按清单给出的本机路径与 JSON 指针取回正文、
+    校验 sha256 == excerpt_raw_sha256 后参与比对；文件或字段不可得时打印
+    「跳过 N 条（正文需本机提供）」，不算失败；取回的正文哈希不符按比对不一致处理；
+  * excluded（6 条）：正文永久缺失，不比对；脚本打印剔除条数与去向（指向范围清单），不静默少跑。
+- 判据与引擎解耦后（rulesets/en.json），任何一格变化都说明重构改了行为，必须修回去；
+  比对逻辑与基线期望值均不改。
+- 退出码：0 全部通过（含跳过）；1 有比对不一致（含取回正文哈希不符）；2 用法/读取错误
+  （含范围清单与样本/基线对不上）。
+
 口径（--verify-registry / --write-registry / --print-diff）：
 - 改前/改后规则集、判据正文、引擎、语料一律从登记里写死的 git 提交取 blob 字节
   （LF 口径），不读工作区字节，因此换机或换行尾设置不影响复算。
 - 每条样本的判定比较 emitted / reason / action / subject / value_kind 五项。
 - 工作区漂移检查把工作区字节 CRLF→LF 归一后再算哈希，与 git blob 口径一致。
 - 退出码：0 一致；1 不一致或工作区漂移；2 取不到 git 对象、登记文件损坏或参数错误。
-
-英文回归锁（无参数默认模式）口径见原说明：
-基准 tests/fixtures/timeline_en_baseline.json 由改造前的 rules_v2 生成，
-记录 4 套基准样本（dev / test / val / def）共 97 条的逐条判定。
-判据与引擎解耦后（rulesets/en.json），这里任何一格变化都说明重构改了行为，必须修回去。
 """
 
 from __future__ import annotations
@@ -49,7 +58,10 @@ SETS = {
 }
 
 DEFAULT_REGISTRY = ROOT / "data" / "ruleset_regression_diff.json"
+DEFAULT_BASELINE = ROOT / "tests" / "fixtures" / "timeline_en_baseline.json"
+DEFAULT_SCOPE = ROOT / "tests" / "fixtures" / "timeline_en_scope.json"
 VERDICT_FIELDS = ("emitted", "reason", "action", "subject", "value_kind")
+SCOPE_VALUES = ("self_evident", "local_body", "excluded")
 
 
 class RegistryError(Exception):
@@ -302,31 +314,164 @@ def cmd_print_diff(rev_id: str, path: Path) -> int:
     raise RegistryError(f"登记表里没有修订 {rev_id}")
 
 
+def load_scope() -> dict:
+    if not DEFAULT_SCOPE.is_file():
+        raise RegistryError(f"范围清单不存在：{DEFAULT_SCOPE}")
+    try:
+        scope = json.loads(DEFAULT_SCOPE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise RegistryError(f"范围清单不是合法 JSON：{exc}") from exc
+    if not isinstance(scope, dict) or not isinstance(scope.get("entries"), list):
+        raise RegistryError("范围清单缺少 entries 数组")
+    return scope
+
+
+def resolve_pointer(data, pointer: str):
+    """按 JSON Pointer（数组下标 0 基）取值，返回 (是否取到, 值)。"""
+    if not isinstance(pointer, str) or not pointer.startswith("/"):
+        raise RegistryError(f"范围清单 pointer 非法：{pointer!r}")
+    cur = data
+    for raw in pointer.split("/")[1:]:
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(cur, list):
+            try:
+                idx = int(token)
+            except ValueError:
+                return False, None
+            if idx < 0 or idx >= len(cur):
+                return False, None
+            cur = cur[idx]
+        elif isinstance(cur, dict):
+            if token not in cur:
+                return False, None
+            cur = cur[token]
+        else:
+            return False, None
+    return True, cur
+
+
+def fetch_local_body(entry: dict) -> tuple[str, str, str | None]:
+    """取回 local_body 正文，返回 (状态, 正文, 实际哈希)；状态为 ok / missing / mismatch。"""
+    src = entry.get("source")
+    if not isinstance(src, dict) or not src.get("path") or not src.get("pointer"):
+        raise RegistryError(
+            f"范围清单 {entry.get('set')}/{entry.get('id')} local_body 缺少 source.path / source.pointer"
+        )
+    target = ROOT / src["path"]
+    if not target.is_file():
+        return "missing", "", None
+    data = json.loads(target.read_text(encoding="utf-8"))
+    found, value = resolve_pointer(data, src["pointer"])
+    if not found or not isinstance(value, str):
+        return "missing", "", None
+    got_sha = sha256_hex(value.encode("utf-8"))
+    if got_sha != entry.get("excerpt_raw_sha256"):
+        return "mismatch", value, got_sha
+    return "ok", value, got_sha
+
+
 def run_en_baseline() -> int:
-    """原有英文回归锁：97 条英文判定必须与改造前基线逐条一致。"""
-    baseline = json.loads(
-        (ROOT / "tests" / "fixtures" / "timeline_en_baseline.json").read_text(encoding="utf-8")
-    )
+    """英文回归锁：按范围清单逐条比对英文判定与改造前基线。"""
+    baseline = json.loads(DEFAULT_BASELINE.read_text(encoding="utf-8"))
+    scope = load_scope()
+    entries: dict[tuple[str, str], dict] = {}
+    for entry in scope["entries"]:
+        if not isinstance(entry, dict):
+            raise RegistryError("范围清单 entries 含非对象条目")
+        tag, item_id, kind = entry.get("set"), entry.get("id"), entry.get("scope")
+        if tag not in SETS:
+            raise RegistryError(f"范围清单含未知样本集：{tag!r}")
+        if not isinstance(item_id, str) or not item_id:
+            raise RegistryError(f"范围清单含非法 id：{item_id!r}")
+        if kind not in SCOPE_VALUES:
+            raise RegistryError(f"范围清单 {tag}/{item_id} 的 scope 非法：{kind!r}")
+        key = (tag, item_id)
+        if key in entries:
+            raise RegistryError(f"范围清单重复条目：{tag}/{item_id}")
+        entries[key] = entry
+
+    actual_counts = {"total": len(entries)}
+    for kind in SCOPE_VALUES:
+        actual_counts[kind] = sum(1 for e in entries.values() if e["scope"] == kind)
+    if scope.get("counts") != actual_counts:
+        raise RegistryError(
+            f"范围清单 counts 与条目不符：声明={scope.get('counts')} 实际={actual_counts}"
+        )
+
     rs = load_ruleset("en")
     diffs = []
     checked = 0
+    checked_by_kind = {kind: 0 for kind in SCOPE_VALUES}
+    skipped = []
+    excluded = []
+    used = set()
     for tag, fn in SETS.items():
         items = json.loads((TIMELINE_DIR / fn).read_text(encoding="utf-8"))
         start, end = (dt.date.fromisoformat(x) for x in baseline[tag]["window"])
         for it in items:
-            checked += 1
+            key = (tag, it["id"])
+            entry = entries.get(key)
+            if entry is None:
+                raise RegistryError(f"范围清单漏列条目：{tag}/{it['id']}")
+            used.add(key)
+            kind = entry["scope"]
+            if kind == "excluded":
+                if not entry.get("reason"):
+                    raise RegistryError(f"范围清单 {tag}/{it['id']} 标记 excluded 但缺少 reason")
+                excluded.append(f"{tag}/{it['id']}")
+                continue
             raw = dict(it)
             raw["link"] = it["url"]
+            if kind == "self_evident":
+                if sha256_hex(it["title"].encode("utf-8")) != it.get("excerpt_raw_sha256"):
+                    raise RegistryError(
+                        f"范围清单 {tag}/{it['id']} 标为 self_evident，但 sha256(title) != excerpt_raw_sha256"
+                    )
+                raw["excerpt"] = it["title"]
+            else:
+                status, body, got_sha = fetch_local_body(entry)
+                if status == "missing":
+                    skipped.append(f"{tag}/{it['id']}")
+                    continue
+                if status == "mismatch":
+                    checked += 1
+                    diffs.append(
+                        (
+                            tag,
+                            it["id"],
+                            f"excerpt_raw_sha256={entry.get('excerpt_raw_sha256')}",
+                            f"取回正文哈希不符：got={got_sha}",
+                        )
+                    )
+                    continue
+                raw["excerpt"] = body
+            checked += 1
+            checked_by_kind[kind] += 1
             got = verdict(raw, start, end, rs)
             want = baseline[tag]["items"][it["id"]]
             if got != want:
                 diffs.append((tag, it["id"], want, got))
+
+    extra = sorted(set(entries) - used)
+    if extra:
+        raise RegistryError(f"范围清单含样本文件里不存在的条目：{extra}")
+
+    if skipped:
+        print(f"[SKIP] 跳过 {len(skipped)} 条（正文需本机提供）：{', '.join(skipped)}")
+    print(
+        f"[INFO] 剔除 {len(excluded)} 条（正文永久缺失，名单与原因见 "
+        f"tests/fixtures/timeline_en_scope.json）：{', '.join(excluded)}"
+    )
     if diffs:
         for tag, item_id, want, got in diffs:
             print(f"[FAIL] {tag}/{item_id}\n  want={want}\n  got ={got}")
         print(f"\n{len(diffs)}/{checked} 条判定变了")
         return 1
-    print(f"[OK] {checked} 条英文判定与改造前逐条一致")
+    print(
+        f"[OK] {checked} 条英文判定与改造前逐条一致"
+        f"（self_evident {checked_by_kind['self_evident']} ｜ local_body {checked_by_kind['local_body']}"
+        f" ｜ 跳过 {len(skipped)} ｜ 明示剔除 {len(excluded)}）"
+    )
     return 0
 
 

@@ -131,7 +131,7 @@
   `extract_method` 标识，以及该语言的基准样本；引擎不加语言分支。
 - **已有成文材料（就地引用，不复制）**：
   - 中文判据与样本分类：[event_definition_zh.md](event_definition_zh.md)（§ 复算段给出 `rulesets/zh.json` 与 `rules_v2-zh.1` 的口径）；
-  - 英文回归锁：[tests/run_ruleset_regression.py](../../tests/run_ruleset_regression.py)（97 条逐条一致）；
+  - 英文回归锁：[tests/run_ruleset_regression.py](../../tests/run_ruleset_regression.py)：85 条自证样本自动比对 + 6 条本机正文样本（可得时比对、不可得时跳过，不算失败）+ 6 条明示剔除（正文永久缺失）；逐条归属与剔除原因见 [tests/fixtures/timeline_en_scope.json](../../tests/fixtures/timeline_en_scope.json)；
   - 中文规则评测：[eval_zh_rules.py](eval_zh_rules.py)。
 
 ## 8. 我认为**不该**定死的条目（附理由）

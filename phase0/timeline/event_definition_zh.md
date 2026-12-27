@@ -1026,7 +1026,7 @@ python -c "import json,re;rows=json.load(open(r'C:\Users\24063\AppData\Local\Tem
 
 误收未涨的原因：`并网投运` 在 80 条里只命中 A05 一条（A=是），没有把任何 A=不是 的条目拉成「是」。误收仍为 A04、A19、B03、B11、B12、B15 共 6 条，与补词前逐条相同。
 
-同日英文 97 条回归 `tests/run_ruleset_regression.py` 仍输出 `[OK] 97 条英文判定与改造前逐条一致`。
+英文回归锁 `tests/run_ruleset_regression.py` 的实际口径：85 条自证样本（正文即标题，自动比对）+ 6 条本机正文样本（正文可得时参与比对，不可得时跳过、不算失败）+ 6 条明示剔除（正文永久缺失，剔除名单与原因见 `tests/fixtures/timeline_en_scope.json`）。
 
 #### 12.5.6 活动类过滤器（`rules_v2-zh.2`）：减负的代价
 

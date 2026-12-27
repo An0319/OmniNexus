@@ -1,0 +1,540 @@
+{
+  "schema_version": 1,
+  "description": "英文回归锁范围清单（唯一 owner，tests/run_ruleset_regression.py 现读）：逐条列出 4 套基准样本 97 条的归属。self_evident=正文即标题（sha256(title)==excerpt_raw_sha256），自动复算比对；local_body=正文≠标题，按 source.path + source.pointer 取回并校验 excerpt_raw_sha256 后参与比对，取不到时跳过、不算失败；excluded=正文永久缺失，不比对，脚本明示剔除条数并指向本清单。",
+  "baseline": "tests/fixtures/timeline_en_baseline.json",
+  "counts": {
+    "total": 97,
+    "self_evident": 85,
+    "local_body": 6,
+    "excluded": 6
+  },
+  "entries": [
+    {
+      "set": "dev",
+      "id": "B01",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B02",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B03",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B04",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B05",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B06",
+      "scope": "excluded",
+      "reason": "正文在仓库与本机任何位置均不可得（永久缺失）；仅标题复算与基线一致，但不作为回归比对项"
+    },
+    {
+      "set": "dev",
+      "id": "B07",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B08",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B09",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B10",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B11",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B12",
+      "scope": "excluded",
+      "reason": "标题复算与基线不符（基线 emitted=true / action=trial_result / subject=GC Cell，标题复算得 unparsed_action）；正文永久缺失，任何位置均不可得"
+    },
+    {
+      "set": "dev",
+      "id": "B13",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B14",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B15",
+      "scope": "local_body",
+      "excerpt_raw_sha256": "fc541fd57da89fc6710f6b1e21a40b9d9c99663bf23cebedaf00ee0375b5baf2",
+      "source": {
+        "path": "phase0/timeline/probe_sources.json",
+        "pointer": "/results/2/sample_items/1/excerpt"
+      },
+      "note": "正文取自仓库内公开文件；正文≠标题，sha256(正文)==excerpt_raw_sha256"
+    },
+    {
+      "set": "dev",
+      "id": "B16",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B17",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B18",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B19",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B20",
+      "scope": "local_body",
+      "excerpt_raw_sha256": "614ccf62bfd1a131501cd641eeb8fdd5e97c8b6d820cb0f39ac4c4cd7ab8cdb0",
+      "source": {
+        "path": "待确认-删除/phase0/timeline/out_def/raw_items.json",
+        "pointer": "/30/excerpt"
+      },
+      "note": "位于被忽略目录（仅本机留存）；sha256(正文)==excerpt_raw_sha256"
+    },
+    {
+      "set": "dev",
+      "id": "B21",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B22",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B23",
+      "scope": "excluded",
+      "reason": "正文在仓库与本机任何位置均不可得（永久缺失）；仅标题复算与基线一致，但不作为回归比对项"
+    },
+    {
+      "set": "dev",
+      "id": "B24",
+      "scope": "self_evident"
+    },
+    {
+      "set": "dev",
+      "id": "B25",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B01",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B02",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B03",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B04",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B05",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B06",
+      "scope": "excluded",
+      "reason": "正文在仓库与本机任何位置均不可得（永久缺失）；仅标题复算与基线一致，但不作为回归比对项"
+    },
+    {
+      "set": "test",
+      "id": "B07",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B08",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B09",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B10",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B11",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B12",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B13",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B14",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B15",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B16",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B17",
+      "scope": "local_body",
+      "excerpt_raw_sha256": "36a8fb756a20efb95756ddefbde9ff6dc9f29b5000a69a73bf810ddba584c762",
+      "source": {
+        "path": "待确认-删除/phase0/timeline/out_test/events.json",
+        "pointer": "/rejects/6/title"
+      },
+      "note": "位于被忽略目录（仅本机留存）；条目正文存于 rejects[6].title，sha256==excerpt_raw_sha256"
+    },
+    {
+      "set": "test",
+      "id": "B18",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B19",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B20",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B21",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B22",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B23",
+      "scope": "self_evident"
+    },
+    {
+      "set": "test",
+      "id": "B24",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B01",
+      "scope": "local_body",
+      "excerpt_raw_sha256": "d2dad8e0a3bf1f194592c7c7d6e0943f802ece7b87f3bc4bfa24fd428425da64",
+      "source": {
+        "path": "待确认-删除/phase0/timeline/out_val/events.json",
+        "pointer": "/rejects/10/title"
+      },
+      "note": "位于被忽略目录（仅本机留存）；条目正文存于 rejects[10].title，sha256==excerpt_raw_sha256"
+    },
+    {
+      "set": "val",
+      "id": "B02",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B03",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B04",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B05",
+      "scope": "local_body",
+      "excerpt_raw_sha256": "e2e0a860e1a603fed35e15217f2ece25c6d7df2a88f2306c99134a9682c99a6a",
+      "source": {
+        "path": "待确认-删除/phase0/timeline/out_val/events.json",
+        "pointer": "/rejects/6/title"
+      },
+      "note": "位于被忽略目录（仅本机留存）；条目正文存于 rejects[6].title，sha256==excerpt_raw_sha256"
+    },
+    {
+      "set": "val",
+      "id": "B06",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B07",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B08",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B09",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B10",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B11",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B12",
+      "scope": "excluded",
+      "reason": "正文在仓库与本机任何位置均不可得（永久缺失）；仅标题复算与基线一致，但不作为回归比对项"
+    },
+    {
+      "set": "val",
+      "id": "B13",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B14",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B15",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B16",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B17",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B18",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B19",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B20",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B21",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B22",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B23",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B24",
+      "scope": "self_evident"
+    },
+    {
+      "set": "val",
+      "id": "B25",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B01",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B02",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B03",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B04",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B05",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B06",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B07",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B08",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B09",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B10",
+      "scope": "excluded",
+      "reason": "正文在仓库与本机任何位置均不可得（永久缺失）；仅标题复算与基线一致，但不作为回归比对项"
+    },
+    {
+      "set": "def",
+      "id": "B11",
+      "scope": "local_body",
+      "excerpt_raw_sha256": "d99594abf75cee34b42356eb08e785400b9bd40ca1d432c00ba42b3825a2d075",
+      "source": {
+        "path": "待确认-删除/phase0/timeline/out_def/items_body.json",
+        "pointer": "/10/excerpt"
+      },
+      "note": "位于被忽略目录（仅本机留存）；sha256(正文)==excerpt_raw_sha256"
+    },
+    {
+      "set": "def",
+      "id": "B12",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B13",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B14",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B15",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B16",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B17",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B18",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B19",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B20",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B21",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B22",
+      "scope": "self_evident"
+    },
+    {
+      "set": "def",
+      "id": "B23",
+      "scope": "self_evident"
+    }
+  ]
+}
