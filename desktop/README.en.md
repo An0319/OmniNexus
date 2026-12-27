@@ -51,8 +51,9 @@ Two more constraints worth stating up front:
   extractor **cannot recognise** — not "no events exist".
 - **The interface is Chinese-only.** User-facing copy is centralised under `desktop/ui/src/i18n/`, so an English
   string table can be added later; that table does **not** exist yet.
-- **No installer.** `bundle.active` is `false` in `tauri.conf.json`: no binary distribution, no signing, no
-  auto-update. You build and run it yourself.
+- **No signing or auto-update.** An NSIS installer can be produced with `cargo tauri build` (D3-1; commands and
+  hashes are in the build-record section of the Chinese README). Packages are unsigned, and clean-machine install
+  and launch verification (D3-3) has not been done yet.
 - **Not a background service.** Nothing is checked while the machine is off; due items are re-checked once when
   you open the app.
 - **Only actually run on Windows.** Tauri is cross-platform, but the window config and the "hide the child
@@ -75,6 +76,26 @@ cargo run
 
 For layout-only work you can run `cd desktop/ui && npm run dev` in a normal browser. There is **no process
 bridge** there, so the UI will show "process bridge unavailable" — that is expected.
+
+## Windows installer (D3-1 run)
+
+Requires a machine-level `tauri-cli` (not listed in `package.json`):
+
+```bash
+cargo install tauri-cli --version "^2" --locked
+```
+
+`--locked` is required: tauri-cli 2.13.1 declares `minisign = "0.10"`, which resolves to 0.10.1 and fails to compile (E0061); `--locked` pins the `minisign 0.10.0` from its bundled `Cargo.lock`.
+
+Commands run in `desktop/src-tauri` (all exit code 0):
+
+| Command | Result |
+|---|---|
+| `cargo tauri --version` | `tauri-cli 2.13.1` |
+| `cargo tauri icon ../../dashboard/public/brand/OmniNexus-logo.svg --output icons` | regenerates `icons/` from the repo brand SVG |
+| `cargo tauri build` | builds `target/release/OmniNexus.exe` (9,737,216 bytes, SHA-256 `ADFDDEA4EEBBAE7C5EE2C070B9765FB5D0002E9F1A4CBC75BF208B2FFC0242AA`) and the NSIS installer `target/release/bundle/nsis/OmniNexus_0.1.0_x64-setup.exe` (2,156,332 bytes, SHA-256 `17BDD1289C07A4A2EF98F73ABAC7D564417413E5D79D211FFD00A0C4756839F0`; metadata `ProductName=OmniNexus`, `FileVersion=0.1.0`) |
+
+`tauri.conf.json` sets `productName` and `mainBinaryName` to `OmniNexus` (matching the `Cargo.toml` package name); the window title and UI copy stay Chinese. `identifier` remains `com.omninexus.mnx-shell` because it is the AppData directory name — changing it would orphan existing layouts. The installer is unsigned, has no auto-update, and has not been installed or launched on a clean Windows machine (D3-3, deferred until the author returns home in January 2027 with an independent Windows machine without a dev environment). See the Chinese README for warnings and full details.
 
 ## Layout
 

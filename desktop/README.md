@@ -32,7 +32,7 @@
 
 - **抽取引擎仍是英文口径，中文话题搜不到可用结果。** 具体是：动作词表 `rules_v2` 全英文；「不是事件」的规则只匹配英文开头；Google 新闻源写死 `hl=en-US&gl=US&ceid=US:en`；另外两个源（临床试验登记、美国联邦公报）本身就是英文库。用中文话题去搜，多数结果是**认不出来**，不是「没有事件」。
 - **界面只有中文。** 文案已集中到 `desktop/ui/src/i18n/`，为将来加英文留了位，但英文词表**还没做**。
-- **没有安装包。** `tauri.conf.json` 里 `bundle.active` 为 `false`，没有签名、没有自动更新，只能自己编译运行。
+- **没有签名与自动更新。** NSIS 安装包已能由 `cargo tauri build` 生成（D3-1，见下「Windows 安装包（D3-1 实跑）」），但未做代码签名、没有自动更新；干净机安装与启动验证归 D3-3，尚未做。
 - **不是后台服务。** 关机期间不核验；到期项在打开时补核一次。
 - **只在 Windows 上实际跑过。** Tauri 本身跨平台，但窗口配置与「隐藏子进程控制台」都按 Windows 写的，其他系统未验证。
 
@@ -74,7 +74,7 @@ Node 版本满足 Vite 8 的要求（`^20.19.0 || >=22.12.0`）。
 | 命令 | 工作目录 | 结果 |
 |---|---|---|
 | `npm run build` | `desktop/ui` | 退出码 0；`✓ 26 modules transformed`；`✓ built in 454ms`；产物在 `desktop/ui/dist/`：`index.html` 412 B、`index-*.css` 65770 B、`index-*.js` 280855 B |
-| `cargo build` | `desktop/src-tauri` | 退出码 0；全量构建耗时 2m54s；产物 `target\debug\mnx-shell.exe`，13,469,184 字节 |
+| `cargo build` | `desktop/src-tauri` | 退出码 0；耗时 28.53s（增量）；产物 `target\debug\OmniNexus.exe`，13,579,264 字节 |
 | `cargo run` | `desktop/src-tauri` | 打开窗口，标题「脉络 · 预注册验证流水线（F 桌面壳）」，尺寸按逻辑像素 1280×900 |
 
 窗口宽高写在 `desktop/src-tauri/tauri.conf.json` 的 `width`/`height`（1280/900），按逻辑像素解释。本机为 150% 缩放，屏幕上实际占 1920×1350 物理像素；**判据定为逻辑像素，不改 `tauri.conf.json`**，免得不同缩放的机器各写一套尺寸。
@@ -91,10 +91,11 @@ Node 版本满足 Vite 8 的要求（`^20.19.0 || >=22.12.0`）。
 ### 边界
 
 - 截图与构建日志原文都在 `docs/` 下，已被 `.gitignore` 排除，**不入库**；本节不写具体时刻，产物与截图的修改时间只能按本机文件系统时间（客户端时间）引用，没有独立于本机的时刻记录，不据此宣称任何服务端时刻或「已冻结」。
-- 没有安装包：`tauri.conf.json` 的 `bundle.active` 为 `false`，启动仍要 `cargo run`；打包归 D3-1。
+- 开发时仍可 `cargo run`；安装包已能生成（D3-1，见下「Windows 安装包（D3-1 实跑）」），未做代码签名，干净机安装与启动验证归 D3-3（押后：等作者回国（2027 年 1 月）拿到独立、无开发环境的 Windows 电脑后再做）。
 - 解释器发现只核「文件在、跑得起来、是 Python 3」，不核 `requests` 是否装好；缺依赖时表现为脚本自身报 `ModuleNotFoundError`，桥原样回传 `stderr`，不改写、不替用户装包。发现结果不缓存，每次桥命令都重新走一遍（一条命令多起一次探测进程），换机后无需重启即可生效。
-- `npm install` 留下的 `desktop/ui/package-lock.json` 一行改动（补 `"license": "AGPL-3.0-only"`）已随提交 978fa1691e451a78046fad1a6c82dd6cf66d26af 入库并推送，工作区无未提交改动。
-- 本轮未改 `chains/*.yaml` 的 `judgement`、`chains/project_budget.json`、`*.record.runs.jsonl`、`.github/workflows/test.yml`；本轮改动已随提交 978fa1691e451a78046fad1a6c82dd6cf66d26af 入库并推送。
+- `npm install` 留下的 `desktop/ui/package-lock.json` 一行改动（补 `"license": "AGPL-3.0-only"`）已随提交 978fa1691e451a78046fad1a6c82dd6cf66d26af 入库并推送。
+- 打包相关改动（`desktop/src-tauri/tauri.conf.json`、`desktop/src-tauri/Cargo.toml` 与 `Cargo.lock` 的包名、`desktop/src-tauri/icons/` 的 5 份已跟踪位图、`desktop/README.md`、`desktop/README.en.md`）入库推送；`cargo tauri icon` 额外生成的未入库图标（`64x64.png`、`icon.icns`、`StoreLogo.png`、`Square*Logo.png`、`ios/`、`android/`）留在本机工作区。
+- 未改 `chains/*.yaml` 的 `judgement`、`chains/project_budget.json`、`*.record.runs.jsonl`、`.github/workflows/test.yml`。
 
 ### Python 解释器发现（D3-2 实跑）
 
@@ -107,6 +108,44 @@ Node 版本满足 Vite 8 的要求（`^20.19.0 || >=22.12.0`）。
 五条测试各管一件事：`probe_rejects_missing_file`（不存在的路径判「文件不存在」）、`missing_message_lists_places_and_manual_step`（报错逐条列位置并给出 `MNX_PYTHON` 与 `pythonPath` 两种指路）、`falls_back_when_explicit_path_is_missing`（**换机场景**：显式路径不存在时仍发现到可用解释器并探测通过）、`env_override_is_used`（`MNX_PYTHON` 指向的解释器被直接采用）、`install_dir_scan_finds_a_working_python`（PATH 里没有解释器时，常见安装目录兜住；本机列出 `Python314`、`Python313`、`Python312` 与 `Launcher\py.exe` 四个可用解释器）。
 
 没做到的一层：没有卸掉本机 Python 去真跑界面，「换机」是用不存在的显式路径模拟的；真机安装与启动验证归 D3-3。
+
+### Windows 安装包（D3-1 实跑）
+
+| 项 | 取值 | 来源 |
+|---|---|---|
+| tauri-cli | 2.13.1（输出 `tauri-cli 2.13.1`；可执行文件 `%USERPROFILE%\.cargo\bin\cargo-tauri.exe`，没有独立的 `tauri.exe`，入口是 `cargo tauri`） | `cargo tauri --version` |
+| NSIS | 3.13 与 `nsis_tauri_utils` 0.6.1，首次 `cargo tauri build` 自动下载到 `%LOCALAPPDATA%\tauri` | 构建日志 `Downloading .../nsis-3.13.zip` |
+
+`tauri-cli` 用机器级安装，不写进本项目的 `package.json`：
+
+```bash
+cargo install tauri-cli --version "^2" --locked
+```
+
+`--locked` 必带：tauri-cli 2.13.1 的 `Cargo.toml` 只写 `minisign = "0.10"`，不带 `--locked` 时解析到 `minisign 0.10.1`，其 `generate_encrypted_keypair` 多了 `KeyAlgorithm` 参数，tauri-cli 编译报 `E0061` 并以退出码 101 失败；`--locked` 让 cargo 用 tauri-cli 发布包自带 `Cargo.lock` 里的 `minisign 0.10.0`，退出码 0。
+
+构建命令与结果（工作目录均为 `desktop/src-tauri`）：
+
+| 命令 | 结果 |
+|---|---|
+| `cargo tauri --version` | 退出码 0；输出 `tauri-cli 2.13.1` |
+| `cargo tauri icon ../../dashboard/public/brand/OmniNexus-logo.svg --output icons` | 退出码 0；从仓库内品牌矢量源重生成 `icons/`：`32x32.png`（510 B，32×32）、`64x64.png`（883 B）、`128x128.png`（1574 B，128×128）、`128x128@2x.png`（3138 B，256×256）、`icon.png`（7063 B，512×512）、`icon.ico`（7128 B）、`icon.icns`（43331 B）、`StoreLogo.png` 与八张 `Square*Logo.png`、`ios/` 与 `android/` 各套。日志有一条非致命警告 `Warn Failed to load a font face 0 from 'C:\windows\Fonts\mstmc.ttf' cause malformed font.`，退出码仍为 0 |
+| `cargo tauri build` | 退出码 0；主程序 `target\release\OmniNexus.exe` 9,737,216 B，SHA-256 `ADFDDEA4EEBBAE7C5EE2C070B9765FB5D0002E9F1A4CBC75BF208B2FFC0242AA`；安装包 `target\release\bundle\nsis\OmniNexus_0.1.0_x64-setup.exe` 2,156,332 B，SHA-256 `17BDD1289C07A4A2EF98F73ABAC7D564417413E5D79D211FFD00A0C4756839F0`，`ProductName=OmniNexus`、`FileVersion=0.1.0`，文件名与元数据均无中文、无乱码 |
+
+本机实际重跑记录：`cargo tauri build` 有两次以退出码 1 结束，报 `Error failed to bundle project: 目录不是空的。 (os error 145)`，发生在清理 `target\release\nsis\x64` 临时目录时；随后重跑退出码 0，产出上列安装包。
+
+`desktop/src-tauri/tauri.conf.json` 的打包相关配置：
+
+- `productName` 与 `mainBinaryName` 均为 `OmniNexus`，`desktop/src-tauri/Cargo.toml` 的包名同为 `OmniNexus`：Tauri 2 用 `productName` 生成安装包文件名（`<productName>_<version>_<arch>-setup.exe`）、安装目录与开始菜单项，主程序名与 cargo 产物统一为 `OmniNexus.exe`；用 ASCII 名避免 NSIS 下非 ASCII 文件名失败或乱码，中文名不进入安装包文件名与元数据。
+- 窗口标题 `app.windows[0].title` 仍是「脉络 · 预注册验证流水线（F 桌面壳）」，界面文案未改。
+- `identifier` 保持 `com.omninexus.mnx-shell` 不动：它是 AppData 目录名（`%APPDATA%\com.omninexus.mnx-shell\`），改了会让已有布局数据丢失。
+- `bundle.active` 为 `true`，`targets` 为 `"nsis"`，`bundle.icon` 列出已入库的四份位图：`icons/32x32.png`、`icons/128x128.png`、`icons/128x128@2x.png`、`icons/icon.ico`。
+
+边界：
+
+- 安装包未做代码签名，也没有自动更新；Windows SmartScreen 可能对未签名安装程序给出提示。
+- 只在本机跑通了「产出安装包」；没有运行安装包（未装、未双击），干净 Windows 上的安装、启动与完成一次判定归 D3-3，押后：等作者回国（2027 年 1 月）拿到独立、无开发环境的 Windows 电脑后再做，尚未验证。
+- 构建日志另存本机 `%TEMP%\tauri-build-omninexus-final2.log`（不入库、外部不可核）。日志有一条警告 `Failed to add bundler type to the binary: __TAURI_BUNDLE_TYPE variable not found in binary`：当前 `tauri` crate 为 2.12.5、`tauri-cli` 为 2.13.1，该标记只用于更新插件识别；本壳未接更新插件，NSIS 安装包仍正常产出。
 
 ## 目录
 
