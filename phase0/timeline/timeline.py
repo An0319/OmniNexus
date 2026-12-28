@@ -327,11 +327,38 @@ def rss_items(text: str) -> list[dict]:
     return items
 
 
-# ---------------------------------------------------------------- 源适配器
+# ---------------------------------------------------------------- 源插件加载与通用执行器
+#
+# 数据源是数据，不是代码分支（与 R24 同一把尺子）：
+# 新增一个源 = 在 sources/ 下新增一份声明 JSON，本文件一行不动。
+# 声明文件里的未知字段一律忽略；单个源声明损坏只让该源报错，不拖垮其它源。
+
+SOURCES_DIR = Path(__file__).resolve().parent / "sources"
 
 
 class RulesetConfigError(Exception):
     """规则集缺必要参数：宁可明确失败，也不静默兜底。"""
+
+
+class SourceLoadError(Exception):
+    """源声明加载失败：按源隔离，调用该源时错误进入输出而不是静默吞掉。"""
+
+
+def source_error_code(exc: Exception) -> str:
+    """把取源异常归入契约里的失败码，写进 sources_stats[source].error_code。"""
+    if isinstance(exc, requests.exceptions.Timeout):
+        return "SRC_TIMEOUT"
+    if isinstance(exc, requests.exceptions.HTTPError):
+        return "SRC_HTTP_STATUS"
+    if isinstance(exc, requests.exceptions.RequestException):
+        return "SRC_NETWORK"
+    if isinstance(exc, RulesetConfigError):
+        return "SRC_CONFIG"
+    if isinstance(exc, SourceLoadError):
+        return "SRC_LOAD"
+    if isinstance(exc, (json.JSONDecodeError, ET.ParseError, ValueError)):
+        return "SRC_PARSE"
+    return "SRC_UNKNOWN"
 
 
 def _need(cfg: dict, key: str, source: str) -> str:
@@ -343,235 +370,368 @@ def _need(cfg: dict, key: str, source: str) -> str:
     return value
 
 
-def fetch_google_news(
-    query: str, start: dt.date, end: dt.date, limit: int, cfg: dict | None = None
-) -> list[dict]:
-    """近期窗口用 when:Nd；历史窗口用 after:/before: 运算符（已实测可用，2026-11-08）。
+def _lookup_path(value, path: str):
+    """按点分路径取值，返回 (是否找到, 值)；支持字典键与列表下标。"""
+    cur = value
+    if not path:
+        return True, cur
+    for part in str(path).split("."):
+        if isinstance(cur, dict):
+            if part not in cur:
+                return False, None
+            cur = cur[part]
+        elif isinstance(cur, list):
+            try:
+                idx = int(part)
+            except ValueError:
+                return False, None
+            if idx < 0 or idx >= len(cur):
+                return False, None
+            cur = cur[idx]
+        else:
+            return False, None
+    return True, cur
 
-    语言区参数全部来自规则集；引擎不留任何语言默认值，缺参数直接报错。
-    """
-    hl = _need(cfg, "hl", "google_news")
-    gl = _need(cfg, "gl", "google_news")
-    ceid = _need(cfg, "ceid", "google_news")
-    source_id = _need(cfg, "source_id", "google_news")
-    today = dt.datetime.now(dt.timezone.utc).date()
-    if (today - end).days <= 7:
-        days = max(1, (end - start).days + 1)
-        q = f"{quote_plus(query)}+when:{days}d"
+
+def _extract_path(value, path: str, default=None):
+    found, got = _lookup_path(value, path)
+    if not found or got is None:
+        return default
+    return got
+
+
+def _render_template(template: str, ctx: dict, item) -> str:
+    """替换 {name}：cfg.x 取规则集参数（必填），其余取请求输入/vars/条目路径。"""
+
+    def repl(match):
+        name = match.group(1).strip()
+        if name.startswith("cfg."):
+            return str(_need(ctx["cfg"], name[4:], ctx["source_id"]))
+        if name in ctx["vars"]:
+            val = ctx["vars"][name]
+            return "" if val is None else str(val)
+        if name in ctx["inputs"]:
+            val = ctx["inputs"][name]
+            return "" if val is None else str(val)
+        if item is not None:
+            found, val = _lookup_path(item, name)
+            if found:
+                return "None" if val is None else str(val)
+        return ""
+
+    return re.sub(r"\{([^{}]+)\}", repl, template)
+
+
+def _apply_ops(value, ops, ctx: dict, item, computed: dict, time_value):
+    for op in ops or []:
+        if isinstance(op, str):
+            name = op
+            param = {}
+        else:
+            name = op.get("op")
+            param = op
+        if name == "clean":
+            value = clean("" if value is None else str(value))
+        elif name == "truncate":
+            value = ("" if value is None else str(value))[: int(param["n"])]
+        elif name == "strip":
+            value = ("" if value is None else str(value)).strip()
+        elif name == "str":
+            value = "" if value is None else str(value)
+        elif name == "min":
+            value = min(value, param["value"])
+        elif name == "empty_to_null":
+            value = value if value else None
+        elif name == "epoch":
+            value = _epoch(value, param.get("unit", "s"))
+        elif name == "date_struct":
+            if isinstance(value, dict):
+                value = value.get("date", "")
+            else:
+                value = str(value or "")
+        elif name == "absolutize":
+            text = "" if value is None else str(value)
+            base = str(param["base"]).rstrip("/")
+            if text.startswith(("http://", "https://")):
+                value = text
+            else:
+                value = base + "/" + text.lstrip("/")
+        elif name == "strip_suffix":
+            suffix = _eval_spec(param["suffix"], ctx, item, computed, time_value)
+            sep = param.get("sep", "")
+            text = "" if value is None else str(value)
+            if suffix and text.endswith(sep + str(suffix)):
+                value = text[: -(len(str(suffix)) + len(sep))].strip()
+            else:
+                value = text
+        else:
+            raise SourceLoadError("未知变换 op：" + str(name))
+    return value
+
+
+def _eval_spec(spec, ctx: dict, item, computed: dict, time_value):
+    if not isinstance(spec, dict):
+        return spec
+    if "$spec" in spec and len(spec) == 1:
+        return _eval_spec(spec["$spec"], ctx, item, computed, time_value)
+    if "const" in spec:
+        value = spec["const"]
+    elif "input" in spec:
+        value = ctx["inputs"].get(spec["input"])
+    elif "cfg" in spec:
+        value = _need(ctx["cfg"], spec["cfg"], ctx["source_id"])
+    elif "var" in spec:
+        value = ctx["vars"].get(spec["var"])
+    elif "path" in spec:
+        value = _extract_path(item, spec["path"], spec.get("default"))
+    elif "template" in spec:
+        value = _render_template(spec["template"], ctx, item)
+    elif "first_nonempty" in spec:
+        value = spec.get("default", "")
+        for branch in spec["first_nonempty"]:
+            got = _eval_spec(branch, ctx, item, computed, time_value)
+            if got:
+                value = got
+                break
+    elif "when" in spec:
+        cond = _eval_spec(spec["when"], ctx, item, computed, time_value)
+        if cond:
+            value = _eval_spec(spec.get("then", {"const": None}), ctx, item, computed, time_value)
+        else:
+            value = _eval_spec(spec.get("else", {"const": None}), ctx, item, computed, time_value)
+    elif "concat" in spec:
+        parts = []
+        for branch in spec["concat"]:
+            got = _eval_spec(branch, ctx, item, computed, time_value)
+            parts.append("" if got is None else str(got))
+        value = "".join(parts)
+    elif "field" in spec:
+        value = computed.get(spec["field"])
+    elif "time" in spec:
+        value = time_value
+    elif "builtin" in spec:
+        if spec["builtin"] == "now_utc":
+            value = now_utc()
+        else:
+            raise SourceLoadError("未知 builtin：" + str(spec["builtin"]))
+    elif "window_query" in spec:
+        recent_days = int(spec["window_query"].get("recent_days", 7))
+        end = ctx["end_date"]
+        start = ctx["start_date"]
+        if (ctx["today"] - end).days <= recent_days:
+            days = max(1, (end - start).days + 1)
+            value = quote_plus(ctx["query"]) + "+when:%dd" % days
+        else:
+            value = (
+                quote_plus(ctx["query"])
+                + "+after:"
+                + start.isoformat()
+                + "+before:"
+                + (end + dt.timedelta(days=1)).isoformat()
+            )
     else:
-        q = f"{quote_plus(query)}+after:{start.isoformat()}+before:{(end + dt.timedelta(days=1)).isoformat()}"
-    url = f"https://news.google.com/rss/search?q={q}&hl={hl}&gl={gl}&ceid={ceid}"
-    resp = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
-    resp.raise_for_status()
-    out = []
-    for it in rss_items(resp.text)[:limit]:
-        title = it["title"]
-        name = it["source_name"]
-        excerpt = it["excerpt"]
-        if name:
-            if title.endswith(f" - {name}"):
-                title = title[: -(len(name) + 3)].strip()
-            if excerpt.endswith(name):
-                excerpt = excerpt[: -len(name)].strip()
-        out.append(
-            {
-                "source_id": source_id,
-                "title": title,
-                "link": it["link"],
-                "url_kind": "aggregator",
-                "date": it["date"],
-                "excerpt": excerpt or title,
-                "excerpt_kind": None,
-                "source_name": name or "Google News",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": None,
-                "action_hint": None,
-                "object": None,
-            }
-        )
+        return spec
+    if "ops" in spec:
+        value = _apply_ops(value, spec["ops"], ctx, item, computed, time_value)
+    return value
+
+
+def _eval_map(mapping: dict, ctx: dict) -> dict:
+    out = {}
+    for key, value in (mapping or {}).items():
+        if isinstance(value, dict):
+            out[key] = _eval_spec(value, ctx, None, {}, None)
+        else:
+            out[key] = value
     return out
 
 
-def fetch_bing_news(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    url = f"https://www.bing.com/news/search?q={quote_plus(query)}&format=RSS"
-    resp = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
+def _eval_json(value, ctx: dict):
+    if isinstance(value, dict):
+        if set(value.keys()) == {"$spec"}:
+            return _eval_spec(value["$spec"], ctx, None, {}, None)
+        return {k: _eval_json(v, ctx) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_eval_json(v, ctx) for v in value]
+    return value
+
+
+def _parse_response(resp_spec: dict, resp):
+    fmt = resp_spec.get("format")
+    if resp_spec.get("encoding"):
+        resp.encoding = resp_spec["encoding"]
+    if fmt == "xml_rss":
+        return rss_items(resp.text)
+    if fmt == "html_list":
+        pattern = resp_spec["item_pattern"]
+        base_url = resp_spec.get("base_url") or ""
+        items = []
+        for match in re.finditer(pattern, resp.text, re.S):
+            row = dict(match.groupdict())
+            link = row.get("link") or ""
+            if base_url and link and not link.startswith(("http://", "https://")):
+                if link.startswith("./"):
+                    link = link[2:]
+                row["link"] = base_url.rstrip("/") + "/" + link.lstrip("/")
+            items.append(row)
+        return items
+    if fmt == "json":
+        payload = resp.json()
+    elif fmt == "jsonp_assign":
+        payload = json.loads(resp.text.split("=", 1)[1])
+    elif fmt == "jsonp_call":
+        text = resp.text.strip()
+        prefix = resp_spec.get("prefix") or ""
+        suffix = resp_spec.get("suffix") or ""
+        if prefix and suffix and text.startswith(prefix) and text.endswith(suffix):
+            text = text[len(prefix) : -len(suffix)]
+        payload = json.loads(text)
+    else:
+        raise SourceLoadError("未知响应格式：" + str(fmt))
+    items = _extract_path(payload, resp_spec.get("items_path", ""), [])
+    return items if isinstance(items, list) else []
+
+
+def _do_request(spec: dict, method: str, endpoint: str, ctx: dict, headers: dict):
+    if method == "GET":
+        if "query_params" in spec:
+            params = _eval_map(spec["query_params"], ctx)
+            resp = requests.get(endpoint, params=params, headers=headers, timeout=TIMEOUT)
+        else:
+            resp = requests.get(endpoint, headers=headers, timeout=TIMEOUT)
+    elif method == "POST":
+        if "json_body" in spec:
+            body = _eval_json(spec["json_body"], ctx)
+            resp = requests.post(endpoint, json=body, headers=headers, timeout=TIMEOUT)
+        else:
+            data = _eval_map(spec.get("form") or {}, ctx)
+            resp = requests.post(endpoint, data=data, headers=headers, timeout=TIMEOUT)
+    else:
+        raise SourceLoadError("不支持的 method：" + str(method))
     resp.raise_for_status()
-    out = []
-    for it in rss_items(resp.text)[:limit]:
-        out.append(
-            {
-                "source_id": "bing_news",
-                "title": it["title"],
-                "link": it["link"],
-                "url_kind": "publisher",
-                "date": it["date"],
-                "excerpt": it["excerpt"] or it["title"],
-                "excerpt_kind": None,
-                "source_name": it["source_name"] or "Bing News",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": None,
-                "action_hint": None,
-                "object": None,
-            }
-        )
-    return out
+    return resp
 
 
-def fetch_federal_register(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    params = {
-        "conditions[term]": query,
-        "conditions[publication_date][gte]": start.isoformat(),
-        "conditions[publication_date][lte]": end.isoformat(),
-        "per_page": str(min(limit, 100)),
-        "order": "newest",
+def _run_source(spec: dict, query: str, start: dt.date, end: dt.date, limit: int, cfg: dict) -> list[dict]:
+    source_id = spec["id"]
+    today = dt.datetime.now(dt.timezone.utc).date()
+    inputs = {
+        "query": query,
+        "query_plus": quote_plus(query),
+        "start": start.isoformat(),
+        "end": end.isoformat(),
+        "limit": limit,
     }
-    resp = requests.get(
-        "https://www.federalregister.gov/api/v1/documents.json", params=params, headers={"User-Agent": UA}, timeout=TIMEOUT
-    )
-    resp.raise_for_status()
-    out = []
-    for r in resp.json().get("results", [])[:limit]:
-        agencies = r.get("agencies") or []
-        agency = agencies[0].get("name") if agencies and isinstance(agencies[0], dict) else None
-        out.append(
-            {
-                "source_id": "federal_register",
-                "title": r.get("title", ""),
-                "link": r.get("html_url", ""),
-                "url_kind": "official",
-                "date": r.get("publication_date", ""),
-                "excerpt": (r.get("abstract") or r.get("title") or "")[:400],
-                "excerpt_kind": "abstract" if r.get("abstract") else "headline",
-                "source_name": agency or "Federal Register",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": agency,
-                "action_hint": "policy",
-                "object": r.get("title"),
-            }
-        )
-    return out
-
-
-def fetch_clinicaltrials(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    params = {
-        "query.term": query,
-        "pageSize": str(min(limit, 100)),
-        "sort": "LastUpdatePostDate:desc",
+    ctx = {
+        "cfg": cfg or {},
+        "source_id": source_id,
+        "inputs": inputs,
+        "vars": {"url_kind": spec.get("url_kind"), "id": source_id},
+        "start_date": start,
+        "end_date": end,
+        "today": today,
+        "query": query,
     }
-    resp = requests.get(
-        "https://clinicaltrials.gov/api/v2/studies", params=params, headers={"User-Agent": UA}, timeout=TIMEOUT
-    )
-    resp.raise_for_status()
+    for name, vspec in (spec.get("vars") or {}).items():
+        ctx["vars"][name] = _eval_spec(vspec, ctx, None, {}, None)
+    endpoint = _render_template(spec["endpoint"], ctx, None)
+    headers = {"User-Agent": UA}
+    headers.update(spec.get("headers") or {})
+    method = str(spec.get("method", "GET")).upper()
+    pagination = spec.get("pagination")
+    if pagination:
+        page_size = min(limit, int(pagination.get("page_size_max", limit)))
+        max_pages = max(1, (limit + page_size - 1) // page_size)
+        start_page = int(pagination.get("start_page", 0))
+    else:
+        page_size = limit
+        max_pages = 1
+        start_page = 0
+    rows: list = []
+    for offset in range(max_pages):
+        ctx["inputs"]["page"] = start_page + offset if pagination else 0
+        ctx["inputs"]["page_size"] = page_size
+        resp = _do_request(spec, method, endpoint, ctx, headers)
+        items = _parse_response(spec.get("response") or {}, resp)
+        if pagination:
+            if not items:
+                break
+            rows.extend(items[: max(0, limit - len(rows))])
+            if len(rows) >= limit:
+                break
+        else:
+            rows = items
+            break
+    rows = rows[:limit]
     out = []
-    for s in resp.json().get("studies", [])[:limit]:
-        p = s.get("protocolSection", {})
-        ident = p.get("identificationModule", {}) or {}
-        status = p.get("statusModule", {}) or {}
-        sponsor = (p.get("sponsorCollaboratorsModule", {}) or {}).get("leadSponsor", {}) or {}
-        phases = (p.get("designModule", {}) or {}).get("phases", []) or []
-        first_post = status.get("studyFirstPostDateStruct")
-        date = first_post.get("date", "") if isinstance(first_post, dict) else str(first_post or "")
-        out.append(
-            {
-                "source_id": "clinicaltrials",
-                "title": ident.get("briefTitle", ""),
-                "link": f"https://clinicaltrials.gov/study/{ident.get('nctId', '')}",
-                "url_kind": "official",
-                "date": date,
-                "excerpt": (p.get("descriptionModule", {}) or {}).get("briefSummary", "")[:400],
-                "excerpt_kind": "abstract",
-                "source_name": sponsor.get("name") or "ClinicalTrials.gov",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": sponsor.get("name"),
-                "action_hint": "registration",
-                "object": ident.get("briefTitle"),
-                "phase_hint": phases[0] if phases else None,
-            }
-        )
+    time_spec = (spec.get("time") or {}).get("source", {"const": ""})
+    fields = spec.get("fields") or {}
+    for row in rows:
+        time_value = _eval_spec(time_spec, ctx, row, {}, None)
+        if time_value is None:
+            time_value = ""
+        computed: dict = {}
+        for field_name, field_spec in fields.items():
+            computed[field_name] = _eval_spec(field_spec, ctx, row, computed, time_value)
+        skip = False
+        for field_name in spec.get("skip_if_empty") or []:
+            if not computed.get(field_name):
+                skip = True
+                break
+        if skip:
+            continue
+        flt = spec.get("filter") or {}
+        if "match_query" in flt:
+            text = "".join(str(computed.get(k) or "") for k in flt["match_query"])
+            if not _match_query(query, text):
+                continue
+        out.append(computed)
     return out
 
 
-def fetch_arxiv(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    url = (
-        "http://export.arxiv.org/api/query?search_query=all:%22"
-        f"{quote_plus(query)}%22&start=0&max_results={min(limit, 100)}"
-        "&sortBy=submittedDate&sortOrder=descending"
-    )
-    resp = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
-    resp.raise_for_status()
-    out = []
-    for it in rss_items(resp.text)[:limit]:
-        out.append(
-            {
-                "source_id": "arxiv",
-                "title": it["title"],
-                "link": it["link"],
-                "url_kind": "official",
-                "date": it["date"],
-                "excerpt": it["excerpt"],
-                "excerpt_kind": "abstract",
-                "source_name": "arXiv",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": None,
-                "action_hint": "publication",
-                "object": it["title"],
-            }
-        )
-    return out
+def _make_fetcher(spec: dict):
+    def _fetcher(query: str, start: dt.date, end: dt.date, limit: int, cfg: dict | None = None) -> list[dict]:
+        return _run_source(spec, query, start, end, limit, cfg or {})
+
+    _fetcher.__name__ = "fetch_" + str(spec.get("id"))
+    return _fetcher
 
 
-def fetch_yahoo(symbol: str, start: dt.date, end: dt.date, limit: int, cfg: dict | None = None) -> list[dict]:
-    """region/lang 由规则集提供；引擎不留英文兜底。"""
-    region = _need(cfg, "region", "yahoo_finance")
-    lang = _need(cfg, "lang", "yahoo_finance")
-    url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={quote_plus(symbol)}&region={region}&lang={lang}"
-    resp = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
-    resp.raise_for_status()
-    out = []
-    for it in rss_items(resp.text)[:limit]:
-        out.append(
-            {
-                "source_id": "yahoo_finance",
-                "title": it["title"],
-                "link": it["link"],
-                "url_kind": "publisher",
-                "date": it["date"],
-                "excerpt": it["excerpt"] or it["title"],
-                "excerpt_kind": None,
-                "source_name": it["source_name"] or "Yahoo Finance",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": symbol,
-                "action_hint": None,
-                "object": None,
-            }
-        )
-    return out
+def load_source_registry() -> tuple[dict, dict]:
+    """按目录加载 sources/*.json；单个源声明损坏只隔离该源，不拖垮其它源。"""
+    registry: dict = {}
+    errors: dict = {}
+    if not SOURCES_DIR.is_dir():
+        return registry, errors
+    for path in sorted(SOURCES_DIR.glob("*.json")):
+        source_id = path.stem
+        try:
+            spec = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(spec, dict):
+                raise ValueError("顶层必须是 JSON 对象")
+            if not spec.get("id"):
+                raise ValueError("缺少 id")
+            if spec["id"] != source_id:
+                raise ValueError("id 与文件名不一致：" + str(spec["id"]))
+            for key in ("endpoint", "method", "response", "fields", "time", "url_kind"):
+                if key not in spec:
+                    raise ValueError("缺少必需键 " + key)
+            registry[source_id] = _make_fetcher(spec)
+        except Exception as exc:  # noqa: BLE001 - 单源隔离
+            msg = type(exc).__name__ + ": " + str(exc)
+            errors[source_id] = msg
+
+            def _broken(query, start, end, limit, cfg=None, _msg=msg, _sid=source_id):
+                raise SourceLoadError("源声明加载失败 " + _sid + ": " + _msg)
+
+            registry[source_id] = _broken
+    return registry, errors
 
 
-def fetch_cnbc(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    resp = requests.get(
-        "https://www.cnbc.com/id/100003114/device/rss/rss.html", headers={"User-Agent": UA}, timeout=TIMEOUT
-    )
-    resp.raise_for_status()
-    out = []
-    for it in rss_items(resp.text)[:limit]:
-        out.append(
-            {
-                "source_id": "cnbc",
-                "title": it["title"],
-                "link": it["link"],
-                "url_kind": "publisher",
-                "date": it["date"],
-                "excerpt": it["excerpt"] or it["title"],
-                "excerpt_kind": None,
-                "source_name": "CNBC",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": None,
-                "action_hint": None,
-                "object": None,
-            }
-        )
-    return out
+LOADED_FETCHERS, SOURCE_LOAD_ERRORS = load_source_registry()
+
+
+# ---------------------------------------------------------------- 取数通用工具（时间归一 / 粗筛 / 注册表）
 
 
 def _epoch(ts, unit: str = "s") -> str:
@@ -593,283 +753,7 @@ def _match_query(query: str, text: str) -> bool:
     return any(t and len(t) >= 2 and t in text for t in re.split(r"[\s,，、]+", query))
 
 
-def fetch_eastmoney_news(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    """东方财富快讯：JSONP，需剥 `var ajaxResult=` 前缀（2026-11-08 实测）。"""
-    resp = requests.get(
-        "https://newsapi.eastmoney.com/kuaixun/v1/getlist_102_ajaxResult_50_1_.html",
-        headers={"User-Agent": UA},
-        timeout=TIMEOUT,
-    )
-    resp.raise_for_status()
-    payload = json.loads(resp.text.split("=", 1)[1])
-    out = []
-    for r in (payload.get("LivesList") or [])[:limit]:
-        title = clean(r.get("title") or "")
-        excerpt = clean(r.get("digest") or "")[:400]
-        if not _match_query(query, f"{title}{excerpt}"):
-            continue
-        out.append(
-            {
-                "source_id": "eastmoney_news",
-                "title": title,
-                "link": r.get("url_unique") or "",
-                "url_kind": "publisher",
-                "date": r.get("showtime") or "",
-                "excerpt": excerpt or title,
-                "excerpt_kind": None,
-                "source_name": "东方财富",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": None,
-                "action_hint": None,
-                "object": None,
-            }
-        )
-    return out
-
-
-def fetch_sina_roll(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    """新浪财经滚动列表：JSON（2026-11-08 实测；当天 `pdps` 可能为空，属源侧波动）。"""
-    url = f"https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2516&num={min(limit, 30)}"
-    resp = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
-    resp.raise_for_status()
-    out = []
-    for r in (resp.json().get("result", {}).get("pdps") or [])[:limit]:
-        title = clean(r.get("title") or "")
-        excerpt = clean(r.get("intro") or "")[:400]
-        if not _match_query(query, f"{title}{excerpt}"):
-            continue
-        out.append(
-            {
-                "source_id": "sina_roll",
-                "title": title,
-                "link": r.get("url") or "",
-                "url_kind": "publisher",
-                "date": _epoch(r.get("ctime")),
-                "excerpt": excerpt or title,
-                "excerpt_kind": None,
-                "source_name": "新浪财经",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": None,
-                "action_hint": None,
-                "object": None,
-            }
-        )
-    return out
-
-
-def fetch_wallstreetcn(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    """华尔街见闻快讯：JSON，`display_time` 为 epoch 秒（2026-11-08 实测）。"""
-    url = f"https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit={min(limit, 50)}"
-    resp = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
-    resp.raise_for_status()
-    out = []
-    for r in (resp.json().get("data", {}).get("items") or [])[:limit]:
-        title = clean(r.get("title") or (r.get("content_text") or "")[:60])
-        excerpt = clean(r.get("content_text") or "")[:400]
-        if not _match_query(query, f"{title}{excerpt}"):
-            continue
-        out.append(
-            {
-                "source_id": "wallstreetcn",
-                "title": title,
-                "link": r.get("uri") or "https://wallstreetcn.com/livenews",
-                "url_kind": "publisher",
-                "date": _epoch(r.get("display_time")),
-                "excerpt": excerpt or title,
-                "excerpt_kind": None,
-                "source_name": "华尔街见闻",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": None,
-                "action_hint": None,
-                "object": None,
-            }
-        )
-    return out
-
-
-def fetch_kr36(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    """36 氪快讯：gateway JSON POST，无需登录（2026-11-08 实测）。
-
-    边界（zh_source_access.md §0.5）：这是公开网页自己调的接口，不是绕过技术措施；
-    随前端改版可能失效，失效时按取源失败处理，不做逆向修补。
-    """
-    body = {
-        "partner_id": "web",
-        "param": {
-            "siteId": 1,
-            "platformId": 2,
-            "pageSize": min(limit, 30),
-            "pageEvent": 0,
-            "pageCallback": "",
-            "type": 1,
-        },
-    }
-    resp = requests.post(
-        "https://gateway.36kr.com/api/mis/nav/newsflash/flow",
-        json=body,
-        headers={"User-Agent": UA},
-        timeout=TIMEOUT,
-    )
-    resp.raise_for_status()
-    out = []
-    for r in (resp.json().get("data", {}).get("itemList") or [])[:limit]:
-        mat = r.get("templateMaterial") or {}
-        title = clean(mat.get("widgetTitle") or "")
-        excerpt = clean(mat.get("widgetContent") or "")[:400]
-        if not _match_query(query, f"{title}{excerpt}"):
-            continue
-        out.append(
-            {
-                "source_id": "kr36",
-                "title": title,
-                "link": f"https://36kr.com/newsflashes/{r.get('itemId')}" if r.get("itemId") else "",
-                "url_kind": "publisher",
-                "date": _epoch(mat.get("publishTime"), "ms"),
-                "excerpt": excerpt or title,
-                "excerpt_kind": None,
-                "source_name": "36氪",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": None,
-                "action_hint": None,
-                "object": None,
-            }
-        )
-    return out
-
-
-def fetch_cninfo(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    """巨潮资讯公告查询：JSON POST，需 Referer/Origin/X-Requested-With（2026-11-08 实测）。"""
-    headers = {
-        "User-Agent": UA,
-        "Referer": "http://www.cninfo.com.cn/new/commonUrl?url=disclosure/list/notice",
-        "Origin": "http://www.cninfo.com.cn",
-        "X-Requested-With": "XMLHttpRequest",
-    }
-    data = {
-        "pageNum": 1,
-        "pageSize": min(limit, 30),
-        "column": "szse",
-        "tabName": "fulltext",
-        "searchkey": query or "",
-        "sortName": "",
-        "sortType": "",
-        "isHLtitle": "true",
-        "seDate": f"{start.isoformat()}~{end.isoformat()}",
-    }
-    resp = requests.post(
-        "http://www.cninfo.com.cn/new/hisAnnouncement/query", data=data, headers=headers, timeout=TIMEOUT
-    )
-    resp.raise_for_status()
-    out = []
-    for a in (resp.json().get("announcements") or [])[:limit]:
-        sec = clean(a.get("secName") or "")
-        ann = clean(a.get("announcementTitle") or "")
-        out.append(
-            {
-                "source_id": "cninfo",
-                "title": f"{sec}：{ann}" if sec else ann,
-                "link": f"http://static.cninfo.com.cn/{a.get('adjunctUrl')}" if a.get("adjunctUrl") else "",
-                "url_kind": "official",
-                "date": _epoch(a.get("announcementTime"), "ms"),
-                "excerpt": ann,
-                "excerpt_kind": None,
-                "source_name": "巨潮资讯",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": sec or None,
-                "action_hint": None,
-                "object": ann or None,
-            }
-        )
-    return out
-
-
-def fetch_bse(query: str, start: dt.date, end: dt.date, limit: int, **_cfg) -> list[dict]:
-    """北交所公告列表：JSONP，公开接口，无需登录（2026-12-28 实测）。
-
-    - 响应主体为 `null([...])`，取 `[0].listInfo.content`；
-    - 服务端 pageSize 上限 20（传 30/50/100 也只回 20），多取按页翻；
-    - `startTime`/`endTime`（yyyy-mm-dd，含端点）是服务端时间窗过滤；
-    - `searchkey` 被服务端忽略，沿用快讯源的本地粗筛；
-    - `publishDate` 为北京日历日，直接作 `date`；`pubDate.time` 是同日 00:00 +08:00
-      对应的 UTC（前一日 16:00Z），用它会把日期整体提前一天；
-    - `destFilePath` 是相对路径，需拼 `https://www.bse.cn` 前缀。
-    """
-    headers = {"User-Agent": UA, "Referer": "https://www.bse.cn/"}
-    page_size = min(limit, 20)
-    max_pages = max(1, (limit + page_size - 1) // page_size)
-    rows: list[dict] = []
-    for page in range(max_pages):
-        resp = requests.post(
-            "https://www.bse.cn/disclosureInfoController/infoResult.do",
-            data={
-                "page": page,
-                "companyCd": "",
-                "disclosureType": 5,
-                "pageSize": page_size,
-                "isNew": 1,
-                "startTime": start.isoformat(),
-                "endTime": end.isoformat(),
-            },
-            headers=headers,
-            timeout=TIMEOUT,
-        )
-        resp.raise_for_status()
-        text = resp.text.strip()
-        if text.startswith("null(") and text.endswith(")"):
-            text = text[5:-1]
-        payload = json.loads(text)
-        content = (((payload or [{}])[0]).get("listInfo") or {}).get("content") or []
-        if not content:
-            break
-        rows.extend(content[: limit - len(rows)])
-        if len(rows) >= limit:
-            break
-    out = []
-    for a in rows:
-        title = clean(a.get("disclosureTitle") or "")
-        if not title or not _match_query(query, title):
-            continue
-        sec = clean(a.get("companyName") or "")
-        path = (a.get("destFilePath") or "").strip()
-        if path:
-            link = path if path.startswith(("http://", "https://")) else f"https://www.bse.cn/{path.lstrip('/')}"
-        else:
-            link = ""
-        date = a.get("publishDate") or _epoch((a.get("pubDate") or {}).get("time"), "ms")
-        out.append(
-            {
-                "source_id": "bse",
-                "title": title,
-                "link": link,
-                "url_kind": "official",
-                "date": date,
-                "excerpt": title,
-                "excerpt_kind": None,
-                "source_name": "北京证券交易所",
-                "fetched_at_utc": now_utc(),
-                "subject_hint": sec or None,
-                "action_hint": None,
-                "object": title,
-            }
-        )
-    return out
-
-
-FETCHERS = {
-    "google_news": fetch_google_news,
-    "bing_news": fetch_bing_news,
-    "federal_register": fetch_federal_register,
-    "clinicaltrials": fetch_clinicaltrials,
-    "arxiv": fetch_arxiv,
-    "yahoo_finance": fetch_yahoo,
-    "cnbc": fetch_cnbc,
-    "eastmoney_news": fetch_eastmoney_news,
-    "sina_roll": fetch_sina_roll,
-    "wallstreetcn": fetch_wallstreetcn,
-    "kr36": fetch_kr36,
-    "cninfo": fetch_cninfo,
-    "bse": fetch_bse,
-}
+FETCHERS = LOADED_FETCHERS
 
 
 # ---------------------------------------------------------------- 抽取
@@ -1499,6 +1383,7 @@ def run(args: argparse.Namespace) -> int:
                 print(f"[fetch] {name}: {len(items)} 条 / {stats['elapsed_s']}s")
             except Exception as exc:  # noqa: BLE001 - 单源失败不影响其它源
                 stats["elapsed_s"] = round(time.perf_counter() - t0, 2)
+                stats["error_code"] = source_error_code(exc)
                 stats["error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
                 print(f"[fetch] {name}: FAIL {stats['elapsed_s']}s {type(exc).__name__}: {str(exc)[:300]}")
 

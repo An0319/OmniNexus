@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "bse",
+  "name": "北京证券交易所",
+  "endpoint": "https://www.bse.cn/disclosureInfoController/infoResult.do",
+  "method": "POST",
+  "headers": {
+    "Referer": "https://www.bse.cn/"
+  },
+  "form": {
+    "page": {"input": "page"},
+    "companyCd": "",
+    "disclosureType": 5,
+    "pageSize": {"input": "page_size"},
+    "isNew": 1,
+    "startTime": {"input": "start"},
+    "endTime": {"input": "end"}
+  },
+  "pagination": {
+    "page_size_max": 20,
+    "start_page": 0
+  },
+  "response": {
+    "format": "jsonp_call",
+    "prefix": "null(",
+    "suffix": ")",
+    "items_path": "0.listInfo.content"
+  },
+  "time": {
+    "field": "date",
+    "timezone": "Asia/Shanghai",
+    "source": {
+      "first_nonempty": [
+        {"path": "publishDate", "default": ""},
+        {"path": "pubDate.time", "ops": [{"op": "epoch", "unit": "ms"}]}
+      ],
+      "default": ""
+    }
+  },
+  "filter": {
+    "match_query": ["title"]
+  },
+  "skip_if_empty": ["title"],
+  "url_kind": "official",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"const": "bse"},
+    "title": {"path": "disclosureTitle", "default": "", "ops": ["clean"]},
+    "link": {
+      "when": {"path": "destFilePath", "default": "", "ops": ["strip"]},
+      "then": {"path": "destFilePath", "default": "", "ops": ["strip", {"op": "absolutize", "base": "https://www.bse.cn"}]},
+      "else": {"const": ""}
+    },
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {"field": "title"},
+    "excerpt_kind": {"const": null},
+    "source_name": {"const": "北京证券交易所"},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"path": "companyName", "default": "", "ops": ["clean", {"op": "empty_to_null"}]},
+    "action_hint": {"const": null},
+    "object": {"field": "title"}
+  }
+}

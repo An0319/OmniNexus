@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "bing_news",
+  "name": "Bing News",
+  "endpoint": "https://www.bing.com/news/search?q={query_plus}&format=RSS",
+  "method": "GET",
+  "response": {
+    "format": "xml_rss"
+  },
+  "time": {
+    "field": "date",
+    "timezone": "embedded",
+    "source": {"path": "date", "default": ""}
+  },
+  "url_kind": "publisher",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"const": "bing_news"},
+    "title": {"path": "title", "default": ""},
+    "link": {"path": "link", "default": ""},
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {"first_nonempty": [{"path": "excerpt", "default": ""}, {"field": "title"}], "default": ""},
+    "excerpt_kind": {"const": null},
+    "source_name": {"first_nonempty": [{"path": "source_name", "default": ""}, {"const": "Bing News"}]},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"const": null},
+    "action_hint": {"const": null},
+    "object": {"const": null}
+  }
+}

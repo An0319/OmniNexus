@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "kr36",
+  "name": "36氪",
+  "endpoint": "https://gateway.36kr.com/api/mis/nav/newsflash/flow",
+  "method": "POST",
+  "json_body": {
+    "partner_id": "web",
+    "param": {
+      "siteId": 1,
+      "platformId": 2,
+      "pageSize": {"$spec": {"input": "limit", "ops": [{"op": "min", "value": 30}]}},
+      "pageEvent": 0,
+      "pageCallback": "",
+      "type": 1
+    }
+  },
+  "response": {
+    "format": "json",
+    "items_path": "data.itemList"
+  },
+  "time": {
+    "field": "date",
+    "timezone": "UTC",
+    "source": {"path": "templateMaterial.publishTime", "ops": [{"op": "epoch", "unit": "ms"}]}
+  },
+  "filter": {
+    "match_query": ["title", "excerpt"]
+  },
+  "url_kind": "publisher",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"const": "kr36"},
+    "title": {"path": "templateMaterial.widgetTitle", "default": "", "ops": ["clean"]},
+    "link": {
+      "when": {"path": "itemId"},
+      "then": {"template": "https://36kr.com/newsflashes/{itemId}"},
+      "else": {"const": ""}
+    },
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {
+      "first_nonempty": [
+        {"path": "templateMaterial.widgetContent", "default": "", "ops": ["clean", {"op": "truncate", "n": 400}]},
+        {"field": "title"}
+      ],
+      "default": ""
+    },
+    "excerpt_kind": {"const": null},
+    "source_name": {"const": "36氪"},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"const": null},
+    "action_hint": {"const": null},
+    "object": {"const": null}
+  }
+}

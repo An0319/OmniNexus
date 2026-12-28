@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "federal_register",
+  "name": "Federal Register",
+  "endpoint": "https://www.federalregister.gov/api/v1/documents.json",
+  "method": "GET",
+  "query_params": {
+    "conditions[term]": {"input": "query"},
+    "conditions[publication_date][gte]": {"input": "start"},
+    "conditions[publication_date][lte]": {"input": "end"},
+    "per_page": {"input": "limit", "ops": [{"op": "min", "value": 100}, {"op": "str"}]},
+    "order": "newest"
+  },
+  "response": {
+    "format": "json",
+    "items_path": "results"
+  },
+  "time": {
+    "field": "date",
+    "timezone": "UTC",
+    "source": {"path": "publication_date", "default": ""}
+  },
+  "url_kind": "official",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"const": "federal_register"},
+    "title": {"path": "title", "default": ""},
+    "link": {"path": "html_url", "default": ""},
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {
+      "when": {"path": "abstract", "default": ""},
+      "then": {"path": "abstract", "default": "", "ops": [{"op": "truncate", "n": 400}]},
+      "else": {"path": "title", "default": "", "ops": [{"op": "truncate", "n": 400}]}
+    },
+    "excerpt_kind": {
+      "when": {"path": "abstract", "default": ""},
+      "then": {"const": "abstract"},
+      "else": {"const": "headline"}
+    },
+    "source_name": {"first_nonempty": [{"path": "agencies.0.name"}, {"const": "Federal Register"}]},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"path": "agencies.0.name", "default": null},
+    "action_hint": {"const": "policy"},
+    "object": {"path": "title", "default": null}
+  }
+}

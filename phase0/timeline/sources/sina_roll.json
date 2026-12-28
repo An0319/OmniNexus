@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "sina_roll",
+  "name": "新浪财经",
+  "endpoint": "https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2516&num={num}",
+  "method": "GET",
+  "vars": {
+    "num": {"input": "limit", "ops": [{"op": "min", "value": 30}, {"op": "str"}]}
+  },
+  "response": {
+    "format": "json",
+    "items_path": "result.pdps"
+  },
+  "time": {
+    "field": "date",
+    "timezone": "UTC",
+    "source": {"path": "ctime", "ops": [{"op": "epoch", "unit": "s"}]}
+  },
+  "filter": {
+    "match_query": ["title", "excerpt"]
+  },
+  "url_kind": "publisher",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"const": "sina_roll"},
+    "title": {"path": "title", "default": "", "ops": ["clean"]},
+    "link": {"path": "url", "default": ""},
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {
+      "first_nonempty": [
+        {"path": "intro", "default": "", "ops": ["clean", {"op": "truncate", "n": 400}]},
+        {"field": "title"}
+      ],
+      "default": ""
+    },
+    "excerpt_kind": {"const": null},
+    "source_name": {"const": "新浪财经"},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"const": null},
+    "action_hint": {"const": null},
+    "object": {"const": null}
+  }
+}

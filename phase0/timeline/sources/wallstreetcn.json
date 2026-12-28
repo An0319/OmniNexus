@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "wallstreetcn",
+  "name": "华尔街见闻",
+  "endpoint": "https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit={num}",
+  "method": "GET",
+  "vars": {
+    "num": {"input": "limit", "ops": [{"op": "min", "value": 50}, {"op": "str"}]}
+  },
+  "response": {
+    "format": "json",
+    "items_path": "data.items"
+  },
+  "time": {
+    "field": "date",
+    "timezone": "UTC",
+    "source": {"path": "display_time", "ops": [{"op": "epoch", "unit": "s"}]}
+  },
+  "filter": {
+    "match_query": ["title", "excerpt"]
+  },
+  "url_kind": "publisher",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"const": "wallstreetcn"},
+    "title": {
+      "when": {"path": "title", "default": ""},
+      "then": {"path": "title", "default": "", "ops": ["clean"]},
+      "else": {"path": "content_text", "default": "", "ops": [{"op": "truncate", "n": 60}, "clean"]}
+    },
+    "link": {"first_nonempty": [{"path": "uri", "default": ""}, {"const": "https://wallstreetcn.com/livenews"}], "default": ""},
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {
+      "first_nonempty": [
+        {"path": "content_text", "default": "", "ops": ["clean", {"op": "truncate", "n": 400}]},
+        {"field": "title"}
+      ],
+      "default": ""
+    },
+    "excerpt_kind": {"const": null},
+    "source_name": {"const": "华尔街见闻"},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"const": null},
+    "action_hint": {"const": null},
+    "object": {"const": null}
+  }
+}

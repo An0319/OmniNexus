@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "cninfo",
+  "name": "巨潮资讯",
+  "endpoint": "http://www.cninfo.com.cn/new/hisAnnouncement/query",
+  "method": "POST",
+  "headers": {
+    "Referer": "http://www.cninfo.com.cn/new/commonUrl?url=disclosure/list/notice",
+    "Origin": "http://www.cninfo.com.cn",
+    "X-Requested-With": "XMLHttpRequest"
+  },
+  "form": {
+    "pageNum": 1,
+    "pageSize": {"input": "limit", "ops": [{"op": "min", "value": 30}]},
+    "column": "szse",
+    "tabName": "fulltext",
+    "searchkey": {"input": "query"},
+    "sortName": "",
+    "sortType": "",
+    "isHLtitle": "true",
+    "seDate": {"template": "{start}~{end}"}
+  },
+  "response": {
+    "format": "json",
+    "items_path": "announcements"
+  },
+  "time": {
+    "field": "date",
+    "timezone": "UTC",
+    "source": {"path": "announcementTime", "ops": [{"op": "epoch", "unit": "ms"}]}
+  },
+  "url_kind": "official",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"const": "cninfo"},
+    "title": {
+      "when": {"path": "secName", "default": "", "ops": ["clean"]},
+      "then": {
+        "concat": [
+          {"path": "secName", "default": "", "ops": ["clean"]},
+          {"const": "："},
+          {"path": "announcementTitle", "default": "", "ops": ["clean"]}
+        ]
+      },
+      "else": {"path": "announcementTitle", "default": "", "ops": ["clean"]}
+    },
+    "link": {
+      "when": {"path": "adjunctUrl"},
+      "then": {"template": "http://static.cninfo.com.cn/{adjunctUrl}"},
+      "else": {"const": ""}
+    },
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {"path": "announcementTitle", "default": "", "ops": ["clean"]},
+    "excerpt_kind": {"const": null},
+    "source_name": {"const": "巨潮资讯"},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"path": "secName", "default": "", "ops": ["clean", {"op": "empty_to_null"}]},
+    "action_hint": {"const": null},
+    "object": {"path": "announcementTitle", "default": "", "ops": ["clean", {"op": "empty_to_null"}]}
+  }
+}

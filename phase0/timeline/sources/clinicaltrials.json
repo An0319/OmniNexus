@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "clinicaltrials",
+  "name": "ClinicalTrials.gov",
+  "endpoint": "https://clinicaltrials.gov/api/v2/studies",
+  "method": "GET",
+  "query_params": {
+    "query.term": {"input": "query"},
+    "pageSize": {"input": "limit", "ops": [{"op": "min", "value": 100}, {"op": "str"}]},
+    "sort": "LastUpdatePostDate:desc"
+  },
+  "response": {
+    "format": "json",
+    "items_path": "studies"
+  },
+  "time": {
+    "field": "date",
+    "timezone": "unmarked",
+    "source": {
+      "path": "protocolSection.statusModule.studyFirstPostDateStruct",
+      "default": "",
+      "ops": ["date_struct"]
+    }
+  },
+  "url_kind": "official",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"const": "clinicaltrials"},
+    "title": {"path": "protocolSection.identificationModule.briefTitle", "default": ""},
+    "link": {"template": "https://clinicaltrials.gov/study/{protocolSection.identificationModule.nctId}"},
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {
+      "path": "protocolSection.descriptionModule.briefSummary",
+      "default": "",
+      "ops": [{"op": "truncate", "n": 400}]
+    },
+    "excerpt_kind": {"const": "abstract"},
+    "source_name": {
+      "first_nonempty": [
+        {"path": "protocolSection.sponsorCollaboratorsModule.leadSponsor.name"},
+        {"const": "ClinicalTrials.gov"}
+      ]
+    },
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"path": "protocolSection.sponsorCollaboratorsModule.leadSponsor.name", "default": null},
+    "action_hint": {"const": "registration"},
+    "object": {"path": "protocolSection.identificationModule.briefTitle", "default": null},
+    "phase_hint": {"path": "protocolSection.designModule.phases.0", "default": null}
+  }
+}

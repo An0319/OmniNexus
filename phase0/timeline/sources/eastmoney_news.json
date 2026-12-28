@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "eastmoney_news",
+  "name": "东方财富",
+  "endpoint": "https://newsapi.eastmoney.com/kuaixun/v1/getlist_102_ajaxResult_50_1_.html",
+  "method": "GET",
+  "response": {
+    "format": "jsonp_assign",
+    "items_path": "LivesList"
+  },
+  "time": {
+    "field": "date",
+    "timezone": "Asia/Shanghai",
+    "source": {"path": "showtime", "default": ""}
+  },
+  "filter": {
+    "match_query": ["title", "excerpt"]
+  },
+  "url_kind": "publisher",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"const": "eastmoney_news"},
+    "title": {"path": "title", "default": "", "ops": ["clean"]},
+    "link": {"path": "url_unique", "default": ""},
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {
+      "first_nonempty": [
+        {"path": "digest", "default": "", "ops": ["clean", {"op": "truncate", "n": 400}]},
+        {"field": "title"}
+      ],
+      "default": ""
+    },
+    "excerpt_kind": {"const": null},
+    "source_name": {"const": "东方财富"},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"const": null},
+    "action_hint": {"const": null},
+    "object": {"const": null}
+  }
+}

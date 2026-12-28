@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "google_news",
+  "name": "Google News",
+  "endpoint": "https://news.google.com/rss/search?q={q}&hl={cfg.hl}&gl={cfg.gl}&ceid={cfg.ceid}",
+  "method": "GET",
+  "vars": {
+    "q": {"window_query": {"recent_days": 7}}
+  },
+  "response": {
+    "format": "xml_rss"
+  },
+  "time": {
+    "field": "date",
+    "timezone": "embedded",
+    "source": {"path": "date", "default": ""}
+  },
+  "url_kind": "aggregator",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"cfg": "source_id"},
+    "title": {
+      "path": "title",
+      "default": "",
+      "ops": [{"op": "strip_suffix", "suffix": {"path": "source_name", "default": ""}, "sep": " - "}]
+    },
+    "link": {"path": "link", "default": ""},
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {
+      "first_nonempty": [
+        {
+          "path": "excerpt",
+          "default": "",
+          "ops": [{"op": "strip_suffix", "suffix": {"path": "source_name", "default": ""}, "sep": ""}]
+        },
+        {"field": "title"}
+      ],
+      "default": ""
+    },
+    "excerpt_kind": {"const": null},
+    "source_name": {"first_nonempty": [{"path": "source_name", "default": ""}, {"const": "Google News"}]},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"const": null},
+    "action_hint": {"const": null},
+    "object": {"const": null}
+  }
+}
