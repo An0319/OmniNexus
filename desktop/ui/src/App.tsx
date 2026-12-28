@@ -360,17 +360,22 @@ export default function App() {
         )}
 
         <div className="app-content">
-          <main className={`mnx-main${mounted ? ' is-mounted' : ''}`} key={page}>
-            {page === 'home' ? (
-              <Home
-                layout={homeLayout}
-                onLayoutChange={updateHomeLayout}
-                storage={homeStore}
-                timeZone={timeZone}
-                introSeen={introSeen}
-                onDismissIntro={dismissIntro}
-              />
-            ) : (
+          {/* 首页常驻挂载，仅切换可见性：切到「我的判断」再回来时，查询条件与上次结果不丢。 */}
+          <main
+            className={`mnx-main${mounted ? ' is-mounted' : ''}`}
+            style={page === 'home' ? undefined : { display: 'none' }}
+          >
+            <Home
+              layout={homeLayout}
+              onLayoutChange={updateHomeLayout}
+              storage={homeStore}
+              timeZone={timeZone}
+              introSeen={introSeen}
+              onDismissIntro={dismissIntro}
+            />
+          </main>
+          {page === 'judgments' && (
+            <main className={`mnx-main${mounted ? ' is-mounted' : ''}`}>
               <Judgments
                 layout={judgmentLayout}
                 onLayoutChange={updateJudgmentLayout}
@@ -384,8 +389,8 @@ export default function App() {
                 reload={load}
                 bootVerify={bootVerify}
               />
-            )}
-          </main>
+            </main>
+          )}
         </div>
       </div>
 

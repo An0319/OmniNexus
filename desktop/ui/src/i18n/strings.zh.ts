@@ -357,7 +357,9 @@ export const strings = {
     openSchemeOnly: '只允许 http / https 链接',
     openUnavailable: '进程桥未接入，唤不起系统浏览器',
     invalidAt: '时刻必须是 ISO-8601 UTC，例如 2026-11-08T09:00:00Z（必须带 Z）',
-    invalidDate: (label: string) => `${label} 必须是 YYYY-MM-DD`,
+    invalidDate: (label: string) => `${label} 格式不对：必须是 YYYY-MM-DD（例如 2026-12-28）`,
+    invalidCalendarDate: (label: string) =>
+      `${label} 不是真实存在的日期（例如 2026-02-31）；请填真实日期，格式 YYYY-MM-DD`,
     needEntity: '请先填写公司名或代号',
     needTopic: '请先填写想看的话题',
     startAfterEnd: '开始日期不能晚于结束日期',

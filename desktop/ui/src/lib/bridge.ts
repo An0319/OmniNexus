@@ -261,7 +261,7 @@ export function validateDate(value: string, label: string): string | null {
     at.getUTCMonth() !== month - 1 ||
     at.getUTCDate() !== day
   ) {
-    return strings.bridge.invalidDate(label)
+    return strings.bridge.invalidCalendarDate(label)
   }
   return null
 }
