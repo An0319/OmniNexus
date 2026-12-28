@@ -35,6 +35,13 @@ RULESET_DIR = Path(__file__).resolve().parent / "rulesets"
 DEFAULT_LANG = "zh"
 
 
+def available_languages() -> list[str]:
+    """扫描规则集目录得到可用语言，不写死语言列表。"""
+    if not RULESET_DIR.is_dir():
+        return []
+    return sorted(path.stem for path in RULESET_DIR.glob("*.json"))
+
+
 class Ruleset:
     """一份语言规则集：只装数据，不含任何分支逻辑。
 
@@ -1339,11 +1346,50 @@ def write_outputs(out_dir: Path, status: str, meta: dict, events: list[dict], re
     (out_dir / "events.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+MIN_MAX_PER_SOURCE = 1
+MAX_MAX_PER_SOURCE = 200
+
+
+def parse_cli_date(flag: str, value: str) -> tuple[dt.date | None, str | None]:
+    text = str(value).strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        return None, f"参数 {flag} 日期格式不对：需要 YYYY-MM-DD，实际是 {value!r}"
+    try:
+        return dt.date.fromisoformat(text), None
+    except ValueError as exc:
+        return None, f"参数 {flag} 不是合法日历日：{value!r}（{exc}）"
+
+
+def validate_lang(lang: str) -> str | None:
+    available = available_languages()
+    if lang not in available:
+        shown = ", ".join(available) if available else "无"
+        return f"未知语言：{lang}；可用：{shown}"
+    return None
+
+
 def run(args: argparse.Namespace) -> int:
-    start = dt.date.fromisoformat(args.start)
-    end = dt.date.fromisoformat(args.end)
+    start, err = parse_cli_date("--start", args.start)
+    if err:
+        print(err, file=sys.stderr)
+        return 2
+    end, err = parse_cli_date("--end", args.end)
+    if err:
+        print(err, file=sys.stderr)
+        return 2
     if start > end:
         print("时间窗起止反了：--start 必须 <= --end", file=sys.stderr)
+        return 2
+    lang_err = validate_lang(args.lang)
+    if lang_err:
+        print(lang_err, file=sys.stderr)
+        return 2
+    if not (MIN_MAX_PER_SOURCE <= args.max_per_source <= MAX_MAX_PER_SOURCE):
+        print(
+            f"--max-per-source 超出范围：{args.max_per_source}；"
+            f"必须在 {MIN_MAX_PER_SOURCE}–{MAX_MAX_PER_SOURCE} 之间",
+            file=sys.stderr,
+        )
         return 2
 
     rs = load_ruleset(args.lang)
@@ -1469,7 +1515,7 @@ def run(args: argparse.Namespace) -> int:
         "generated_at_utc": now_utc(),
         "extract_method": rs.extract_method,
         "ruleset": f"{rs.lang}/{rs.version}",
-        "sources": [s.strip() for s in args.sources.split(",") if s.strip()],
+        "sources": list(sources_stats) if args.replay else [s.strip() for s in args.sources.split(",") if s.strip()],
         "sources_stats": sources_stats,
         "stats": {
             "raw_items": len(raw),
@@ -1499,17 +1545,22 @@ def run(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
+    langs_text = " / ".join(available_languages()) or "无"
     ap = argparse.ArgumentParser(description="主题/主体 + 时间窗 → 事件时间线")
     ap.add_argument("--topic", help="主题词，如 clinical trial")
     ap.add_argument("--entity", help="主体词，如 XBI 或公司名")
     ap.add_argument("--start", required=True, help="YYYY-MM-DD")
     ap.add_argument("--end", required=True, help="YYYY-MM-DD")
     ap.add_argument("--sources", default=None, help="逗号分隔的源名；默认按规则集的 default_sources 给")
-    ap.add_argument("--lang", default=DEFAULT_LANG, help=f"规则集语言；默认 {DEFAULT_LANG}（可用：zh / en）")
+    ap.add_argument("--lang", default=DEFAULT_LANG, help=f"规则集语言；默认 {DEFAULT_LANG}（可用：{langs_text}）")
     ap.add_argument("--max-per-source", type=int, default=60)
     ap.add_argument("--out-dir", default=str(Path(__file__).resolve().parent / "out"))
     ap.add_argument("--replay", default=None, help="离线复跑：读取 raw_items.json")
     args = ap.parse_args()
+    lang_err = validate_lang(args.lang)
+    if lang_err:
+        print(lang_err, file=sys.stderr)
+        return 2
     if args.sources is None:
         rs = load_ruleset(args.lang)
         args.sources = ",".join(rs.default_sources["topic" if args.topic else "entity"])
