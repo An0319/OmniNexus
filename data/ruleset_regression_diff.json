@@ -423,6 +423,78 @@
           }
         }
       ]
+    },
+    {
+      "id": "REV-2026-12-28-zh-default-sources-drop-wallstreetcn",
+      "ruling_date": "2026-12-28",
+      "commit": "f7c774715b9f13cff775e0f8ea7b02e3d41afd00",
+      "commit_object_time": "2026-12-28T21:12:59+09:00",
+      "summary_note": "从 zh 规则集默认源移除已确认不可达死源 wallstreetcn（default_sources.topic/entity），不改判定口径；rules_v2-zh.8 版本号不变；668 条中文语料复算差异 0",
+      "before": {
+        "commit": "436fa87856453b3703755a9fcbd1cca1bf3caddb",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "207728d4cbc4835c5002dec20ab5a34e90847086d1eed6c51ecd2c927bfe36d0",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "9ed6fc818ae8c5e1f76d1d6dc41e6e15b870a5bf8a1f6a10db8565782503cd44"
+      },
+      "after": {
+        "commit": "f7c774715b9f13cff775e0f8ea7b02e3d41afd00",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "3bdfa4b58aafc4d03b956ea8df73b4c9802f66208a090fef7e9c6bfd213875f7",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "9ed6fc818ae8c5e1f76d1d6dc41e6e15b870a5bf8a1f6a10db8565782503cd44"
+      },
+      "engine": {
+        "path": "phase0/timeline/timeline.py",
+        "sha256_before": "f3fa50d62217fc80a033d9fa4063d978599b072be1496828b7e732b3bfddedc7",
+        "sha256_after": "f3fa50d62217fc80a033d9fa4063d978599b072be1496828b7e732b3bfddedc7"
+      },
+      "engine_changed": false,
+      "corpus": {
+        "commit": "e4b516be113c3af80e9eb84abb583033ef20fa83",
+        "path": "phase0/timeline/zh_fresh_20261129/items.json",
+        "sha256": "264dbdc147a03edb2dfa7e9f591bf4c8119dacd5f2b3e91c9f81741301680892",
+        "count": 92,
+        "window_start": "2020-01-01",
+        "window_end": "2026-12-31",
+        "usage_note": "旧批次，冻结已失效（ERR-085）；只作只读观察语料，不作验证证据"
+      },
+      "full_recompute": {
+        "total": 668,
+        "changed": 0,
+        "unchanged": 668,
+        "emitted_before": 141,
+        "emitted_after": 141,
+        "verdict_fields": ["emitted", "reason", "action", "subject", "value_kind"],
+        "window_start": "2020-01-01",
+        "window_end": "2026-12-31",
+        "method": "改前取 HEAD:phase0/timeline/rulesets/zh.json（207728d4…），改后取工作区（3bdfa4b5…）；用 eval_external_sample.to_raw + timeline.build_event 逐条复算",
+        "corpora": [
+          {"path": "phase0/timeline/zh_samples/items.json", "count": 80, "changed": 0, "emitted_before": 16, "emitted_after": 16},
+          {"path": "phase0/timeline/zh_fresh_20261128/items.json", "count": 128, "changed": 0, "emitted_before": 25, "emitted_after": 25},
+          {"path": "phase0/timeline/zh_fresh_20261129/items.json", "count": 92, "changed": 0, "emitted_before": 24, "emitted_after": 24},
+          {"path": "phase0/timeline/zh_fresh_20261130/items.json", "count": 10, "changed": 0, "emitted_before": 2, "emitted_after": 2},
+          {"path": "phase0/timeline/zh_fresh_20261130_rolling/items.json", "count": 136, "changed": 0, "emitted_before": 27, "emitted_after": 27},
+          {"path": "phase0/timeline/zh_fresh_20261201/items.json", "count": 127, "changed": 0, "emitted_before": 24, "emitted_after": 24},
+          {"path": "phase0/timeline/zh_fresh_20261213/items.json", "count": 95, "changed": 0, "emitted_before": 23, "emitted_after": 23}
+        ]
+      },
+      "attempts": {
+        "this_registration": 0,
+        "note": "只登记默认源移除与复算，不改判定口径；不调用 run_chain、不消耗尝试额度（AGENTS.md R6 仅约束 chains/*.yaml judgement / project_budget.json / *.record.runs.jsonl）"
+      },
+      "summary": {
+        "total": 92,
+        "changed": 0,
+        "unchanged": 92,
+        "emitted_before": 24,
+        "emitted_after": 24,
+        "emitted_flipped": 0,
+        "changed_ids": []
+      },
+      "changes": []
     }
   ]
 }
