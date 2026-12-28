@@ -347,6 +347,7 @@ export const strings = {
     needTopic: '请先填写想看的话题',
     startAfterEnd: '开始日期不能晚于结束日期',
     maxPerSource: '每个源的上限必须是 1–200 的整数',
+    needSource: '至少选择一个消息源',
   },
   mode: {
     topic: '话题',

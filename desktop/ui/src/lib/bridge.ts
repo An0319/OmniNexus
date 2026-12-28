@@ -36,16 +36,29 @@ export interface TimelineEvent {
   event_id: string
   time: string
   time_precision?: string
+  future?: boolean
   subject: string
   action: string
   action_text?: string
   object?: string | null
   value?: { kind: string; raw?: string | null; number?: number | null; unit?: string | null }
   source_url: string
+  url_kind?: string
+  data_quality?: string
   source_name: string
   fetched_at_utc?: string
   excerpt?: string
-  sources?: { source_name?: string; source_url?: string }[]
+  excerpt_kind?: string
+  extract_method?: string
+  window_edge?: boolean
+  view?: Record<string, unknown>
+  sources?: {
+    source_name?: string
+    source_url?: string
+    url_kind?: string
+    fetched_at_utc?: string
+    excerpt?: string
+  }[]
 }
 
 export interface TimelineData {
@@ -54,6 +67,7 @@ export interface TimelineData {
   eventsMd: string
   rawItemsJson: string
   eventsJsonExists: boolean
+  eventsJsonFresh?: boolean
   rawItemsJsonExists: boolean
   eventsDoc?: TimelineDoc
 }
@@ -66,18 +80,25 @@ export interface TimelineDoc {
     window_start?: string
     window_end?: string
     generated_at_utc?: string
+    extract_method?: string
+    ruleset?: string
     sources?: string[]
-    sources_stats?: Record<string, { fetched?: number; error?: string | null }>
+    sources_stats?: Record<
+      string,
+      { fetched?: number; accepted?: number; rejected?: number; elapsed_s?: number; error?: string | null }
+    >
     stats?: {
       raw_items?: number
       events?: number
       rejects?: number
       merged_duplicates?: number
       reject_reasons?: Record<string, number>
+      window_excluded?: number
+      window_edge_kept?: number
     }
   }
   events?: TimelineEvent[]
-  rejects?: { reason?: string; title?: string; source_name?: string; url?: string }[]
+  rejects?: { reason?: string; title?: string; source_id?: string; url?: string; date?: string }[]
 }
 
 export interface RegistryRow {
@@ -222,7 +243,17 @@ export function validateAt(value: string): string | null {
 }
 
 export function validateDate(value: string, label: string): string | null {
-  if (!ISO_DATE.test((value || '').trim())) return strings.bridge.invalidDate(label)
+  const text = (value || '').trim()
+  if (!ISO_DATE.test(text)) return strings.bridge.invalidDate(label)
+  const [year, month, day] = text.split('-').map(Number)
+  const at = new Date(Date.UTC(year, month - 1, day))
+  if (
+    at.getUTCFullYear() !== year ||
+    at.getUTCMonth() !== month - 1 ||
+    at.getUTCDate() !== day
+  ) {
+    return strings.bridge.invalidDate(label)
+  }
   return null
 }
 
@@ -251,13 +282,19 @@ export function runTimeline(request: TimelineRequest): Promise<BridgeResult<Time
   if (!Number.isFinite(max) || max < 1 || max > 200) {
     return Promise.resolve(fail(command, 'INVALID_REQUEST', strings.bridge.maxPerSource, true))
   }
+  const sources = Array.isArray(request.sources)
+    ? request.sources.map((name) => String(name).trim()).filter((name) => name.length > 0)
+    : []
+  if (sources.length === 0) {
+    return Promise.resolve(fail(command, 'INVALID_REQUEST', strings.bridge.needSource, true))
+  }
   return invoke<TimelineData>(command, {
     mode,
     topic: mode === 'topic' ? String(request.topic).trim() : null,
     entity: mode === 'entity' ? String(request.entity).trim() : null,
     start: request.start.trim(),
     end: request.end.trim(),
-    sources: Array.isArray(request.sources) && request.sources.length ? request.sources : null,
+    sources,
     maxPerSource: Math.floor(max),
     outDir: request.outDir || DEFAULTS.outDir,
     pythonPath: request.pythonPath || null,

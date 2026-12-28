@@ -420,7 +420,7 @@ function ResultPanel({ model }: { model: HomeModel }) {
     )
   }
 
-  const banner = buildBanner(cls, exitCode)
+  const banner = buildBanner(cls, exitCode, run.result.stderr)
   const resultMeta = cls
     ? [
         modeLabel(run.mode),
@@ -683,12 +683,31 @@ function DetailBlock({
 }
 
 /* ── 横幅：三档失败各自独立，不合并成一句 ───────────────────── */
-function buildBanner(cls: TimelineClass | null, exitCode: number | null): BannerSpec | null {
-  if (exitCode !== null && exitCode !== 0 && (!cls || !cls.blocked)) {
+function firstNonEmptyLine(text: string, max = 200): string | null {
+  const line = text
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .find((item) => item.length > 0)
+  if (!line) return null
+  return line.length > max ? `${line.slice(0, max)}…` : line
+}
+
+function buildBanner(
+  cls: TimelineClass | null,
+  exitCode: number | null,
+  stderr: string,
+): BannerSpec | null {
+  // 进程非零退出但没拿到可判定的产物（参数错、缺依赖、脚本崩）时，
+  // 不能让界面把「没有产物」说成「旧产物缺 status 字段」。
+  if (exitCode !== null && exitCode !== 0 && cls?.tier !== 'failed') {
+    const tags: string[] = []
+    const cause = firstNonEmptyLine(stderr)
+    if (cause) tags.push(cause)
+    if (cls) tags.push(cls.coverageText)
     return {
       tone: 'neg',
       title: strings.result.banner.exit(exitCode),
-      tags: cls ? [cls.coverageText] : [],
+      tags,
     }
   }
 
@@ -711,7 +730,11 @@ function buildBanner(cls: TimelineClass | null, exitCode: number | null): Banner
   }
 
   if (cls.tier === 'unknown') {
-    return { tone: 'neg', title: strings.result.banner.missingStatus, tags: cls.notes.slice(0, 2) }
+    const title =
+      cls.hasStatus && cls.statusRaw
+        ? strings.status.notes.unknownStatus(cls.statusRaw)
+        : strings.result.banner.missingStatus
+    return { tone: 'neg', title, tags: cls.notes.slice(0, 2) }
   }
 
   if (cls.tier === 'unjudged') {

@@ -1,10 +1,10 @@
 //! 桌面壳 F · 进程桥（骨架；本机尚未安装 Rust，未经编译验证）。
 //!
-//! 契约来源：`desktop/ui/bridge.js`（`mnx-shell-bridge/v1`）。
+//! 契约来源：`desktop/ui/src/lib/bridge.ts`（`mnx-shell-bridge/v1`）。
 //!
 //! 三条硬约束：
 //! 1. 桥只搬运。`exitCode` / `stdout` / `stderr` / 产物路径原样回传，不做「友好化」；
-//!    `status`、`verdict`、`reason_code` 的判定只允许发生在 `ui/status-map.js`。
+//!    `status`、`verdict`、`reason_code` 的判定只允许发生在 `ui/src/lib/status-map.ts`。
 //! 2. `failed` 时照样回传产物路径，界面自己决定拦不拦；桥不吞产物、不下结论。
 //! 3. `--at` 必须由壳显式传入；本文件不读系统时钟、不给默认时刻。
 
@@ -110,7 +110,40 @@ fn is_iso_date(text: &str) -> bool {
     })
 }
 
-/// `YYYY-MM-DDTHH:MM:SS(.fff)?Z`；与 `bridge.js` 的 ISO_AT 同一口径。
+/// 形如 `YYYY-MM-DD` 且是真实存在的日历日（挡住 2026-02-31 这类日期）。
+fn is_valid_iso_date(text: &str) -> bool {
+    if !is_iso_date(text) {
+        return false;
+    }
+    let Ok(year) = text[0..4].parse::<u32>() else {
+        return false;
+    };
+    let Ok(month) = text[5..7].parse::<u32>() else {
+        return false;
+    };
+    let Ok(day) = text[8..10].parse::<u32>() else {
+        return false;
+    };
+    if !(1..=12).contains(&month) || day == 0 {
+        return false;
+    }
+    let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+    let max_day = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 => {
+            if leap {
+                29
+            } else {
+                28
+            }
+        }
+        _ => 0,
+    };
+    day <= max_day
+}
+
+/// `YYYY-MM-DDTHH:MM:SS(.fff)?Z`；与 `bridge.ts` 的 ISO_AT 同一口径。
 fn is_iso_at(text: &str) -> bool {
     let Some(core) = text.strip_suffix('Z') else {
         return false;
@@ -555,8 +588,8 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
 
     let start = request.start.trim().to_string();
     let end = request.end.trim().to_string();
-    if !is_iso_date(&start) || !is_iso_date(&end) {
-        return Err("start / end 必须是 YYYY-MM-DD".into());
+    if !is_valid_iso_date(&start) || !is_valid_iso_date(&end) {
+        return Err("start / end 必须是真实存在的 YYYY-MM-DD 日期".into());
     }
     if start > end {
         return Err("start 不能晚于 end".into());
@@ -574,6 +607,10 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
     require_non_empty(&out_dir_raw, "输出目录")?;
     let out_dir = resolve_path(&out_dir_raw)?;
     let root = repo_root()?;
+    let script_path = root.join("phase0/timeline/timeline.py");
+    if !script_path.is_file() {
+        return Err(format!("脚本不存在：{}", script_path.to_string_lossy()));
+    }
     let python = python_binary(request.python_path.clone())?;
 
     let mut args: Vec<String> = Vec::new();
@@ -583,19 +620,36 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
     args.push(start);
     args.push("--end".into());
     args.push(end);
-    if let Some(sources) = request.sources.as_ref().filter(|v| !v.is_empty()) {
+    if let Some(sources) = request.sources.as_ref() {
+        let names: Vec<&str> = sources
+            .iter()
+            .map(|name| name.trim())
+            .filter(|name| !name.is_empty())
+            .collect();
+        if names.is_empty() {
+            return Err("至少选择一个消息源".into());
+        }
         args.push("--sources".into());
-        args.push(sources.join(","));
+        args.push(names.join(","));
     }
     args.push("--max-per-source".into());
     args.push(max_per_source.to_string());
     args.push("--out-dir".into());
     args.push(out_dir.to_string_lossy().to_string());
 
+    // 记录运行前 events.json 的修改时间：失败退出时若文件没被重写，
+    // 说明它是上一次运行留下的旧产物，不能当成这次的结果回传。
+    let events_json = out_dir.join("events.json");
+    let events_md = out_dir.join("events.md");
+    let raw_items_json = out_dir.join("raw_items.json");
+    let events_before = std::fs::metadata(&events_json)
+        .and_then(|meta| meta.modified())
+        .ok();
+
     let mut child = base_command(&python)
         // `-u`：不让 Python 把 stdout 攒到进程结束，否则逐行进度要等抓完才出现。
         .arg("-u")
-        .arg(root.join("phase0/timeline/timeline.py"))
+        .arg(&script_path)
         .args(&args)
         .current_dir(&root)
         .stdout(Stdio::piped())
@@ -609,21 +663,33 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
     let err_lines: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
 
     // 逐行转发 stdout：长任务（几百条 × 1.2–1.8 秒）要能看到在跑，而不是像卡死。
+    // 用 read_until + from_utf8_lossy：遇到非 UTF-8 字节也不静默截断后续输出。
     let stdout_thread = {
         let app = app.clone();
         let buffer = Arc::clone(&out_lines);
         thread::spawn(move || {
             if let Some(pipe) = stdout_pipe {
+                let mut reader = BufReader::new(pipe);
                 let mut seq: u64 = 0;
-                for line in BufReader::new(pipe).lines() {
-                    let Ok(line) = line else { break };
-                    seq += 1;
-                    let _ = app.emit(
-                        PROGRESS_EVENT,
-                        serde_json::json!({ "kind": "line", "seq": seq, "line": line }),
-                    );
-                    if let Ok(mut guard) = buffer.lock() {
-                        guard.push(line);
+                let mut raw: Vec<u8> = Vec::new();
+                loop {
+                    raw.clear();
+                    match reader.read_until(b'\n', &mut raw) {
+                        Ok(0) | Err(_) => break,
+                        Ok(_) => {
+                            while matches!(raw.last(), Some(b'\n' | b'\r')) {
+                                raw.pop();
+                            }
+                            let line = String::from_utf8_lossy(&raw).to_string();
+                            seq += 1;
+                            let _ = app.emit(
+                                PROGRESS_EVENT,
+                                serde_json::json!({ "kind": "line", "seq": seq, "line": line }),
+                            );
+                            if let Ok(mut guard) = buffer.lock() {
+                                guard.push(line);
+                            }
+                        }
                     }
                 }
             }
@@ -634,10 +700,21 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
         let buffer = Arc::clone(&err_lines);
         thread::spawn(move || {
             if let Some(pipe) = stderr_pipe {
-                for line in BufReader::new(pipe).lines() {
-                    let Ok(line) = line else { break };
-                    if let Ok(mut guard) = buffer.lock() {
-                        guard.push(line);
+                let mut reader = BufReader::new(pipe);
+                let mut raw: Vec<u8> = Vec::new();
+                loop {
+                    raw.clear();
+                    match reader.read_until(b'\n', &mut raw) {
+                        Ok(0) | Err(_) => break,
+                        Ok(_) => {
+                            while matches!(raw.last(), Some(b'\n' | b'\r')) {
+                                raw.pop();
+                            }
+                            let line = String::from_utf8_lossy(&raw).to_string();
+                            if let Ok(mut guard) = buffer.lock() {
+                                guard.push(line);
+                            }
+                        }
                     }
                 }
             }
@@ -666,9 +743,14 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
         .unwrap_or_default();
 
     // failed 也照样回传产物路径：桥不替界面决定拦不拦。
-    let events_json = out_dir.join("events.json");
-    let events_md = out_dir.join("events.md");
-    let raw_items_json = out_dir.join("raw_items.json");
+    let events_after = std::fs::metadata(&events_json)
+        .and_then(|meta| meta.modified())
+        .ok();
+    let events_fresh = match (&events_before, &events_after) {
+        (_, None) => false,
+        (None, Some(_)) => true,
+        (Some(before), Some(after)) => exit_code == Some(0) || before != after,
+    };
     let data = {
         let mut data = serde_json::json!({
             "outDir": out_dir.to_string_lossy(),
@@ -676,10 +758,12 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
             "eventsMd": events_md.to_string_lossy(),
             "rawItemsJson": raw_items_json.to_string_lossy(),
             "eventsJsonExists": events_json.is_file(),
+            "eventsJsonFresh": events_fresh,
             "rawItemsJsonExists": raw_items_json.is_file(),
         });
         // 界面要渲染必须拿到文档本身；路径照旧回传，桥不改写产物内容。
-        if events_json.is_file() {
+        // 失败退出且文件没被重写时不回传旧文档，免得界面把上一次的结果当本次结果。
+        if events_fresh {
             if let Ok(text) = std::fs::read_to_string(&events_json) {
                 if let Ok(doc) = serde_json::from_str::<serde_json::Value>(&text) {
                     data["eventsDoc"] = doc;
