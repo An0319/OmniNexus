@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "bse",
   "name": "北京证券交易所",
+  "lang": "zh",
+  "status": "active",
   "endpoint": "https://www.bse.cn/disclosureInfoController/infoResult.do",
   "method": "POST",
   "headers": {

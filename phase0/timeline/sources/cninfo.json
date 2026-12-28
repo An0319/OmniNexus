@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "cninfo",
   "name": "巨潮资讯",
+  "lang": "zh",
+  "status": "active",
   "endpoint": "http://www.cninfo.com.cn/new/hisAnnouncement/query",
   "method": "POST",
   "headers": {

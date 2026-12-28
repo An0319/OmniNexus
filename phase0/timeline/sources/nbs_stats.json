@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "nbs_stats",
   "name": "国家统计局",
+  "lang": "zh",
+  "status": "active",
   "endpoint": "https://www.stats.gov.cn/sj/zxfb/",
   "method": "GET",
   "response": {

@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "bing_news",
   "name": "Bing News",
+  "lang": "en",
+  "status": "active",
   "endpoint": "https://www.bing.com/news/search?q={query_plus}&format=RSS",
   "method": "GET",
   "response": {

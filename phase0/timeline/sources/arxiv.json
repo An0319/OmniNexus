@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "arxiv",
   "name": "arXiv",
+  "lang": "en",
+  "status": "active",
   "endpoint": "http://export.arxiv.org/api/query?search_query=all:%22{query_plus}%22&start=0&max_results={max_results}&sortBy=submittedDate&sortOrder=descending",
   "method": "GET",
   "vars": {

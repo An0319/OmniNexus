@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "sina_roll",
   "name": "新浪财经",
+  "lang": "zh",
+  "status": "active",
   "endpoint": "https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2516&num={num}",
   "method": "GET",
   "vars": {

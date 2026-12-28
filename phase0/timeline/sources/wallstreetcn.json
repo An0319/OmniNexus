@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "wallstreetcn",
   "name": "华尔街见闻",
+  "lang": "zh",
+  "status": "retired",
   "endpoint": "https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit={num}",
   "method": "GET",
   "vars": {

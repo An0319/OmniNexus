@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "yahoo_finance",
   "name": "Yahoo Finance",
+  "lang": "en",
+  "status": "active",
   "endpoint": "https://feeds.finance.yahoo.com/rss/2.0/headline?s={query_plus}&region={cfg.region}&lang={cfg.lang}",
   "method": "GET",
   "response": {

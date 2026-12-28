@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "cnbc",
   "name": "CNBC",
+  "lang": "en",
+  "status": "active",
   "endpoint": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
   "method": "GET",
   "response": {

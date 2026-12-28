@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "kr36",
   "name": "36氪",
+  "lang": "zh",
+  "status": "active",
   "endpoint": "https://gateway.36kr.com/api/mis/nav/newsflash/flow",
   "method": "POST",
   "json_body": {

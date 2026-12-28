@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "clinicaltrials",
   "name": "ClinicalTrials.gov",
+  "lang": "en",
+  "status": "active",
   "endpoint": "https://clinicaltrials.gov/api/v2/studies",
   "method": "GET",
   "query_params": {

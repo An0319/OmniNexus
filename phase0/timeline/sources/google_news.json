@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "google_news",
   "name": "Google News",
+  "lang": "en",
+  "status": "active",
   "endpoint": "https://news.google.com/rss/search?q={q}&hl={cfg.hl}&gl={cfg.gl}&ceid={cfg.ceid}",
   "method": "GET",
   "vars": {

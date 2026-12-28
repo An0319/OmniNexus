@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "eastmoney_news",
   "name": "东方财富",
+  "lang": "zh",
+  "status": "active",
   "endpoint": "https://newsapi.eastmoney.com/kuaixun/v1/getlist_102_ajaxResult_50_1_.html",
   "method": "GET",
   "response": {

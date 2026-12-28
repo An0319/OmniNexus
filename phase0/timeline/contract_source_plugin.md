@@ -26,6 +26,8 @@
 |---|---|---|
 | `id` | string | 源唯一标识，必须等于文件名 stem；也是 `FETCHERS` 的注册键与默认 `source_id`。 |
 | `name` | string | 人类可读名称（诊断/清单用）。 |
+| `lang` | string | 源内容语言，只允许 `zh` 或 `en`；判据语言必须与所选源组语言一致，一次运行只允许同一语言的源。源清单的唯一 owner 是声明文件，桌面壳通过 `timeline.py --list-sources` 读取，不另存名单。 |
+| `status` | string | 源状态，只允许 `active` 或 `retired`（缺省按 `active`）；`retired` 源不出现在 `--list-sources` 的可选清单中，引擎拒绝运行该源。 |
 | `endpoint` | string | 请求 URL 模板；支持占位符 `{query}`、`{query_plus}`、`{start}`、`{end}`、`{limit}`、`{page}`、`{page_size}`、`{cfg.<key>}` 以及本声明 `vars` 里的名字。`{cfg.<key>}` 缺失时抛 `RulesetConfigError`，引擎不设语言/地区默认值。 |
 | `method` | string | 只允许 `"GET"` 或 `"POST"`。 |
 | `fields` | object | 输出字段映射：键是输出字段名，值是值规格（见 §1.2）。输出字段契约见 §2。 |
@@ -91,6 +93,14 @@
 | `phase_hint` | string \| null | 否 | 仅 `clinicaltrials` 当前使用（试验分期）。 |
 
 **各源口径落点**：`url_kind`、`time.source`/`time.timezone`、`dedupe_key` 与特殊字段规则全部写在各自 `phase0/timeline/sources/<id>.json`，本契约不复制第二份。例：`bse.json` 用 `url_kind=official`、`time.timezone=Asia/Shanghai`、`date` 取 `publishDate` 优先；`nbs_stats.json` 同为 `official`、`Asia/Shanghai`。
+
+## 2.1 可用源清单：`timeline.py --list-sources`
+
+引擎提供只读能力 `python phase0/timeline/timeline.py --list-sources`：扫描 `phase0/timeline/sources/*.json`，把 `status=active` 的源以 JSON 数组输出到 stdout（每条含 `id` / `name` / `lang` / `url_kind` / `status`，中文源排在前面），`retired` 源与声明损坏的源不进入清单。该命令不需要 `--start` / `--end`。
+
+- 桌面壳用它渲染可选源列表与语言分组，不再在代码里写死源名单；
+- 运行时的 `--lang` 由所选源组推导：全为 `zh` 源得到 `zh`，全为 `en` 源得到 `en`，跨语言混选被拒绝并给出原因；
+- 引擎在 `run()` 里同样校验：未知源、`retired` 源、跨语言混选、源语言与 `--lang` 不一致都以退出码 2 拒绝。
 
 ## 3. 失败码与隔离语义
 

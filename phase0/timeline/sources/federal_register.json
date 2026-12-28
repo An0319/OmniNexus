@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "federal_register",
   "name": "Federal Register",
+  "lang": "en",
+  "status": "active",
   "endpoint": "https://www.federalregister.gov/api/v1/documents.json",
   "method": "GET",
   "query_params": {

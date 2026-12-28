@@ -341,6 +341,50 @@ def rss_items(text: str) -> list[dict]:
 # 声明文件里的未知字段一律忽略；单个源声明损坏只让该源报错，不拖垮其它源。
 
 SOURCES_DIR = Path(__file__).resolve().parent / "sources"
+SOURCE_LANGS = ("zh", "en")
+SOURCE_STATUSES = ("active", "retired")
+
+
+def source_meta_registry() -> tuple[dict, dict]:
+    """读取 sources/*.json 的元数据（id/name/lang/url_kind/status），不构建取数函数。
+
+    源清单的唯一 owner 是这些声明文件；桌面壳与 --list-sources 都从这里取，
+    不在别处另存一份名单。
+    """
+    metas: dict = {}
+    errors: dict = {}
+    if not SOURCES_DIR.is_dir():
+        return metas, errors
+    for path in sorted(SOURCES_DIR.glob("*.json")):
+        source_id = path.stem
+        try:
+            spec = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(spec, dict):
+                raise ValueError("顶层必须是 JSON 对象")
+            if spec.get("id") != source_id:
+                raise ValueError("id 与文件名不一致：" + str(spec.get("id")))
+            if spec.get("lang") not in SOURCE_LANGS:
+                raise ValueError("lang 必须是 zh 或 en，实际 " + str(spec.get("lang")))
+            status = spec.get("status", "active")
+            if status not in SOURCE_STATUSES:
+                raise ValueError("status 必须是 active 或 retired，实际 " + str(status))
+            metas[source_id] = {
+                "id": source_id,
+                "name": str(spec.get("name") or source_id),
+                "lang": spec["lang"],
+                "url_kind": spec.get("url_kind"),
+                "status": status,
+            }
+        except Exception as exc:  # noqa: BLE001 - 单源隔离
+            errors[source_id] = type(exc).__name__ + ": " + str(exc)
+    return metas, errors
+
+
+def list_sources() -> list[dict]:
+    """可选源清单：退役源与损坏声明不进入列表；中文源排在前面。"""
+    metas, _errors = source_meta_registry()
+    rows = [m for m in metas.values() if m["status"] != "retired"]
+    return sorted(rows, key=lambda m: (0 if m["lang"] == "zh" else 1, m["id"]))
 
 
 class RulesetConfigError(Exception):
@@ -723,6 +767,10 @@ def load_source_registry() -> tuple[dict, dict]:
             for key in ("endpoint", "method", "response", "fields", "time", "url_kind"):
                 if key not in spec:
                     raise ValueError("缺少必需键 " + key)
+            if spec.get("lang") not in SOURCE_LANGS:
+                raise ValueError("lang 必须是 zh 或 en，实际 " + str(spec.get("lang")))
+            if spec.get("status", "active") not in SOURCE_STATUSES:
+                raise ValueError("status 必须是 active 或 retired，实际 " + str(spec.get("status")))
             registry[source_id] = _make_fetcher(spec)
         except Exception as exc:  # noqa: BLE001 - 单源隔离
             msg = type(exc).__name__ + ": " + str(exc)
@@ -1411,10 +1459,31 @@ def run(args: argparse.Namespace) -> int:
         if not query:
             print("必须给 --topic 或 --entity", file=sys.stderr)
             return 2
-        for i, name in enumerate(names):
+        metas, _meta_errors = source_meta_registry()
+        for name in names:
             if name not in FETCHERS:
                 print(f"未知源：{name}；可选 {sorted(FETCHERS)}", file=sys.stderr)
                 return 2
+            meta = metas.get(name)
+            if meta is None:
+                print(f"源声明不可用：{name}；请修复 phase0/timeline/sources/{name}.json", file=sys.stderr)
+                return 2
+            if meta["status"] == "retired":
+                print(f"源已退役，不可选：{name}", file=sys.stderr)
+                return 2
+        langs = {metas[name]["lang"] for name in names}
+        if len(langs) > 1:
+            mixed = ", ".join(f"{n}({metas[n]['lang']})" for n in names)
+            print(f"一次运行只允许同一语言的源；当前混选：{mixed}", file=sys.stderr)
+            return 2
+        if langs and next(iter(langs)) != args.lang:
+            only_lang = next(iter(langs))
+            print(
+                f"所选源语言是 {only_lang}，与 --lang {args.lang} 不一致；请让源与判据语言配套",
+                file=sys.stderr,
+            )
+            return 2
+        for i, name in enumerate(names):
             if i:
                 time.sleep(1.2)
             stats = sources_stats.setdefault(name, {"fetched": 0, "accepted": 0, "rejected": 0})
@@ -1549,21 +1618,34 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="主题/主体 + 时间窗 → 事件时间线")
     ap.add_argument("--topic", help="主题词，如 clinical trial")
     ap.add_argument("--entity", help="主体词，如 XBI 或公司名")
-    ap.add_argument("--start", required=True, help="YYYY-MM-DD")
-    ap.add_argument("--end", required=True, help="YYYY-MM-DD")
+    ap.add_argument("--start", default=None, help="YYYY-MM-DD")
+    ap.add_argument("--end", default=None, help="YYYY-MM-DD")
     ap.add_argument("--sources", default=None, help="逗号分隔的源名；默认按规则集的 default_sources 给")
     ap.add_argument("--lang", default=DEFAULT_LANG, help=f"规则集语言；默认 {DEFAULT_LANG}（可用：{langs_text}）")
     ap.add_argument("--max-per-source", type=int, default=60)
     ap.add_argument("--out-dir", default=str(Path(__file__).resolve().parent / "out"))
     ap.add_argument("--replay", default=None, help="离线复跑：读取 raw_items.json")
+    ap.add_argument("--list-sources", action="store_true", help="输出可用源清单 JSON 并退出")
     args = ap.parse_args()
+    if args.list_sources:
+        print(json.dumps(list_sources(), ensure_ascii=False, indent=2))
+        return 0
+    if not args.start or not args.end:
+        print("必须给 --start 与 --end（YYYY-MM-DD）", file=sys.stderr)
+        return 2
     lang_err = validate_lang(args.lang)
     if lang_err:
         print(lang_err, file=sys.stderr)
         return 2
     if args.sources is None:
         rs = load_ruleset(args.lang)
-        args.sources = ",".join(rs.default_sources["topic" if args.topic else "entity"])
+        metas, _meta_errors = source_meta_registry()
+        defaults = rs.default_sources["topic" if args.topic else "entity"]
+        args.sources = ",".join(
+            s
+            for s in defaults
+            if s in metas and metas[s]["status"] != "retired" and metas[s]["lang"] == args.lang
+        )
     return run(args)
 
 
