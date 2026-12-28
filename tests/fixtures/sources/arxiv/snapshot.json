@@ -1,0 +1,72 @@
+[
+  {
+    "action_hint": "publication",
+    "date": "2026-12-24T18:56:31Z",
+    "excerpt": "Large language models (LLMs) can explain an algorithm far better than they can execute it themselves in text. Instead, we ask the LLM to write a single step of the algorithm into the weights of a block, and a looped transformer repeats the block as many times as the input needs. We call this looped weight-space programming. On Maze-Hard, a written transformer with 20K weights solves 100% of the te",
+    "excerpt_kind": "abstract",
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://arxiv.org/pdf/2612.41432v1",
+    "object": "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning",
+    "source_id": "arxiv",
+    "source_name": "arXiv",
+    "subject_hint": null,
+    "title": "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning",
+    "url_kind": "official"
+  },
+  {
+    "action_hint": "publication",
+    "date": "2026-12-24T18:55:17Z",
+    "excerpt": "Large language models are highly sensitive to prompt design, motivating reflective optimization methods that automate prompt refinement. Recent approaches such as GEPA use natural-language reflection to diagnose failures and propose prompt mutations. However, practical optimization often involves competing objectives, such as maximizing task accuracy while minimizing inference cost. We propose Mul",
+    "excerpt_kind": "abstract",
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://arxiv.org/pdf/2612.41428v1",
+    "object": "MO-GEPA: Pareto-Aware Multi-Objective Search in Reflective Text Evolution",
+    "source_id": "arxiv",
+    "source_name": "arXiv",
+    "subject_hint": null,
+    "title": "MO-GEPA: Pareto-Aware Multi-Objective Search in Reflective Text Evolution",
+    "url_kind": "official"
+  },
+  {
+    "action_hint": "publication",
+    "date": "2026-12-24T18:52:48Z",
+    "excerpt": "Given a fixed compute budget, can learning to predict the world outperform directly learning to act in it? We investigate this question in financial markets, where decision-making decomposes into predicting market outcomes and optimizing a portfolio given that knowledge. Despite known downstream objectives and readily available supervision, the signal-to-noise ratio is exceptionally low. We derive",
+    "excerpt_kind": "abstract",
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://arxiv.org/pdf/2612.41421v1",
+    "object": "Learning to Trade Efficiently with Financial World Models",
+    "source_id": "arxiv",
+    "source_name": "arXiv",
+    "subject_hint": null,
+    "title": "Learning to Trade Efficiently with Financial World Models",
+    "url_kind": "official"
+  },
+  {
+    "action_hint": "publication",
+    "date": "2026-12-24T18:52:35Z",
+    "excerpt": "We study the optimal anytime convergence rate of the last iterate of stochastic gradient descent for nonsmooth strongly convex functions with predetermined step sizes. We prove that the optimal dimension-free anytime rate is $(\\log t)/t$ for both deterministic and stochastic subgradients.",
+    "excerpt_kind": "abstract",
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://arxiv.org/pdf/2612.41420v1",
+    "object": "Optimal Last-Iterate Rates for Strongly Convex Stochastic Gradient Descent",
+    "source_id": "arxiv",
+    "source_name": "arXiv",
+    "subject_hint": null,
+    "title": "Optimal Last-Iterate Rates for Strongly Convex Stochastic Gradient Descent",
+    "url_kind": "official"
+  },
+  {
+    "action_hint": "publication",
+    "date": "2026-12-24T18:41:13Z",
+    "excerpt": "MicroRNA (miRNA) expression profiles are of interest as potential cancer biomarkers, but the large number of measured miRNAs and the need to consider combinations of features make informative panel selection challenging. We develop a geometry-driven feature selection framework that can be used to find subsets of miRNAs with significant distributional differences between groups in case/control stud",
+    "excerpt_kind": "abstract",
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://arxiv.org/pdf/2612.41404v1",
+    "object": "Distance based feature selection for microRNA-cancer classification",
+    "source_id": "arxiv",
+    "source_name": "arXiv",
+    "subject_hint": null,
+    "title": "Distance based feature selection for microRNA-cancer classification",
+    "url_kind": "official"
+  }
+]

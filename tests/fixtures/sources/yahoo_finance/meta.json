@@ -1,0 +1,38 @@
+{
+  "source_id": "yahoo_finance",
+  "lang": "en",
+  "query": "AAPL",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:27Z",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=AAPL&region=US&lang=en-US",
+      "request_url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=AAPL&region=US&lang=en-US",
+      "status": 200,
+      "headers": {
+        "vary": "Origin",
+        "cache-control": "public, max-age=300, stale-while-revalidate=75",
+        "content-type": "application/xml",
+        "content-encoding": "gzip",
+        "content-length": "5021",
+        "x-envoy-upstream-service-time": "20",
+        "date": "Mon, 28 Dec 2026 10:35:28 GMT",
+        "server": "ATS",
+        "x-envoy-decorator-operation": "finance-newsfeed--mtls-production-usw2.finance-k8s:4080/*",
+        "Age": "0",
+        "Connection": "keep-alive",
+        "Strict-Transport-Security": "max-age=31536000",
+        "Referrer-Policy": "no-referrer-when-downgrade",
+        "X-Content-Type-Options": "nosniff",
+        "X-XSS-Protection": "1; mode=block",
+        "X-Frame-Options": "SAMEORIGIN"
+      },
+      "encoding": null,
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 5
+}

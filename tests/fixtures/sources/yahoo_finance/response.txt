@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<rss version="2.0">
+    <channel>
+        <copyright>Copyright (c) 2026 Yahoo Inc. All rights reserved.</copyright>
+        <description>Latest Financial News for AAPL</description>
+        <image>
+            <height>45</height>
+            <link>http://finance.yahoo.com/q/h?s=AAPL</link>
+            <title>Yahoo! Finance: AAPL News</title>
+            <url>https://s.yimg.com/rz/stage/p/yahoo_finance_en-US_h_p_finance_2.png</url>
+            <width>144</width>
+        </image>
+        <item>
+            <description>Dan Niles expects AI stocks to struggle in early 2027 amid regulatory and funding pressures but hopes for a recovery after.</description>
+            <guid isPermaLink="false">91fd4095-adcb-36f6-8917-d8d4329037ff</guid>
+            <link>https://stocktwits.com/news-articles/markets/equity/apple-beats-nvidia-2026-dan-niles-ai-stocks-hit-rough-patch-in-q1-2027-before-the-rebound/cNdMhe0Ra9g?.tsrc=rss</link>
+            <pubDate>Mon, 28 Dec 2026 08:11:42 +0000</pubDate>
+            <title>Apple Beats Nvidia In AI’s Biggest Year — Dan Niles Says AI Stocks Could Hit A ‘Rough’ Patch In Q1 2027 Before The Rebound</title>
+        </item>
+        <item>
+            <description>MP Materials, Delek US, General Motors and Apple have been highlighted in this Investment Ideas article.</description>
+            <guid isPermaLink="false">9c476b65-1ef8-3a7e-ae81-c9206616d772</guid>
+            <link>https://finance.yahoo.com/markets/stocks/articles/zacks-investment-ideas-feature-highlights-060900546.html?.tsrc=rss</link>
+            <pubDate>Mon, 28 Dec 2026 06:09:00 +0000</pubDate>
+            <title>Zacks Investment Ideas feature highlights: MP Materials, Delek US, General Motors and Apple</title>
+        </item>
+        <item>
+            <description>A White House text calls a Chinese attack on Taiwan inevitable. Here is what is at stake for Nvidia, Apple and US stocks.</description>
+            <guid isPermaLink="false">a2e7e8a1-693e-3f3c-9663-5cc53f7129d2</guid>
+            <link>https://beincrypto.com/chinese-attack-taiwan-us-stocks/?utm_source=yahoo&amp;utm_medium=syndication&amp;.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 21:45:00 +0000</pubDate>
+            <title>How a Chinese Attack on Taiwan Could Hit US Stocks as White House Sounds Alarm</title>
+        </item>
+        <item>
+            <description>Key TakeawaysApple shares are up 27. 5% in 2026 heading into the final trading days, while memory supplier Micron has gained 141%.</description>
+            <guid isPermaLink="false">cf4ea0d5-40e0-38ae-bc8e-f788347457e5</guid>
+            <link>https://www.tikr.com/blog/apple-is-up-27-5-in-2026-its-january-report-must-show-the-memory-squeeze-is-peaking?ref=yahoofinance&amp;tlnk=yf-261227-2f3gfjrr&amp;.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 16:51:08 +0000</pubDate>
+            <title>Apple Is Up 27.5% in 2026. Its January Report Must Show the Memory Squeeze Is Peaking</title>
+        </item>
+        <item>
+            <description>Marvell sank more than 50% from its summer peak, yet analysts keep raising earnings estimates. A pending all-stock deal and a possible Chinese backlash complicate the rebound, so which scenario does our model favor for the next year?</description>
+            <guid isPermaLink="false">8d4ea684-41c0-355c-8b5a-809816c84bf2</guid>
+            <link>https://247wallst.com/investing/2026/12/27/not-apple-not-nvidia-this-could-be-2027s-biggest-stock-winner/?.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 16:33:12 +0000</pubDate>
+            <title>Not Apple. Not Nvidia. This Could Be 2027’s Biggest Stock Winner</title>
+        </item>
+        <item>
+            <description>Key TakeawaysAngelList co-founder Naval Ravikant said on Christmas Eve that Apple will be “eventually swallowed by the digital singularity,” and that AI will wipe out apps like Adobe’s Photoshop and Booking Holdings’ Kayak. Apple trades at 37x forward earnings, above its 29x five-year average, though analysts expect EPS growth of about 5% in fiscal 2027.</description>
+            <guid isPermaLink="false">ea071512-8f47-38e9-8645-148be9869d7e</guid>
+            <link>https://www.tikr.com/blog/apple-will-be-eventually-swallowed-by-the-digital-singularity-per-naval-ravikant-can-its-premium-survive?ref=yahoofinance&amp;tlnk=yf-261227-m9jq89h8&amp;.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 13:02:18 +0000</pubDate>
+            <title>Apple Will Be “Eventually Swallowed by the Digital Singularity,” per Naval Ravikant. Can Its Premium Survive?</title>
+        </item>
+        <item>
+            <description>Taiwan Semiconductor might be the best AI stock you can buy.</description>
+            <guid isPermaLink="false">91c9786b-c5dd-3c68-bd96-5cfeb811bc9a</guid>
+            <link>https://www.fool.com/investing/2026/12/26/taiwan-semiconductor-tsmc-makes-chips-for-nvidia-amd-apple-and-broadcom-here-s-why-that-s-a-superpower/?.tsrc=rss</link>
+            <pubDate>Sat, 26 Dec 2026 20:35:02 +0000</pubDate>
+            <title>Taiwan Semiconductor (TSMC) Makes Chips for Nvidia, AMD, Apple, and Broadcom. Here's Why That's a Superpower.</title>
+        </item>
+        <item>
+            <description>Retirees love SCHD for its steady payers, yet one lesser-known dividend fund quietly holds the market's biggest tech names and paid off over five years. Before switching, weigh the fee, the swings, and one surprising twist in the long-term record.</description>
+            <guid isPermaLink="false">e38fcf20-eae1-3ead-a4c0-7a2e00400761</guid>
+            <link>https://247wallst.com/investing/etf/2026/12/26/schd-doesnt-own-apple-or-nvidia-fidelitys-high-dividend-etf-owns-both-yields-about-3-and-has-averaged-nearly-13-a-year-since-2016/?.tsrc=rss</link>
+            <pubDate>Sat, 26 Dec 2026 17:33:15 +0000</pubDate>
+            <title>SCHD Doesn’t Own Apple or Nvidia. Fidelity’s High Dividend ETF Owns Both, Yields About 3% and Has Averaged Nearly 13% a Year Since 2016</title>
+        </item>
+        <item>
+            <description>Both stocks are major holdings in Berkshire's portfolio, but the price tags tell very different stories.</description>
+            <guid isPermaLink="false">6074ac74-ad6f-3b9c-b775-d332b33d59ec</guid>
+            <link>https://www.fool.com/investing/2026/12/26/alphabet-vs-apple-which-warren-buffett-stock-is-the-better-buy-for-2027/?.tsrc=rss</link>
+            <pubDate>Sat, 26 Dec 2026 17:20:02 +0000</pubDate>
+            <title>Alphabet vs. Apple: Which Warren Buffett Stock Is the Better Buy for 2027?</title>
+        </item>
+        <item>
+            <description>I'd be happy to hold all three stocks for decades, but only two look worth buying at today's prices.</description>
+            <guid isPermaLink="false">ecbd006f-6d5f-35d2-aeba-5e40dafb1a65</guid>
+            <link>https://www.fool.com/investing/2026/12/27/3-stocks-i-d-be-comfortable-holding-forever-starting-with-berkshire-hathaway/?.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 20:43:02 +0000</pubDate>
+            <title>3 Stocks I'd Be Comfortable Holding Forever, Starting With Berkshire Hathaway</title>
+        </item>
+        <item>
+            <description>Nike's sales keep shrinking and won't grow again until fiscal 2029. Holders will need patience, though the dividend helps while they wait.</description>
+            <guid isPermaLink="false">4ca942d1-d386-3e06-86bc-ebcd17114529</guid>
+            <link>https://www.barchart.com/story/news/9447727/nike-doesnt-expect-sales-to-grow-again-until-2029-what-it-means-if-youre-holding-nke-stock-for-a-comeback?.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 19:21:00 +0000</pubDate>
+            <title>Nike Doesn’t Expect Sales to Grow Again Until 2029. What It Means If You’re Holding NKE Stock for a Comeback.</title>
+        </item>
+        <item>
+            <description>Three companies that start with the same letter were highly profitable long before generative AI took off.</description>
+            <guid isPermaLink="false">d9eed03c-6c24-3029-bfae-db1f59d6d607</guid>
+            <link>https://www.fool.com/investing/2026/12/27/the-best-magnificent-seven-stocks-to-buy-with-1000-right-now/?.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 17:20:03 +0000</pubDate>
+            <title>The Best "Magnificent Seven" Stocks to Buy With $1,000 Right Now</title>
+        </item>
+        <item>
+            <description>Key TakeawaysSteve Sosnick says the Magnificent 7 idea has run its course, with only three of the seven up this year. Nvidia is the group’s worst performer, yet analysts expect 72% earnings growth next fiscal year.</description>
+            <guid isPermaLink="false">19a6f891-f654-3eda-824f-6f8574d2451c</guid>
+            <link>https://www.tikr.com/blog/its-time-to-move-on-from-the-magnificent-7-per-steve-sosnick-so-where-does-that-leave-nvidia?ref=yahoofinance&amp;tlnk=yf-261227-2hhx4j86&amp;.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 16:36:44 +0000</pubDate>
+            <title>“It’s Time to Move On” From the Magnificent 7, per Steve Sosnick. So Where Does That Leave Nvidia?</title>
+        </item>
+        <item>
+            <description>Trump's index-style brokerage stocks beat the market in 2026, while Trump Media and World Liberty crashed.</description>
+            <guid isPermaLink="false">7e143cb7-99a5-4206-b964-504637657403</guid>
+            <link>https://finance.yahoo.com/markets/article/trumps-index-style-stocks-won-as-his-namesake-brand-lost-3-billion-chart-of-the-day-140000459.html?.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 14:00:00 +0000</pubDate>
+            <title>Trump's index-style stocks won as his namesake brand lost $3 billion: Chart of the Day</title>
+        </item>
+        <item>
+            <description>The chip maker you remember from math class is quietly outrunning the biggest names in tech, while an AI giant that doubled its sales has little to show for it. So why does one look pricey and the other look cheap?</description>
+            <guid isPermaLink="false">890876a9-9e45-330e-b0f4-c9d6d90952de</guid>
+            <link>https://247wallst.com/investing/2026/12/26/the-calculator-company-is-beating-every-magnificent-seven-stock-in-2026/?.tsrc=rss</link>
+            <pubDate>Sat, 26 Dec 2026 16:27:35 +0000</pubDate>
+            <title>The Calculator Company Is Beating Every Magnificent Seven Stock in 2026</title>
+        </item>
+        <item>
+            <description>President Trump’s independent, third-party investment team has completed roughly 30,000 trades since January 2025.</description>
+            <guid isPermaLink="false">130d071e-b840-3702-a403-26b991f5813f</guid>
+            <link>https://www.fool.com/investing/2026/12/26/meet-president-donald-trump-3-largest-stock-holdings/?.tsrc=rss</link>
+            <pubDate>Sat, 26 Dec 2026 16:26:02 +0000</pubDate>
+            <title>Meet President Donald Trump's 3 Largest Stock Holdings</title>
+        </item>
+        <item>
+            <description>A record quarter and a new deal with Apple raised the bar for Micron, but memory prices move in cycles.</description>
+            <guid isPermaLink="false">2bc9460c-b71b-361f-a4a6-89d4fe784363</guid>
+            <link>https://www.fool.com/investing/2026/12/27/where-will-micron-stock-be-in-5-years/?.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 18:23:02 +0000</pubDate>
+            <title>Where Will Micron Stock Be in 5 Years?</title>
+        </item>
+        <item>
+            <description>Today's big story: The AI Build-Out.</description>
+            <guid isPermaLink="false">520c9c79-27c6-3847-bf0f-8c5f878616fb</guid>
+            <link>https://www.trefis.com/stock/googl/articles/638677/google-owns-279-billion-of-anthropic-buy-google-instead/2026-12-27?.tsrc=rss</link>
+            <pubDate>Sun, 27 Dec 2026 16:30:04 +0000</pubDate>
+            <title>Google Owns $279 Billion Of Anthropic. Buy Google Instead?</title>
+        </item>
+        <item>
+            <description>This Vanguard ETF has obliterated the S&amp;P 500 since it was established in 2007.</description>
+            <guid isPermaLink="false">8c419f46-2ef0-34ea-8918-c8221fcd4d9f</guid>
+            <link>https://www.fool.com/investing/2026/12/26/meet-unstoppable-vanguard-etf-with-56-9-portfolio-parked-magnificent-seven-stocks/?.tsrc=rss</link>
+            <pubDate>Sat, 26 Dec 2026 22:35:02 +0000</pubDate>
+            <title>Meet the Unstoppable Vanguard ETF With 56.9% of Its Portfolio Parked in the "Magnificent Seven" Stocks</title>
+        </item>
+        <item>
+            <description>Four tech giants are pouring hundreds of billions into AI data centers while one rival spends almost nothing and watches its cash pile grow. Investors now face a puzzling question about which strategy the market is actually rewarding.</description>
+            <guid isPermaLink="false">a984c47f-baef-3006-9ba1-cc4e81836b0c</guid>
+            <link>https://247wallst.com/investing/2026/12/26/apple-made-twice-as-much-free-cash-flow-as-microsoft-meta-alphabet-and-amazon-combined/?.tsrc=rss</link>
+            <pubDate>Sat, 26 Dec 2026 15:38:40 +0000</pubDate>
+            <title>Apple Made Twice as Much Free Cash Flow as Microsoft, Meta, Alphabet and Amazon Combined</title>
+        </item>
+        <language>en-US</language>
+        <lastBuildDate>Mon, 28 Dec 2026 10:35:28 +0000</lastBuildDate>
+        <link>http://finance.yahoo.com/q/h?s=AAPL</link>
+        <title>Yahoo! Finance: AAPL News</title>
+    </channel>
+</rss>

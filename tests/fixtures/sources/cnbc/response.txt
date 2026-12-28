@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:metadata="http://search.cnbc.com/rss/2.0/modules/siteContentMetadata" version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <atom:link rel="self" type="application/rss+xml" href="https://www.cnbc.com/id/100003114/device/rss/rss.html"/>
+    <language>en-us</language>
+    <ttl>60</ttl>
+    <title>US Top News and Analysis</title>
+    <feed_asset>
+      <id>100003114</id>
+      <type>franchise</type>
+      <subtype>section</subtype>
+      <seo>https://www.cnbc.com/us-top-news-and-analysis/</seo>
+    </feed_asset>
+    <lastBuildDate>Mon, 28 Dec 2026 10:31 GMT</lastBuildDate>
+    <pubDate>Mon, 28 Dec 2026 10:31 GMT</pubDate>
+    <link>https://www.cnbc.com/us-top-news-and-analysis/</link>
+    <description><![CDATA[CNBC is the world leader in business news and real-time financial market coverage. Find fast, actionable information.]]></description>
+    <item>
+      <link>https://www.cnbc.com/2026/12/28/cuba-precision-strike-trump-missile.html</link>
+      <guid isPermaLink="false">108577579</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577579</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Trump says U.S. launched a ‘precision strike’ against Cuba</title>
+      <description><![CDATA[Trump said a military facility in Cuba was used to build attack drones that could threaten the U.S., and warned of a more severe response if Cuba made offensive moves.]]></description>
+      <pubDate>Mon, 28 Dec 2026 10:33:33 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/28/singapore-megaspeed-charges-nvidia-servers.html</link>
+      <guid isPermaLink="false">108577554</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577554</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Singapore charges former Nvidia customer Megaspeed over $162 million in alleged criminal proceeds</title>
+      <description><![CDATA[Megaspeed was charged with conspiring to transfer 576 Nvidia-powered servers worth $161.84 million that prosecutors allege were proceeds of crime.]]></description>
+      <pubDate>Mon, 28 Dec 2026 04:04:59 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/28/trump-fed-rates-inflation-warsh.html</link>
+      <guid isPermaLink="false">108577541</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577541</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>The Federal Reserve is the &apos;most dangerous enemy&apos; of the U.S., Trump says, calling for lower rates </title>
+      <description><![CDATA["The Federal Reserve, not China, Russia, or anyone else, is our Country's biggest and most dangerous enemy": Trump]]></description>
+      <pubDate>Mon, 28 Dec 2026 02:29:02 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/28/billionaire-investing-2027.html</link>
+      <guid isPermaLink="false">108569818</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108569818</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>How the world’s super rich are investing in 2027 — and what they’re avoiding</title>
+      <description><![CDATA[The world’s wealthiest investors are turning selective on AI bets for 2027, while private credit is dividing opinion.]]></description>
+      <pubDate>Mon, 28 Dec 2026 06:00:01 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html</link>
+      <guid isPermaLink="false">108577525</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577525</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Trump says he will let export-control bill become law without his signature</title>
+      <description><![CDATA[If Trump neither signs the chip export bill nor vetoes it within 10 days of receiving the legislation, the bill automatically becomes law.]]></description>
+      <pubDate>Sun, 27 Dec 2026 22:58:31 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/27/irans-nuclear-activities-stronger-than-before-atomic-energy-chief.html</link>
+      <guid isPermaLink="false">108577503</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577503</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Iran&apos;s nuclear activities are &apos;stronger than before,&apos; atomic energy chief says</title>
+      <description><![CDATA[The head of the Atomic Energy Organization of Iran said his country has no plans on allowing in international inspectors.]]></description>
+      <pubDate>Sun, 27 Dec 2026 13:42:06 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/27/autos-china-copycat-cars-byd-jlr-evs.html</link>
+      <guid isPermaLink="false">108571907</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108571907</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>China&apos;s lookalike cars are forcing Western automakers into a fight on two fronts</title>
+      <description><![CDATA[BYD is challenging U.K. design rights for the Land Rover Defender, while Chery’s Jaecoo 7, which resembles the Evoque, has topped Britain’s new-car charts.]]></description>
+      <pubDate>Sun, 27 Dec 2026 06:00:01 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/25/copper-prices-supply-mining.html</link>
+      <guid isPermaLink="false">108574517</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108574517</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Copper faces a $332 billion mining investment gap even as prices slide</title>
+      <description><![CDATA[Copper hit a one-year low in mid-December. $332 billion in new mine investment is needed to close a projected supply gap by 2050.]]></description>
+      <pubDate>Fri, 25 Dec 2026 02:26:05 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/24/frankenmuth-michigan-christmas-tourism.html</link>
+      <guid isPermaLink="false">108575237</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108575237</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Business is booming in the year-round Christmas town</title>
+      <description><![CDATA[Business owners have leaned into Christmas to drive tourism in Frankenmuth, Michigan. Now, the town wants to be a year-around destination.]]></description>
+      <pubDate>Thu, 24 Dec 2026 22:35:24 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/24/christmas-movies-long-term-disability-insurance.html</link>
+      <guid isPermaLink="false">108576827</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108576827</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>From ‘Home Alone’ to ‘The Santa Clause,’ what Christmas movies reveal about an insurance gap</title>
+      <description><![CDATA[Characters in popular Christmas movies endure several accidents and near misses — a seasonal reminder of the importance of disability coverage.]]></description>
+      <pubDate>Thu, 24 Dec 2026 13:15:01 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/26/buffetts-children-remain-in-control-at-berkshire-for-now.html</link>
+      <guid isPermaLink="false">108577418</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577418</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Buffett&apos;s children remain in control at Berkshire... for now</title>
+      <description><![CDATA[The Estate of Warren E. Buffett is now the official owner of Berkshire Hathaway shares representing nearly 30% of the shareholders' voting power.]]></description>
+      <pubDate>Sat, 26 Dec 2026 13:52:10 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/24/uae-spy-sheikh-trump-world-liberty-crypto-bank.html</link>
+      <guid isPermaLink="false">108577399</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577399</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>UAE ‘Spy Sheikh’ gives up 49% stake in Trump family’s proposed crypto bank, source says</title>
+      <description><![CDATA[The divestment comes as Democrats prepare to investigate the UAE’s investment in Trump’s World Liberty Financial and subsequent U.S. policy decisions.]]></description>
+      <pubDate>Fri, 25 Dec 2026 00:22:25 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/24/ai-thats-weaponized-makes-cybersecurity-2027s-top-play-heitzmann-.html</link>
+      <guid isPermaLink="false">108577023</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577023</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Weaponized AI makes cybersecurity my top play in 2027, says early Airbnb investor Rick Heitzmann</title>
+      <description><![CDATA[FirstMark Capital founder and partner Rick Heitzmann says he's aggressively investing in cybersecurity names due to the meteoric rise in AI-driven attacks.]]></description>
+      <pubDate>Thu, 24 Dec 2026 16:34:28 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html</link>
+      <guid isPermaLink="false">108576668</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108576668</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027</title>
+      <description><![CDATA[Syz Group’s 10 market scenarios for 2027 include a central bank cyberattack, a UBS move to Miami and weight-loss pills cutting packaged-food demand]]></description>
+      <pubDate>Sat, 26 Dec 2026 06:00:01 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/25/ai-cyberattacks-stolen-credentials-phishing.html</link>
+      <guid isPermaLink="false">108577286</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577286</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>AI is accelerating cyberattacks. The playbook looks familiar</title>
+      <description><![CDATA[Artificial intelligence is changing the game for cybersecurity experts, but hackers are still using familiar break-in tactics.]]></description>
+      <pubDate>Fri, 25 Dec 2026 12:00:01 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/23/states-home-energy-rebates-rollout.html</link>
+      <guid isPermaLink="false">108573234</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108573234</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>States launch home energy rebates after hiatus — some consumers can get $14,000 or more</title>
+      <description><![CDATA[The Energy Department has approved home energy rebate programs for many states since July, after a delay when the Trump administration took office.]]></description>
+      <pubDate>Wed, 23 Dec 2026 13:15:02 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/investingclub/2026/12/27/2-big-things-were-watching-in-the-stock-market-in-the-week-ahead.html</link>
+      <guid isPermaLink="false">108577009</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577009</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>2 big things we&apos;re watching in the stock market in the week ahead</title>
+      <description><![CDATA[The Federal Reserve's December meeting minutes are the main event.]]></description>
+      <pubDate>Sun, 27 Dec 2026 22:30:10 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/28/asias-year-in-review-who-had-it-best-and-who-had-it-worst-in-2026.html</link>
+      <guid isPermaLink="false">108575929</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108575929</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Asia’s year in review: Who had it best — and who had it worst — in 2026</title>
+      <description><![CDATA[From a bruising year for farmers to a banner one for K-pop superstar Lisa, we look back at who had it best and worst in Asia in 2026.]]></description>
+      <pubDate>Mon, 28 Dec 2026 01:54:58 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/23/japan-bank-india-economy-invest.html</link>
+      <guid isPermaLink="false">108575208</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108575208</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Japan’s megabanks are betting billions on India’s credit boom</title>
+      <description><![CDATA[Japan's banking giants are making billion-dollar bets on India's growth as Western lenders cautiously eye expansion in the market.]]></description>
+      <pubDate>Mon, 28 Dec 2026 02:01:54 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/24/south-korea-ai-boom-2026.html</link>
+      <guid isPermaLink="false">108559930</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108559930</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>From a Kospi boom to K-pop AI: How the technology reshaped South Korea in 2026</title>
+      <description><![CDATA[South Korea’s AI boom reshaped chip workers’ pay, drew students to semiconductor degrees and brought AI into public services and pop culture.]]></description>
+      <pubDate>Mon, 28 Dec 2026 03:51:54 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/24/12-executives-predict-events-that-will-shake-up-sports-media-in-2027.html</link>
+      <guid isPermaLink="false">108577139</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577139</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>12 anonymous executives predict the events that will shake up sports and media in 2027</title>
+      <description><![CDATA[12 anonymous media and sports executives each make one bold industry prediction for the new year.]]></description>
+      <pubDate>Thu, 24 Dec 2026 14:18:35 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/24/job-interview-ai-skills-2027.html</link>
+      <guid isPermaLink="false">108577143</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577143</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Tech CEO’s top interview tip: Be ready to explain how you caught AI mistakes</title>
+      <description><![CDATA[Spotting AI’s mistakes, handling ambiguity and continuous learning will set job candidates apart, hiring leaders say.]]></description>
+      <pubDate>Fri, 25 Dec 2026 01:00:01 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/23/tom-lee-bitmine-pay-package.html</link>
+      <guid isPermaLink="false">108577091</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577091</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Tom Lee defends $188 million Bitmine pay package as shares and ether suffer steep losses</title>
+      <description><![CDATA[Bitmine is down about 51% this year, while ether has fallen 48%.]]></description>
+      <pubDate>Thu, 24 Dec 2026 13:43:10 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/make-it/2026/12/26/should-we-leave-nyc-and-raise-our-kids-in-the-countryside.html</link>
+      <guid isPermaLink="false">108572389</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108572389</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Decide this for me! Should we ditch NYC with our 2 young kids for life in the countryside?</title>
+      <description><![CDATA[Decision coach Nell McShane Wulfhart weighs in on this reader question in the first installment of her advice column on CNBC Make It "Decide This for Me!"]]></description>
+      <pubDate>Sat, 26 Dec 2026 14:06:01 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/23/trump-farm-bill.html</link>
+      <guid isPermaLink="false">108576855</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108576855</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Trump signs farm bill into law, shoring up ag safety net and delaying SNAP cuts</title>
+      <description><![CDATA[Winners in the first farm bill since 2018 include ethanol, U.S. beef producers and SNAP food assistance recipients.]]></description>
+      <pubDate>Wed, 23 Dec 2026 22:19:53 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/23/spacex-starlink-ukraine-drone-use.html</link>
+      <guid isPermaLink="false">108576872</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108576872</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>SpaceX says it found ‘extensive’ unauthorized drone use by Ukraine after Starlink speed limits</title>
+      <description><![CDATA[SpaceX said it found unauthorized drone use by Ukraine on its Starlink network after Elon Musk's company throttled speed limits for the service.]]></description>
+      <pubDate>Wed, 23 Dec 2026 21:55:01 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/23/republicans-economy-confidence-trump.html</link>
+      <guid isPermaLink="false">108576302</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108576302</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Republicans are losing faith in the economy under Trump, surveys show</title>
+      <description><![CDATA[The Conference Board found that Republican consumer confidence fell significantly in December. CNBC polling showed doubts before the midterms.]]></description>
+      <pubDate>Wed, 23 Dec 2026 15:03:18 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/24/rosebank-oil-field-uk-approval-north-sea.html</link>
+      <guid isPermaLink="false">108569062</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108569062</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>The controversial Rosebank oil field in Britain highlights a global energy tension</title>
+      <description><![CDATA[Rosebank oil field in the North Sea has become a test of how governments balance the economy and climate change.]]></description>
+      <pubDate>Thu, 24 Dec 2026 06:07:43 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html</link>
+      <guid isPermaLink="false">108577012</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577012</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>U.S., China extend trade truce by six months as Trump weighs AI chip export bill</title>
+      <description><![CDATA[The U.S. and China agreed to extend their trade truce through July 10, as President Donald Trump weighs legislation tightening AI chip export controls.]]></description>
+      <pubDate>Wed, 23 Dec 2026 22:12:49 GMT</pubDate>
+    </item>
+    <item>
+      <link>https://www.cnbc.com/investingclub/2026/12/24/christmas-eve-rally-lifts-our-stocks-and-why-were-not-sweating-metas-glasses-setback.html</link>
+      <guid isPermaLink="false">108577305</guid>
+      <metadata:type>cnbcnewsstory</metadata:type>
+      <metadata:id>108577305</metadata:id>
+      <metadata:sponsored>false</metadata:sponsored>
+      <title>Christmas Eve rally lifts our stocks — and why we’re not sweating Meta’s glasses setback</title>
+      <description><![CDATA[Every weekday, the Investing Club releases the Homestretch; an actionable afternoon update just in time for the last hour of trading.]]></description>
+      <pubDate>Thu, 24 Dec 2026 16:44:04 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

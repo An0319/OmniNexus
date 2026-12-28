@@ -1,0 +1,72 @@
+[
+  {
+    "action_hint": null,
+    "date": "Mon, 28 Dec 2026 10:33:33 GMT",
+    "excerpt": "Trump said a military facility in Cuba was used to build attack drones that could threaten the U.S., and warned of a more severe response if Cuba made offensive moves.",
+    "excerpt_kind": null,
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://www.cnbc.com/2026/12/28/cuba-precision-strike-trump-missile.html",
+    "object": null,
+    "source_id": "cnbc",
+    "source_name": "CNBC",
+    "subject_hint": null,
+    "title": "Trump says U.S. launched a ‘precision strike’ against Cuba",
+    "url_kind": "publisher"
+  },
+  {
+    "action_hint": null,
+    "date": "Mon, 28 Dec 2026 04:04:59 GMT",
+    "excerpt": "Megaspeed was charged with conspiring to transfer 576 Nvidia-powered servers worth $161.84 million that prosecutors allege were proceeds of crime.",
+    "excerpt_kind": null,
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://www.cnbc.com/2026/12/28/singapore-megaspeed-charges-nvidia-servers.html",
+    "object": null,
+    "source_id": "cnbc",
+    "source_name": "CNBC",
+    "subject_hint": null,
+    "title": "Singapore charges former Nvidia customer Megaspeed over $162 million in alleged criminal proceeds",
+    "url_kind": "publisher"
+  },
+  {
+    "action_hint": null,
+    "date": "Mon, 28 Dec 2026 02:29:02 GMT",
+    "excerpt": "\"The Federal Reserve, not China, Russia, or anyone else, is our Country's biggest and most dangerous enemy\": Trump",
+    "excerpt_kind": null,
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://www.cnbc.com/2026/12/28/trump-fed-rates-inflation-warsh.html",
+    "object": null,
+    "source_id": "cnbc",
+    "source_name": "CNBC",
+    "subject_hint": null,
+    "title": "The Federal Reserve is the 'most dangerous enemy' of the U.S., Trump says, calling for lower rates",
+    "url_kind": "publisher"
+  },
+  {
+    "action_hint": null,
+    "date": "Mon, 28 Dec 2026 06:00:01 GMT",
+    "excerpt": "The world’s wealthiest investors are turning selective on AI bets for 2027, while private credit is dividing opinion.",
+    "excerpt_kind": null,
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://www.cnbc.com/2026/12/28/billionaire-investing-2027.html",
+    "object": null,
+    "source_id": "cnbc",
+    "source_name": "CNBC",
+    "subject_hint": null,
+    "title": "How the world’s super rich are investing in 2027 — and what they’re avoiding",
+    "url_kind": "publisher"
+  },
+  {
+    "action_hint": null,
+    "date": "Sun, 27 Dec 2026 22:58:31 GMT",
+    "excerpt": "If Trump neither signs the chip export bill nor vetoes it within 10 days of receiving the legislation, the bill automatically becomes law.",
+    "excerpt_kind": null,
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html",
+    "object": null,
+    "source_id": "cnbc",
+    "source_name": "CNBC",
+    "subject_hint": null,
+    "title": "Trump says he will let export-control bill become law without his signature",
+    "url_kind": "publisher"
+  }
+]

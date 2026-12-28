@@ -1,0 +1,29 @@
+{
+  "source_id": "kr36",
+  "lang": "zh",
+  "query": "",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:24Z",
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://gateway.36kr.com/api/mis/nav/newsflash/flow",
+      "request_url": "https://gateway.36kr.com/api/mis/nav/newsflash/flow",
+      "status": 200,
+      "headers": {
+        "Server": "nginx",
+        "Date": "Mon, 28 Dec 2026 10:35:25 GMT",
+        "Content-Type": "application/json;charset=utf-8",
+        "Connection": "close",
+        "vary": "Accept-Encoding, Accept-Encoding, Accept-Encoding",
+        "content-encoding": "gzip",
+        "server-timing": "inner; dur=155,inner; dur=105"
+      },
+      "encoding": "utf-8",
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 5
+}

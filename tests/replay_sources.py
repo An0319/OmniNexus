@@ -1,0 +1,195 @@
+# -*- coding: utf-8 -*-
+"""数据源取数回归锁：离线重放 tests/fixtures/sources/<id>/response.*，比对规范化快照。
+
+用法：
+    python tests/replay_sources.py                 # 重放全部源，与 snapshot.json 逐字节比对
+    python tests/replay_sources.py --only bse      # 只重放指定源
+    python tests/replay_sources.py --write         # 用当前代码重写 snapshot.json（基准生成用）
+
+约定：
+- 重放器 monkeypatch requests.get/post，读 fixture 的原始响应字节，绝不发真实网络请求；
+- 规范化快照：每条 raw item 的 fetched_at_utc 替换为固定标记 REPLAY_FIXED_UTC，
+  其余字段原样，按 sort_keys=True + indent=2 + ensure_ascii=False 序列化；
+- 默认模式对每个源重放两次，两次快照必须逐字节一致（幂等），且等于基准 snapshot.json。
+
+退出码：0 全部通过；1 快照不一致或重放不一致；2 fixture 缺失/损坏。
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parents[1]
+TIMELINE_DIR = ROOT / "phase0" / "timeline"
+FIXTURE_ROOT = ROOT / "tests" / "fixtures" / "sources"
+
+if str(TIMELINE_DIR) not in sys.path:
+    sys.path.insert(0, str(TIMELINE_DIR))
+
+import timeline  # noqa: E402
+
+FIXED_UTC = "REPLAY_FIXED_UTC"
+
+
+class FixtureMissing(Exception):
+    pass
+
+
+def _make_response(meta_req: dict, body: bytes) -> requests.Response:
+    resp = requests.Response()
+    resp.status_code = int(meta_req["status"])
+    resp._content = body
+    resp.headers = requests.structures.CaseInsensitiveDict(meta_req.get("headers") or {})
+    resp.encoding = meta_req.get("encoding")
+    resp.url = meta_req.get("url") or meta_req.get("request_url") or ""
+    return resp
+
+
+def _normalize(items: list[dict]) -> list[dict]:
+    out = []
+    for item in items:
+        row = dict(item)
+        if "fetched_at_utc" in row:
+            row["fetched_at_utc"] = FIXED_UTC
+        out.append(row)
+    return out
+
+
+def _snapshot_text(items: list[dict]) -> str:
+    return json.dumps(_normalize(items), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def _load_fixture(source_id: str):
+    d = FIXTURE_ROOT / source_id
+    meta_path = d / "meta.json"
+    if not meta_path.exists():
+        raise FixtureMissing("缺少 fixture：%s" % meta_path)
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    responses = []
+    for req in meta.get("requests") or []:
+        body_path = d / req["body_file"]
+        if not body_path.exists():
+            raise FixtureMissing("缺少响应体：%s" % body_path)
+        responses.append((req, body_path.read_bytes()))
+    if not responses:
+        raise FixtureMissing("meta.json 没有 requests：%s" % meta_path)
+    return meta, responses
+
+
+def replay_once(source_id: str) -> str:
+    meta, responses = _load_fixture(source_id)
+    queue = list(responses)
+    calls = []
+    orig_get = requests.get
+    orig_post = requests.post
+
+    def take(method):
+        if not queue:
+            raise AssertionError("重放期间出现 fixture 之外的额外请求：%s" % method)
+        meta_req, body = queue.pop(0)
+        if meta_req.get("method") != method:
+            raise AssertionError(
+                "请求方法不一致：fixture=%s 实际=%s" % (meta_req.get("method"), method)
+            )
+        calls.append(method)
+        return _make_response(meta_req, body)
+
+    def fake_get(url, **kwargs):
+        return take("GET")
+
+    def fake_post(url, **kwargs):
+        return take("POST")
+
+    requests.get = fake_get
+    requests.post = fake_post
+    try:
+        rs = timeline.load_ruleset(meta["lang"])
+        items = timeline.FETCHERS[source_id](
+            meta["query"],
+            dt.date.fromisoformat(meta["start"]),
+            dt.date.fromisoformat(meta["end"]),
+            int(meta["limit"]),
+            cfg=rs.params(source_id),
+        )
+    finally:
+        requests.get = orig_get
+        requests.post = orig_post
+    if queue:
+        raise AssertionError("fixture 中有 %d 个响应未被请求" % len(queue))
+    return _snapshot_text(items)
+
+
+def _first_diff(a: str, b: str) -> str:
+    al = a.splitlines()
+    bl = b.splitlines()
+    for i in range(max(len(al), len(bl))):
+        x = al[i] if i < len(al) else "<EOF>"
+        y = bl[i] if i < len(bl) else "<EOF>"
+        if x != y:
+            return "第 %d 行：基准=%r 实际=%r" % (i + 1, x[:160], y[:160])
+    return "长度不同"
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default=None)
+    ap.add_argument("--write", action="store_true", help="重写基准 snapshot.json")
+    args = ap.parse_args(argv)
+
+    if args.only:
+        ids = [args.only]
+    else:
+        ids = sorted(p.name for p in FIXTURE_ROOT.iterdir() if p.is_dir()) if FIXTURE_ROOT.is_dir() else []
+    if not ids:
+        print("[replay] 没有 fixture：%s" % FIXTURE_ROOT)
+        return 2
+
+    failed = 0
+    for source_id in ids:
+        try:
+            first = replay_once(source_id)
+            second = replay_once(source_id)
+        except FixtureMissing as exc:
+            print("[replay] %s: FAIL fixture 缺失：%s" % (source_id, exc))
+            failed += 1
+            continue
+        except Exception as exc:  # noqa: BLE001
+            print("[replay] %s: FAIL 重放异常 %s: %s" % (source_id, type(exc).__name__, exc))
+            failed += 1
+            continue
+        if first != second:
+            print("[replay] %s: FAIL 两次重放不一致（%s）" % (source_id, _first_diff(first, second)))
+            failed += 1
+            continue
+        snap_path = FIXTURE_ROOT / source_id / "snapshot.json"
+        if args.write:
+            snap_path.write_text(first, encoding="utf-8")
+            count = len(json.loads(first))
+            print("[replay] %s: 写入基准 %d 条（幂等）" % (source_id, count))
+            continue
+        if not snap_path.exists():
+            print("[replay] %s: FAIL 缺少基准快照 %s" % (source_id, snap_path))
+            failed += 1
+            continue
+        baseline = snap_path.read_text(encoding="utf-8")
+        if first != baseline:
+            print("[replay] %s: FAIL 与基准不一致（%s）" % (source_id, _first_diff(baseline, first)))
+            failed += 1
+            continue
+        count = len(json.loads(first))
+        print("[replay] %s: OK %d 条，与基准逐字节一致，重放两次一致" % (source_id, count))
+
+    if failed:
+        print("[replay] 失败 %d 个源" % failed)
+        return 1
+    print("[replay] 全部 %d 个源通过" % len(ids))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

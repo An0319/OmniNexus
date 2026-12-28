@@ -1,0 +1,36 @@
+{
+  "source_id": "arxiv",
+  "lang": "zh",
+  "query": "machine learning",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:06Z",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://export.arxiv.org/api/query?search_query=all:%22machine+learning%22&start=0&max_results=5&sortBy=submittedDate&sortOrder=descending",
+      "request_url": "http://export.arxiv.org/api/query?search_query=all:%22machine+learning%22&start=0&max_results=5&sortBy=submittedDate&sortOrder=descending",
+      "status": 200,
+      "headers": {
+        "Connection": "keep-alive",
+        "Content-Length": "11267",
+        "content-type": "application/atom+xml; charset=utf-8",
+        "x-cloud-trace-context": "186ec33da0f31138c60bb8127a25da61",
+        "via": "1.1 google, 1.1 varnish, 1.1 varnish, 1.1 varnish",
+        "server": "Google Frontend",
+        "Accept-Ranges": "bytes",
+        "Age": "0",
+        "Date": "Mon, 28 Dec 2026 10:35:06 GMT",
+        "X-Served-By": "cache-lga-kjfk8660045-LGA, cache-lga-kjfk8660045-LGA, cache-lga-kjfk8660027-LGA, cache-icn1450033-ICN",
+        "X-Cache": "MISS, MISS, MISS",
+        "X-Cache-Hits": "0, 0, 0",
+        "X-Timer": "S1798454106.365550,VS0,VE624",
+        "Strict-Transport-Security": "max-age=300"
+      },
+      "encoding": "utf-8",
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 5
+}

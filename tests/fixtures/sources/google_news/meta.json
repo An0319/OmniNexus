@@ -1,0 +1,43 @@
+{
+  "source_id": "google_news",
+  "lang": "zh",
+  "query": "经济",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:22Z",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://news.google.com/rss/search?q=%E7%BB%8F%E6%B5%8E+when:28d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
+      "request_url": "https://news.google.com/rss/search?q=%E7%BB%8F%E6%B5%8E+when:28d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/xml; charset=utf-8",
+        "Vary": "Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site",
+        "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+        "Pragma": "no-cache",
+        "Expires": "Mon, 01 Jan 1990 00:00:00 GMT",
+        "Date": "Mon, 28 Dec 2026 10:35:23 GMT",
+        "Strict-Transport-Security": "max-age=31536000",
+        "Content-Security-Policy": "script-src 'report-sample' 'nonce-0qDEStZdbiwrqPNUcEqu-Q' 'unsafe-inline';object-src 'none';base-uri 'self';report-uri /_/DotsSplashUi/cspreport;worker-src 'self', require-trusted-types-for 'script';report-uri /_/DotsSplashUi/cspreport",
+        "Cross-Origin-Resource-Policy": "same-site",
+        "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+        "Accept-CH": "Sec-CH-UA-Arch, Sec-CH-UA-Bitness, Sec-CH-UA-Full-Version, Sec-CH-UA-Full-Version-List, Sec-CH-UA-Model, Sec-CH-UA-WoW64, Sec-CH-UA-Form-Factors, Sec-CH-UA-Platform, Sec-CH-UA-Platform-Version",
+        "Permissions-Policy": "ch-ua-arch=*, ch-ua-bitness=*, ch-ua-full-version=*, ch-ua-full-version-list=*, ch-ua-model=*, ch-ua-wow64=*, ch-ua-form-factors=*, ch-ua-platform=*, ch-ua-platform-version=*",
+        "reporting-endpoints": "default=\"/_/DotsSplashUi/web-reports?context=eJzjytHikmJw1pBiqOk4w7APiE8C8V8gbr15jnUqEJcsOs_aAsRdQDwLiA0VLrE6AvHl9EusRRJXWJuA-FPVDVah6hus34p92dhKfNlY3vqzefyMYvvbHcu240QK27c3KWxKnWXsQjwcr7-duMkmsGLWsj4mJeWk_ML4lPyS4uKCnMTijOLUorLUongjAyMzQyNDUz1Dw_gCAwAFiUAs\"",
+        "document-policy": "include-js-call-stacks-in-crash-reports",
+        "Content-Encoding": "gzip",
+        "Server": "ESF",
+        "X-XSS-Protection": "0",
+        "X-Frame-Options": "SAMEORIGIN",
+        "X-Content-Type-Options": "nosniff",
+        "Alt-Svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+        "Transfer-Encoding": "chunked"
+      },
+      "encoding": "utf-8",
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 5
+}

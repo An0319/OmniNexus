@@ -1,0 +1,36 @@
+{
+  "source_id": "eastmoney_news",
+  "lang": "zh",
+  "query": "",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:19Z",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://newsapi.eastmoney.com/kuaixun/v1/getlist_102_ajaxResult_50_1_.html",
+      "request_url": "https://newsapi.eastmoney.com/kuaixun/v1/getlist_102_ajaxResult_50_1_.html",
+      "status": 200,
+      "headers": {
+        "Server": "Tengine",
+        "Content-Type": "text/html; charset=utf-8",
+        "Keep-Alive": "timeout=5",
+        "Vary": "Accept-Encoding",
+        "Set-Cookie": "ASP.NET_SessionId=ky1elfexe2ppuhpv0r5yxb3f; path=/; HttpOnly; SameSite=Lax",
+        "X-AspNet-Version": "4.0.30319",
+        "X-Powered-By": "ASP.NET",
+        "Content-Encoding": "gzip",
+        "Cache-Control": "private",
+        "Transfer-Encoding": "chunked",
+        "Connection": "keep-alive",
+        "Date": "Mon, 28 Dec 2026 10:35:16 GMT",
+        "EO-LOG-UUID": "14777872341458258188",
+        "EO-Cache-Status": "MISS"
+      },
+      "encoding": "utf-8",
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 5
+}

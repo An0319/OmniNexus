@@ -1,0 +1,38 @@
+{
+  "source_id": "bing_news",
+  "lang": "zh",
+  "query": "economy",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:07Z",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://www.bing.com/news/search?q=economy&format=RSS",
+      "request_url": "https://www.bing.com/news/search?q=economy&format=RSS",
+      "status": 200,
+      "headers": {
+        "Content-Length": "1441",
+        "Content-Type": "application/xml; charset=utf-8",
+        "Cache-Control": "private",
+        "Content-Encoding": "gzip",
+        "Vary": "Accept-Encoding",
+        "X-EventID": "6b323b5c89924aa1a6b53b64b8409935",
+        "UserAgentReductionOptOut": "A7kgTC5xdZ2WIVGZEfb1hUoNuvjzOZX3VIV/BA6C18kQOOF50Q0D3oWoAm49k3BQImkujKILc7JmPysWk3CSjwUAAACMeyJvcmlnaW4iOiJodHRwczovL3d3dy5iaW5nLmNvbTo0NDMiLCJmZWF0dXJlIjoiU2VuZEZ1bGxVc2VyQWdlbnRBZnRlclJlZHVjdGlvbiIsImV4cGlyeSI6MTY4NDg4NjM5OSwiaXNTdWJkb21haW4iOnRydWUsImlzVGhpcmRQYXJ0eSI6dHJ1ZX0=",
+        "Permissions-Policy": "unload=()",
+        "Content-Security-Policy": "script-src https: 'strict-dynamic' 'report-sample' 'wasm-unsafe-eval' 'nonce-AEawF6Ts5SRdDTCv+7kUjhdJRAAuRelz2b+s+PLzHSI='; base-uri 'self';",
+        "P3P": "CP=\"NON UNI COM NAV STA LOC CURa DEVa PSAa PSDa OUR IND\"",
+        "X-UA-Compatible": "IE=edge",
+        "Date": "Mon, 28 Dec 2026 10:35:08 GMT",
+        "Connection": "keep-alive",
+        "Set-Cookie": "MUID=0B86B513C92E6C2E3FBCAD2EC84B6D3A; domain=.bing.com; expires=Sat, 22-Jan-2028 10:35:08 GMT; path=/; secure; SameSite=None, MUIDB=0B86B513C92E6C2E3FBCAD2EC84B6D3A; expires=Sat, 22-Jan-2028 10:35:08 GMT; path=/; HttpOnly, _EDGE_S=F=1&SID=2D5D65E5A8636D5E14A37DD8A9066CC3; domain=.bing.com; path=/; HttpOnly, _EDGE_V=1; domain=.bing.com; expires=Sat, 22-Jan-2028 10:35:08 GMT; path=/; HttpOnly, SRCHD=AF=NOFORM; domain=.bing.com; expires=Thu, 28-Dec-2028 10:35:08 GMT; path=/, SRCHUID=V=2&GUID=7A4E1C24EA8F48ABB9042E86CABD6013&dmnchg=1; domain=.bing.com; expires=Thu, 28-Dec-2028 10:35:08 GMT; path=/, SRCHUSR=DOB=20261228; domain=.bing.com; expires=Thu, 28-Dec-2028 10:35:08 GMT; path=/, SRCHHPGUSR=SRCHLANG=ko&IG=E883F3F8C28E4E86878218ED8DD60CAA; domain=.bing.com; expires=Thu, 28-Dec-2028 10:35:08 GMT; path=/, _SS=SID=2D5D65E5A8636D5E14A37DD8A9066CC3; domain=.bing.com; path=/",
+        "Alt-Svc": "h3=\":443\"; ma=93600",
+        "X-CDN-TraceID": "0.9e382017.1798454108.ed146b69"
+      },
+      "encoding": "utf-8",
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 2
+}

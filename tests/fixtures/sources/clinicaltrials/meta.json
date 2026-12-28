@@ -1,0 +1,36 @@
+{
+  "source_id": "clinicaltrials",
+  "lang": "zh",
+  "query": "cancer",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:12Z",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.term=cancer&pageSize=5&sort=LastUpdatePostDate%3Adesc",
+      "request_url": "https://clinicaltrials.gov/api/v2/studies",
+      "status": 200,
+      "headers": {
+        "Date": "Mon, 28 Dec 2026 10:35:12 GMT",
+        "Server": "istio-envoy",
+        "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+        "X-Frame-Options": "SAMEORIGIN",
+        "content-type": "application/json",
+        "content-encoding": "gzip",
+        "etag": "\"478b988/0.34.1/mxyj8waw\"",
+        "x-envoy-upstream-service-time": "39",
+        "set-cookie": "ncbi_sid=4B63E4E2DE9BA325_426FSID; Max-Age=31536000; Domain=clinicaltrials.gov; Path=/; $x-enc=URI_ENCODING",
+        "X-UA-Compatible": "IE=Edge",
+        "X-XSS-Protection": "1; mode=block",
+        "Via": "1.1 google",
+        "Alt-Svc": "clear",
+        "Transfer-Encoding": "chunked"
+      },
+      "encoding": "utf-8",
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 5
+}

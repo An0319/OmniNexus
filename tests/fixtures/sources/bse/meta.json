@@ -1,0 +1,38 @@
+{
+  "source_id": "bse",
+  "lang": "zh",
+  "query": "",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:10Z",
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://www.bse.cn/disclosureInfoController/infoResult.do",
+      "request_url": "https://www.bse.cn/disclosureInfoController/infoResult.do",
+      "status": 200,
+      "headers": {
+        "Server": "nginx",
+        "Content-Type": "text/html;charset=utf-8",
+        "Vary": "Accept-Encoding",
+        "Trace-Id": "1798454111313_93750_8571",
+        "Expires": "Thu, 01 Jan 1970 00:00:00 GMT",
+        "Pragma": "no-cache",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Content-Encoding": "gzip",
+        "Cache-Control": "no-cache, no-store, max-age=0",
+        "Transfer-Encoding": "chunked",
+        "Connection": "keep-alive",
+        "Date": "Mon, 28 Dec 2026 10:35:11 GMT",
+        "EO-LOG-UUID": "16643376282968962146",
+        "EO-Cache-Status": "MISS",
+        "NEL": "{\"success_fraction\":0.1,\"report_to\":\"eo-nel\",\"max_age\":604800}",
+        "Report-To": "{\"endpoints\":[{\"url\":\"https://nel.teo-rum.com/eo-cgi/nel\"}],\"group\":\"eo-nel\",\"max_age\":604800}"
+      },
+      "encoding": "utf-8",
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 5
+}

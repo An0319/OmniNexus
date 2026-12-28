@@ -1,0 +1,41 @@
+{
+  "source_id": "cnbc",
+  "lang": "zh",
+  "query": "",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:13Z",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+      "request_url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/xml",
+        "Content-Length": "5388",
+        "capi-release-version": "2.1.30",
+        "capi-application-version": "v1",
+        "capi-revision": "f89c61e05f4d77d28260d014e3ead34c0026230c",
+        "capi-requestId": "H-1798454098704-39264709",
+        "Content-Encoding": "gzip",
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Credentials": "*",
+        "X-Varnish": "964184948 963810712, 285565340 285532863",
+        "X-TTL": "5.000",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "max-age=15",
+        "Expires": "Mon, 28 Dec 2026 10:35:29 GMT",
+        "Date": "Mon, 28 Dec 2026 10:35:14 GMT",
+        "Connection": "keep-alive",
+        "Vary": "Accept-Encoding, User-Agent",
+        "Set-Cookie": "AWSALB=mOg8O2lhc89NOmVj8rjXDhRvNlGqA4p2bG8nsWJgiWPgvkMUFwxV5qRkvG+uxgsDDmP1wFjW9XEixjau1PbEavZhKWZb7A1w6i0FfSZq0HHrRuULVZVcjPsZIsBl; Expires=Mon, 04 Jan 2027 10:35:14 GMT; Path=/, AWSALBCORS=mOg8O2lhc89NOmVj8rjXDhRvNlGqA4p2bG8nsWJgiWPgvkMUFwxV5qRkvG+uxgsDDmP1wFjW9XEixjau1PbEavZhKWZb7A1w6i0FfSZq0HHrRuULVZVcjPsZIsBl; Expires=Mon, 04 Jan 2027 10:35:14 GMT; Path=/; SameSite=None; Secure, region=WORLD; expires=Sun, 28-Mar-2027 10:35:14 GMT; path=/; domain=.cnbc.com",
+        "Akamai-GRN": "0.c5793217.1798454113.25847ba1"
+      },
+      "encoding": null,
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 5
+}

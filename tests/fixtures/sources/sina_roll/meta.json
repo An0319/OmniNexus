@@ -1,0 +1,32 @@
+{
+  "source_id": "sina_roll",
+  "lang": "zh",
+  "query": "",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:26Z",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2516&num=5",
+      "request_url": "https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2516&num=5",
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=UTF-8",
+        "Transfer-Encoding": "chunked",
+        "Connection": "keep-alive",
+        "Date": "Mon, 28 Dec 2026 10:35:26 GMT",
+        "Vary": "Accept-Encoding",
+        "SN-REQID": "89cb775bccfa602640fbaaa1bc2beca9",
+        "DPOOL_HEADER": "feed-mix-sina-com-cn-web5-84b978c6ff-c8g8v",
+        "Content-Encoding": "gzip",
+        "Server": "APISIX/3.14.1",
+        "ALB-X-Request-ID": "1e2497c0-93d6-4e5b-a2b4-46e2917c89ff"
+      },
+      "encoding": "UTF-8",
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 0
+}

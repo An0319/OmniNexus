@@ -1,0 +1,43 @@
+{
+  "source_id": "federal_register",
+  "lang": "zh",
+  "query": "climate",
+  "start": "2026-12-01",
+  "end": "2026-12-28",
+  "limit": 5,
+  "captured_at_utc": "2026-12-28T10:35:21Z",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=climate&conditions%5Bpublication_date%5D%5Bgte%5D=2026-12-01&conditions%5Bpublication_date%5D%5Blte%5D=2026-12-28&per_page=5&order=newest",
+      "request_url": "https://www.federalregister.gov/api/v1/documents.json",
+      "status": 200,
+      "headers": {
+        "Date": "Mon, 28 Dec 2026 10:35:21 GMT",
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "3794",
+        "Connection": "keep-alive",
+        "status": "200 OK",
+        "access-control-allow-origin": "*",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-permitted-cross-domain-policies": "none",
+        "x-xss-protection": "0",
+        "feature-policy": "camera 'none'; microphone 'none'; usb 'none'; fullscreen 'self'; payment 'self'",
+        "x-request-id": "Root1-6b323b69-4b5906552483564a4c22cfff",
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self' https:; font-src 'self' https: data:; img-src 'self' https: data: 'report-sample'; object-src 'none'; script-src 'self' https: 'report-sample'; style-src 'self' https: 'report-sample' 'unsafe-inline'",
+        "Content-Encoding": "gzip",
+        "Vary": "Accept-Encoding",
+        "Age": "0",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-store, no-cache, must-revalidate, private",
+        "Pragma": "no-cache",
+        "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload"
+      },
+      "encoding": "utf-8",
+      "body_file": "response.txt"
+    }
+  ],
+  "item_count": 5
+}
