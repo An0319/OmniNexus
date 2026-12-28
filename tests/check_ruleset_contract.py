@@ -38,6 +38,52 @@ RULESET_DIR = ROOT / "phase0" / "timeline" / "rulesets"
 ENGINE_PATH = ROOT / "phase0" / "timeline" / "timeline.py"
 ENGINE_REL = "phase0/timeline/timeline.py"
 
+# 引擎片段用于定位 timeline.py 行号。独立成常量，避免在 f-string 表达式内写反斜杠：
+# Python 3.11 不允许 f-string 表达式部分含反斜杠（PEP 701 仅 3.12+ 支持），
+# 而项目声明下限与 CI 均为 3.11。
+SNIP_ACTION_PATTERNS = 'for action, pats in data["action_patterns"]'
+SNIP_ACTION_NOT_IN_ACTIONS = 'if ev.get("action") not in rs.actions:'
+SNIP_VALUE_PATTERNS = 'for p in data["value_patterns"]'
+SNIP_UNIT_GROUP = 'unit = m.group(cfg["unit_group"]).lower()'
+SNIP_FILTERS = 'for f in data.get("filters", [])'
+SNIP_FILTER_KEY = '"key": f["key"]'
+SNIP_FILTER_PATTERN = '"pattern": re.compile(f["pattern"], re.I)'
+SNIP_SUBJECT = 's = data["subject"]'
+SNIP_GATES = 'self.gates = data["gates"]'
+SNIP_SUBJECT_FIRST_CHAR = 'not re.match(g["subject_first_char"], cand)'
+SNIP_TOKENIZE = 'self.tokenize = data["tokenize"]'
+SNIP_TOKENIZE_PATTERN = 'words = re.findall(rs.tokenize["pattern"], title.lower())'
+SNIP_DEDUPE = 'self.dedupe = data["dedupe"]'
+SNIP_MERGE_SOURCES = 'if a.get("_source_id") not in cfg["merge_sources"]'
+SNIP_DAY_TOLERANCE = 'abs((d1 - d2).days) > cfg["day_tolerance"]'
+SNIP_JACCARD_MIN = 'inter / union >= cfg["jaccard_min"]'
+SNIP_R3 = 'r3 = data.get("r3") or {}'
+SNIP_FC = 'fc = data.get("future_commitment") or {}'
+SNIP_FC_REJECT_CODE = '"reject_code": fc["reject_code"]'
+SNIP_RS_FC_REJECT_CODE = 'rs.future_commitment["reject_code"]'
+SNIP_FC_SKIP_KEY = '"skip_key": fc["skip_key"]'
+SNIP_FC_HEAD_SPLIT = 'cfg["head_split"].split(title)'
+SNIP_HEAD_MIN_LEN = 'cfg["head_min_len"] <= len(head)'
+SNIP_PD = 'pd = data.get("procedural_disclosure") or {}'
+SNIP_PD_REJECT_CODE = '"reject_code": pd["reject_code"]'
+SNIP_RS_PD_REJECT_CODE = 'rs.procedural_disclosure["reject_code"]'
+SNIP_PP = 'pp = data.get("proposal_disclosure") or {}'
+SNIP_PP_ACTION = '"action": pp["action"]'
+SNIP_PP_SKIP_KEY = '"skip_key": pp["skip_key"]'
+SNIP_PP_HEAD_PREFIX_SPLIT = 'cfg["head_prefix_split"].split(prefix)'
+SNIP_PP_HEAD_SPLIT = 'cfg["head_split"].split(head)'
+SNIP_TAIL_CHAR_PATTERN = 'cfg["tail_char_pattern"].findall(tail)'
+SNIP_ST = 'st = data.get("statistical_release") or {}'
+SNIP_ST_REJECT_CODE = '"reject_code": st["reject_code"]'
+SNIP_RS_ST_REJECT_CODE = 'rs.statistical_release["reject_code"]'
+SNIP_VIEW = 'view = data.get("view") or {}'
+SNIP_VIEW_LABELS = '"labels": view["labels"]'
+SNIP_CFG_LABELS_YES = 'cfg["labels"]["yes"]'
+SNIP_QUOTE_PAIRS = '[tuple(p) for p in view.get("quote_pairs", [])]'
+SNIP_OBJECT_FALLBACK = 'len(cfg["object_char_pattern"].findall(core)) >= cfg["object_fallback_min_chars"]'
+SNIP_EXCLUSIONS = 'for x in view.get("exclusions", [])'
+SNIP_X_KEY_PATTERN = '(x["key"], re.compile(x["pattern"], re.I))'
+
 _ENGINE_LINES: list[str] | None = None
 
 TYPE_NAMES = {
@@ -298,7 +344,7 @@ class ContractValidator:
                 "action_patterns",
                 "数组",
                 ap,
-                f"引擎 {engine_ref('for action, pats in data[\"action_patterns\"]')} 逐项解包 action, pats",
+                f"引擎 {engine_ref(SNIP_ACTION_PATTERNS)} 逐项解包 action, pats",
             )
             return
         for i, entry in enumerate(ap):
@@ -307,7 +353,7 @@ class ContractValidator:
                 self.add(
                     p,
                     f"应为 [动作名, [正则...]] 两元素数组，实际是 {entry!r}；引擎 "
-                    f"{engine_ref('for action, pats in data[\"action_patterns\"]')} 解包会抛 ValueError",
+                    f"{engine_ref(SNIP_ACTION_PATTERNS)} 解包会抛 ValueError",
                 )
                 continue
             action, pats = entry
@@ -316,7 +362,7 @@ class ContractValidator:
             elif actions is not None and action not in actions:
                 self.add(
                     f"{p}[0]",
-                    f"动作名 {action!r} 不在 actions 列表中；detect_action 产出它后，validate_event 会判 unparsed_action（{engine_ref('if ev.get(\"action\") not in rs.actions:', 'validate_event')}）",
+                    f"动作名 {action!r} 不在 actions 列表中；detect_action 产出它后，validate_event 会判 unparsed_action（{engine_ref(SNIP_ACTION_NOT_IN_ACTIONS, 'validate_event')}）",
                 )
             if not isinstance(pats, list):
                 self.type_error(
@@ -338,19 +384,19 @@ class ContractValidator:
                 "value_patterns",
                 "数组",
                 vp,
-                f"引擎 {engine_ref('for p in data[\"value_patterns\"]')} 逐项编译",
+                f"引擎 {engine_ref(SNIP_VALUE_PATTERNS)} 逐项编译",
             )
             return
         for i, item in enumerate(vp):
             p = f"value_patterns[{i}]"
             if not isinstance(item, dict):
-                self.type_error(p, "对象", item, f"引擎 {engine_ref('for p in data[\"value_patterns\"]')} 按下标读 kind/pattern")
+                self.type_error(p, "对象", item, f"引擎 {engine_ref(SNIP_VALUE_PATTERNS)} 按下标读 kind/pattern")
                 continue
             if not self.require_key(
                 item,
                 "kind",
                 f"{p}.kind",
-                f"缺少必需键；引擎 {engine_ref('for p in data[\"value_patterns\"]')} 读 p[\"kind\"]，缺了加载即 KeyError",
+                f"缺少必需键；引擎 {engine_ref(SNIP_VALUE_PATTERNS)} 读 p[\"kind\"]，缺了加载即 KeyError",
             ):
                 pass
             elif not is_str(item["kind"]) or not item["kind"]:
@@ -359,7 +405,7 @@ class ContractValidator:
                 item,
                 "pattern",
                 f"{p}.pattern",
-                f"缺少必需键；引擎 {engine_ref('for p in data[\"value_patterns\"]')} 读 p[\"pattern\"] 并 re.compile，缺了加载即 KeyError",
+                f"缺少必需键；引擎 {engine_ref(SNIP_VALUE_PATTERNS)} 读 p[\"pattern\"] 并 re.compile，缺了加载即 KeyError",
             ):
                 pass
             else:
@@ -374,7 +420,7 @@ class ContractValidator:
                         item,
                         "unit_group",
                         f"{p}.unit_group",
-                        f"unit='lower' 时必须给 unit_group；detect_value 在 {engine_ref('unit = m.group(cfg[\"unit_group\"]).lower()')} 直接读 cfg[\"unit_group\"]，缺了会抛 KeyError",
+                        f"unit='lower' 时必须给 unit_group；detect_value 在 {engine_ref(SNIP_UNIT_GROUP)} 直接读 cfg[\"unit_group\"]，缺了会抛 KeyError",
                     ):
                         pass
                     else:
@@ -433,7 +479,7 @@ class ContractValidator:
                     "filters",
                     "数组",
                     fl,
-                    f"引擎 {engine_ref('for f in data.get(\"filters\", [])')} 逐项编译过滤器",
+                    f"引擎 {engine_ref(SNIP_FILTERS)} 逐项编译过滤器",
                 )
                 return None
             filter_keys = set()
@@ -444,14 +490,14 @@ class ContractValidator:
                         p,
                         "对象",
                         item,
-                        f"引擎 {engine_ref('for f in data.get(\"filters\", [])')} 按下标读 key/pattern",
+                        f"引擎 {engine_ref(SNIP_FILTERS)} 按下标读 key/pattern",
                     )
                     continue
                 if not self.require_key(
                     item,
                     "key",
                     f"{p}.key",
-                    f"缺少必需键；引擎 {engine_ref('\"key\": f[\"key\"]')} 读 f[\"key\"]，缺了加载即 KeyError",
+                    f"缺少必需键；引擎 {engine_ref(SNIP_FILTER_KEY)} 读 f[\"key\"]，缺了加载即 KeyError",
                 ):
                     pass
                 else:
@@ -469,7 +515,7 @@ class ContractValidator:
                     item,
                     "pattern",
                     f"{p}.pattern",
-                    f"缺少必需键；引擎 {engine_ref('\"pattern\": re.compile(f[\"pattern\"], re.I)')} 直接读 f[\"pattern\"] 并 re.compile，缺了加载即 KeyError",
+                    f"缺少必需键；引擎 {engine_ref(SNIP_FILTER_PATTERN)} 直接读 f[\"pattern\"] 并 re.compile，缺了加载即 KeyError",
                 ):
                     pass
                 else:
@@ -510,7 +556,7 @@ class ContractValidator:
             return
         s = d["subject"]
         if not isinstance(s, dict):
-            self.type_error("subject", "对象", s, f"引擎 {engine_ref('s = data[\"subject\"]')} 按下标读取主体抽取参数")
+            self.type_error("subject", "对象", s, f"引擎 {engine_ref(SNIP_SUBJECT)} 按下标读取主体抽取参数")
             return
         if "anchor_prefix" in s:
             self.check_bool(s, "anchor_prefix", "subject.anchor_prefix", "extract_subject 用它决定中文前缀模式")
@@ -539,7 +585,7 @@ class ContractValidator:
             return
         g = d["gates"]
         if not isinstance(g, dict):
-            self.type_error("gates", "对象", g, f"引擎 {engine_ref('self.gates = data[\"gates\"]')} 按下标读取门槛")
+            self.type_error("gates", "对象", g, f"引擎 {engine_ref(SNIP_GATES)} 按下标读取门槛")
             return
         int_fields = [
             ("excerpt_min", 'rs.gates["excerpt_min"]', "build_event/validate_event 用它过滤过短的摘要"),
@@ -561,7 +607,7 @@ class ContractValidator:
             g,
             "subject_first_char",
             "gates.subject_first_char",
-            f"缺少必需键；引擎 {engine_ref('not re.match(g[\"subject_first_char\"], cand)')} 直接读 g[\"subject_first_char\"]，缺了在 extract_subject 抛 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_SUBJECT_FIRST_CHAR)} 直接读 g[\"subject_first_char\"]，缺了在 extract_subject 抛 KeyError",
         ):
             pass
         else:
@@ -577,13 +623,13 @@ class ContractValidator:
             return
         t = d["tokenize"]
         if not isinstance(t, dict):
-            self.type_error("tokenize", "对象", t, f"引擎 {engine_ref('self.tokenize = data[\"tokenize\"]')} 按下标读取分词配置")
+            self.type_error("tokenize", "对象", t, f"引擎 {engine_ref(SNIP_TOKENIZE)} 按下标读取分词配置")
             return
         if not self.require_key(
             t,
             "pattern",
             "tokenize.pattern",
-            f"缺少必需键；引擎 {engine_ref('words = re.findall(rs.tokenize[\"pattern\"], title.lower())', 'norm_tokens')} 直接读 tokenize[\"pattern\"]，缺了去重时抛 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_TOKENIZE_PATTERN, 'norm_tokens')} 直接读 tokenize[\"pattern\"]，缺了去重时抛 KeyError",
         ):
             pass
         else:
@@ -600,13 +646,13 @@ class ContractValidator:
             return
         cfg = d["dedupe"]
         if not isinstance(cfg, dict):
-            self.type_error("dedupe", "对象", cfg, f"引擎 {engine_ref('self.dedupe = data[\"dedupe\"]')} 按下标读取去重配置")
+            self.type_error("dedupe", "对象", cfg, f"引擎 {engine_ref(SNIP_DEDUPE)} 按下标读取去重配置")
             return
         if not self.require_key(
             cfg,
             "merge_sources",
             "dedupe.merge_sources",
-            f"缺少必需键；引擎 {engine_ref('if a.get(\"_source_id\") not in cfg[\"merge_sources\"]', 'same_event')} 直接读 merge_sources，缺了去重时抛 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_MERGE_SOURCES, 'same_event')} 直接读 merge_sources，缺了去重时抛 KeyError",
         ):
             pass
         elif not isinstance(cfg["merge_sources"], list) or not all(is_str(x) for x in cfg["merge_sources"]):
@@ -615,7 +661,7 @@ class ContractValidator:
             cfg,
             "day_tolerance",
             "dedupe.day_tolerance",
-            f"缺少必需键；引擎 {engine_ref('abs((d1 - d2).days) > cfg[\"day_tolerance\"]', 'same_event')} 直接读 day_tolerance，缺了去重时抛 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_DAY_TOLERANCE, 'same_event')} 直接读 day_tolerance，缺了去重时抛 KeyError",
         ):
             pass
         else:
@@ -624,7 +670,7 @@ class ContractValidator:
             cfg,
             "jaccard_min",
             "dedupe.jaccard_min",
-            f"缺少必需键；引擎 {engine_ref('inter / union >= cfg[\"jaccard_min\"]', 'same_event')} 直接读 jaccard_min，缺了去重时抛 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_JACCARD_MIN, 'same_event')} 直接读 jaccard_min，缺了去重时抛 KeyError",
         ):
             pass
         else:
@@ -650,7 +696,7 @@ class ContractValidator:
             return
         cfg = d["r3"]
         if not isinstance(cfg, dict):
-            self.type_error("r3", "对象", cfg, f"引擎 {engine_ref('r3 = data.get(\"r3\") or {}')} 按下标读取 R3 配置")
+            self.type_error("r3", "对象", cfg, f"引擎 {engine_ref(SNIP_R3)} 按下标读取 R3 配置")
             return
         for key, snippet, usage in (
             ("missing_publisher_code", 'r3["missing_publisher_code"]', "r3_check 在缺发布主体时返回它，再交给 rs.code() 查表"),
@@ -681,13 +727,13 @@ class ContractValidator:
             return
         cfg = d["future_commitment"]
         if not isinstance(cfg, dict):
-            self.type_error("future_commitment", "对象", cfg, f"引擎 {engine_ref('fc = data.get(\"future_commitment\") or {}')} 按下标读取未来承诺配置")
+            self.type_error("future_commitment", "对象", cfg, f"引擎 {engine_ref(SNIP_FC)} 按下标读取未来承诺配置")
             return
         if not self.require_key(
             cfg,
             "reject_code",
             "future_commitment.reject_code",
-            f"缺少必需键；引擎 {engine_ref('\"reject_code\": fc[\"reject_code\"]')} 直接读 fc[\"reject_code\"]，缺了加载即 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_FC_REJECT_CODE)} 直接读 fc[\"reject_code\"]，缺了加载即 KeyError",
         ):
             pass
         elif not is_str(cfg["reject_code"]):
@@ -697,13 +743,13 @@ class ContractValidator:
                 cfg["reject_code"],
                 "future_commitment.reject_code",
                 rc_keys,
-                f"build_event 在 {engine_ref('rs.future_commitment[\"reject_code\"]')} 把它传给 rs.code()",
+                f"build_event 在 {engine_ref(SNIP_RS_FC_REJECT_CODE)} 把它传给 rs.code()",
             )
         if not self.require_key(
             cfg,
             "skip_key",
             "future_commitment.skip_key",
-            f"缺少必需键；引擎 {engine_ref('\"skip_key\": fc[\"skip_key\"]')} 直接读 fc[\"skip_key\"]，缺了加载即 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_FC_SKIP_KEY)} 直接读 fc[\"skip_key\"]，缺了加载即 KeyError",
         ):
             pass
         elif not is_str(cfg["skip_key"]):
@@ -728,14 +774,14 @@ class ContractValidator:
                 cfg,
                 "head_split_pattern",
                 "future_commitment.head_split_pattern",
-                f"配了 marker_pattern 就启用本段；future_commitment_candidate 在 {engine_ref('cfg[\"head_split\"].split(title)', 'future_commitment_candidate')} 对 head_split 调 .split，缺了抛 AttributeError: 'NoneType' object has no attribute 'split'",
+                f"配了 marker_pattern 就启用本段；future_commitment_candidate 在 {engine_ref(SNIP_FC_HEAD_SPLIT, 'future_commitment_candidate')} 对 head_split 调 .split，缺了抛 AttributeError: 'NoneType' object has no attribute 'split'",
             ):
                 pass
             if not self.require_key(
                 cfg,
                 "head_min_len",
                 "future_commitment.head_min_len",
-                f"配了 marker_pattern 就启用本段；future_commitment_candidate 在 {engine_ref('cfg[\"head_min_len\"] <= len(head)', 'future_commitment_candidate')} 拿它与主体长度比大小，缺了抛 TypeError",
+                f"配了 marker_pattern 就启用本段；future_commitment_candidate 在 {engine_ref(SNIP_HEAD_MIN_LEN, 'future_commitment_candidate')} 拿它与主体长度比大小，缺了抛 TypeError",
             ):
                 pass
             else:
@@ -752,13 +798,13 @@ class ContractValidator:
             return
         cfg = d["procedural_disclosure"]
         if not isinstance(cfg, dict):
-            self.type_error("procedural_disclosure", "对象", cfg, f"引擎 {engine_ref('pd = data.get(\"procedural_disclosure\") or {}')} 按下标读取程序性披露配置")
+            self.type_error("procedural_disclosure", "对象", cfg, f"引擎 {engine_ref(SNIP_PD)} 按下标读取程序性披露配置")
             return
         if not self.require_key(
             cfg,
             "reject_code",
             "procedural_disclosure.reject_code",
-            f"缺少必需键；引擎 {engine_ref('\"reject_code\": pd[\"reject_code\"]')} 直接读 pd[\"reject_code\"]，缺了加载即 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_PD_REJECT_CODE)} 直接读 pd[\"reject_code\"]，缺了加载即 KeyError",
         ):
             pass
         elif not is_str(cfg["reject_code"]):
@@ -768,7 +814,7 @@ class ContractValidator:
                 cfg["reject_code"],
                 "procedural_disclosure.reject_code",
                 rc_keys,
-                f"build_event 在 {engine_ref('rs.procedural_disclosure[\"reject_code\"]')} 把它传给 rs.code()",
+                f"build_event 在 {engine_ref(SNIP_RS_PD_REJECT_CODE)} 把它传给 rs.code()",
             )
         for key, snippet in (
             ("doc_form_pattern", 're.compile(pd["doc_form_pattern"])'),
@@ -792,13 +838,13 @@ class ContractValidator:
             return
         cfg = d["proposal_disclosure"]
         if not isinstance(cfg, dict):
-            self.type_error("proposal_disclosure", "对象", cfg, f"引擎 {engine_ref('pp = data.get(\"proposal_disclosure\") or {}')} 按下标读取拟议披露配置")
+            self.type_error("proposal_disclosure", "对象", cfg, f"引擎 {engine_ref(SNIP_PP)} 按下标读取拟议披露配置")
             return
         if not self.require_key(
             cfg,
             "action",
             "proposal_disclosure.action",
-            f"缺少必需键；引擎 {engine_ref('\"action\": pp[\"action\"]')} 直接读 pp[\"action\"]，缺了加载即 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_PP_ACTION)} 直接读 pp[\"action\"]，缺了加载即 KeyError",
         ):
             pass
         elif not is_str(cfg["action"]) or not cfg["action"]:
@@ -807,7 +853,7 @@ class ContractValidator:
             cfg,
             "skip_key",
             "proposal_disclosure.skip_key",
-            f"缺少必需键；引擎 {engine_ref('\"skip_key\": pp[\"skip_key\"]')} 直接读 pp[\"skip_key\"]，缺了加载即 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_PP_SKIP_KEY)} 直接读 pp[\"skip_key\"]，缺了加载即 KeyError",
         ):
             pass
         elif not is_str(cfg["skip_key"]):
@@ -835,21 +881,21 @@ class ContractValidator:
                 cfg,
                 "head_prefix_split_pattern",
                 "proposal_disclosure.head_prefix_split_pattern",
-                f"配了 marker_pattern 就启用本段；proposal_candidate 在 {engine_ref('cfg[\"head_prefix_split\"].split(prefix)', 'proposal_candidate')} 对 head_prefix_split 调 .split，缺了抛 AttributeError: 'NoneType' object has no attribute 'split'",
+                f"配了 marker_pattern 就启用本段；proposal_candidate 在 {engine_ref(SNIP_PP_HEAD_PREFIX_SPLIT, 'proposal_candidate')} 对 head_prefix_split 调 .split，缺了抛 AttributeError: 'NoneType' object has no attribute 'split'",
             ):
                 pass
             if not self.require_key(
                 cfg,
                 "head_split_pattern",
                 "proposal_disclosure.head_split_pattern",
-                f"配了 marker_pattern 就启用本段；proposal_candidate 在 {engine_ref('cfg[\"head_split\"].split(head)', 'proposal_candidate')} 对 head_split 调 .split，缺了抛 AttributeError: 'NoneType' object has no attribute 'split'",
+                f"配了 marker_pattern 就启用本段；proposal_candidate 在 {engine_ref(SNIP_PP_HEAD_SPLIT, 'proposal_candidate')} 对 head_split 调 .split，缺了抛 AttributeError: 'NoneType' object has no attribute 'split'",
             ):
                 pass
             if not self.require_key(
                 cfg,
                 "head_min_len",
                 "proposal_disclosure.head_min_len",
-                f"配了 marker_pattern 就启用本段；proposal_candidate 在 {engine_ref('cfg[\"head_min_len\"] <= len(head)', 'proposal_candidate')} 拿它与主体长度比大小，缺了抛 TypeError",
+                f"配了 marker_pattern 就启用本段；proposal_candidate 在 {engine_ref(SNIP_HEAD_MIN_LEN, 'proposal_candidate')} 拿它与主体长度比大小，缺了抛 TypeError",
             ):
                 pass
             else:
@@ -864,14 +910,14 @@ class ContractValidator:
                 cfg,
                 "tail_char_pattern",
                 "proposal_disclosure.tail_char_pattern",
-                f"配了 marker_pattern 就启用本段；proposal_candidate 在 {engine_ref('cfg[\"tail_char_pattern\"].findall(tail)', 'proposal_candidate')} 对 tail_char_pattern 调 .findall，缺了抛 AttributeError: 'NoneType' object has no attribute 'findall'",
+                f"配了 marker_pattern 就启用本段；proposal_candidate 在 {engine_ref(SNIP_TAIL_CHAR_PATTERN, 'proposal_candidate')} 对 tail_char_pattern 调 .findall，缺了抛 AttributeError: 'NoneType' object has no attribute 'findall'",
             ):
                 pass
             if not self.require_key(
                 cfg,
                 "tail_min_chars",
                 "proposal_disclosure.tail_min_chars",
-                f"配了 marker_pattern 就启用本段；proposal_candidate 在 {engine_ref('cfg[\"tail_char_pattern\"].findall(tail)', 'proposal_candidate')} 拿 tail_min_chars 与匹配数比大小，缺了抛 TypeError",
+                f"配了 marker_pattern 就启用本段；proposal_candidate 在 {engine_ref(SNIP_TAIL_CHAR_PATTERN, 'proposal_candidate')} 拿 tail_min_chars 与匹配数比大小，缺了抛 TypeError",
             ):
                 pass
             else:
@@ -885,7 +931,7 @@ class ContractValidator:
             if is_str(cfg.get("action")) and actions is not None and cfg["action"] not in actions:
                 self.add(
                     "proposal_disclosure.action",
-                    f"动作名 {cfg['action']!r} 不在 actions 列表中；proposal_candidate 产出它后，validate_event 会判 unparsed_action（{engine_ref('if ev.get(\"action\") not in rs.actions:', 'validate_event')}）",
+                    f"动作名 {cfg['action']!r} 不在 actions 列表中；proposal_candidate 产出它后，validate_event 会判 unparsed_action（{engine_ref(SNIP_ACTION_NOT_IN_ACTIONS, 'validate_event')}）",
                 )
 
     def _check_statistical_release(self, d: dict, rc_keys: set[str] | None) -> None:
@@ -893,13 +939,13 @@ class ContractValidator:
             return
         cfg = d["statistical_release"]
         if not isinstance(cfg, dict):
-            self.type_error("statistical_release", "对象", cfg, f"引擎 {engine_ref('st = data.get(\"statistical_release\") or {}')} 按下标读取统计发布配置")
+            self.type_error("statistical_release", "对象", cfg, f"引擎 {engine_ref(SNIP_ST)} 按下标读取统计发布配置")
             return
         if not self.require_key(
             cfg,
             "reject_code",
             "statistical_release.reject_code",
-            f"缺少必需键；引擎 {engine_ref('\"reject_code\": st[\"reject_code\"]')} 直接读 st[\"reject_code\"]，缺了加载即 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_ST_REJECT_CODE)} 直接读 st[\"reject_code\"]，缺了加载即 KeyError",
         ):
             pass
         elif not is_str(cfg["reject_code"]):
@@ -909,7 +955,7 @@ class ContractValidator:
                 cfg["reject_code"],
                 "statistical_release.reject_code",
                 rc_keys,
-                f"build_event 在 {engine_ref('rs.statistical_release[\"reject_code\"]')} 把它传给 rs.code()",
+                f"build_event 在 {engine_ref(SNIP_RS_ST_REJECT_CODE)} 把它传给 rs.code()",
             )
         for key, snippet in (
             ("publisher_pattern", 're.compile(st["publisher_pattern"])'),
@@ -924,7 +970,7 @@ class ContractValidator:
             return
         cfg = d["view"]
         if not isinstance(cfg, dict):
-            self.type_error("view", "对象", cfg, f"引擎 {engine_ref('view = data.get(\"view\") or {}')} 按下标读取视图层配置")
+            self.type_error("view", "对象", cfg, f"引擎 {engine_ref(SNIP_VIEW)} 按下标读取视图层配置")
             return
         if not cfg:
             return
@@ -948,7 +994,7 @@ class ContractValidator:
             cfg,
             "labels",
             "view.labels",
-            f"缺少必需键；引擎 {engine_ref('\"labels\": view[\"labels\"]')} 直接读 view[\"labels\"]，缺了加载即 KeyError",
+            f"缺少必需键；引擎 {engine_ref(SNIP_VIEW_LABELS)} 直接读 view[\"labels\"]，缺了加载即 KeyError",
         ):
             pass
         elif not isinstance(cfg["labels"], dict):
@@ -960,7 +1006,7 @@ class ContractValidator:
                     labels,
                     key,
                     f"view.labels.{key}",
-                    f"缺少必需键；compute_view 在 {engine_ref('cfg[\"labels\"][\"yes\"]')} 附近直接读 labels[\"{key}\"]，缺了判定时抛 KeyError",
+                    f"缺少必需键；compute_view 在 {engine_ref(SNIP_CFG_LABELS_YES)} 附近直接读 labels[\"{key}\"]，缺了判定时抛 KeyError",
                 ):
                     continue
                 if not is_str(labels[key]):
@@ -968,7 +1014,7 @@ class ContractValidator:
         if "quote_pairs" in cfg:
             qp = cfg["quote_pairs"]
             if not isinstance(qp, list):
-                self.type_error("view.quote_pairs", "二元组数组", qp, f"引擎 {engine_ref('[tuple(p) for p in view.get(\"quote_pairs\", [])]')} 逐项转 tuple")
+                self.type_error("view.quote_pairs", "二元组数组", qp, f"引擎 {engine_ref(SNIP_QUOTE_PAIRS)} 逐项转 tuple")
             else:
                 for i, pair in enumerate(qp):
                     if not isinstance(pair, (list, tuple)) or len(pair) != 2 or not all(is_str(x) for x in pair):
@@ -988,13 +1034,13 @@ class ContractValidator:
                 cfg,
                 "object_fallback_min_chars",
                 "view.object_fallback_min_chars",
-                f"compute_view 在 {engine_ref('len(cfg[\"object_char_pattern\"].findall(core)) >= cfg[\"object_fallback_min_chars\"]', 'compute_view')} 用它判定对象是否可指认",
+                f"compute_view 在 {engine_ref(SNIP_OBJECT_FALLBACK, 'compute_view')} 用它判定对象是否可指认",
                 minimum=0,
             )
         if "exclusions" in cfg:
             ex = cfg["exclusions"]
             if not isinstance(ex, list):
-                self.type_error("view.exclusions", "对象数组", ex, f"引擎 {engine_ref('for x in view.get(\"exclusions\", [])')} 逐项读 key/pattern")
+                self.type_error("view.exclusions", "对象数组", ex, f"引擎 {engine_ref(SNIP_EXCLUSIONS)} 逐项读 key/pattern")
             else:
                 for i, item in enumerate(ex):
                     p = f"view.exclusions[{i}]"
@@ -1005,7 +1051,7 @@ class ContractValidator:
                         item,
                         "key",
                         f"{p}.key",
-                        f"缺少必需键；引擎 {engine_ref('(x[\"key\"], re.compile(x[\"pattern\"], re.I))')} 直接读 x[\"key\"]，缺了加载即 KeyError",
+                        f"缺少必需键；引擎 {engine_ref(SNIP_X_KEY_PATTERN)} 直接读 x[\"key\"]，缺了加载即 KeyError",
                     ):
                         pass
                     elif not is_str(item["key"]) or not item["key"]:
@@ -1014,7 +1060,7 @@ class ContractValidator:
                         item,
                         "pattern",
                         f"{p}.pattern",
-                        f"缺少必需键；引擎 {engine_ref('(x[\"key\"], re.compile(x[\"pattern\"], re.I))')} 直接 re.compile(x[\"pattern\"])，缺了加载即 KeyError",
+                        f"缺少必需键；引擎 {engine_ref(SNIP_X_KEY_PATTERN)} 直接 re.compile(x[\"pattern\"])，缺了加载即 KeyError",
                     ):
                         pass
                     else:

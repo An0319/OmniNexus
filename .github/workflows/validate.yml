@@ -39,8 +39,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      # 本地可能是 Python 3.12（PEP 701 允许 f-string 表达式内反斜杠），CI 跑 3.11；
+      # 这里用 3.11 编译 tests/ 与 phase0/ 全量，是「本地绿、CI 红」的拦截点（曾漏过 f-string 反斜杠）。
       - name: 语法编译（全量 py_compile）
-        run: python -m compileall -q omninexus tools tests
+        run: python -m compileall -q omninexus tools tests phase0
 
       - name: 关键模块可导入
         run: |
