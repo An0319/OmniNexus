@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "bad_source",
+  "name": "契约反例样本",
+  "endpoint": "https://example.com/items",
+  "method": "PUT",
+  "url_kind": "blog",
+  "dedupe_key": "link",
+  "response": {"format": "html_list", "item_pattern": "(?P<title>[^<]+"},
+  "time": {"field": "date", "timezone": "Mars", "source": {"path": "date"}},
+  "fields": {
+    "source_id": {"const": "bad_source"},
+    "title": {"path": "title", "ops": [{"op": "unknown_op"}]},
+    "link": {"path": "link"},
+    "url_kind": {"const": "blog"},
+    "date": {"time": true},
+    "excerpt": {"field": "not_declared"},
+    "excerpt_kind": {"const": null},
+    "source_name": {"const": "契约反例样本"},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"const": null},
+    "action_hint": {"const": null},
+    "object": {"const": null}
+  }
+}

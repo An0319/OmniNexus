@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "good_source",
+  "name": "契约正例样本",
+  "endpoint": "https://example.com/items",
+  "method": "GET",
+  "response": {"format": "json", "items_path": "items"},
+  "time": {"field": "date", "timezone": "UTC", "source": {"path": "date", "default": ""}},
+  "url_kind": "official",
+  "dedupe_key": "link",
+  "fields": {
+    "source_id": {"const": "good_source"},
+    "title": {"path": "title", "default": ""},
+    "link": {"path": "link", "default": ""},
+    "url_kind": {"var": "url_kind"},
+    "date": {"time": true},
+    "excerpt": {"field": "title"},
+    "excerpt_kind": {"const": null},
+    "source_name": {"const": "契约正例样本"},
+    "fetched_at_utc": {"builtin": "now_utc"},
+    "subject_hint": {"const": null},
+    "action_hint": {"const": null},
+    "object": {"field": "title"}
+  }
+}

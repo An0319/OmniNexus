@@ -65,6 +65,12 @@ jobs:
       - name: 规则集契约校验（C2）
         run: python tests/check_ruleset_contract.py
 
+      - name: 源插件契约校验（C2）
+        run: python tests/check_source_contract.py
+
+      - name: 数据源重放回归锁
+        run: python tests/replay_sources.py
+
       - name: 快照契约守卫（N2）
         run: python tests/run_snapshot_contract_test.py
 
