@@ -89,3 +89,5 @@ content/*-大纲.md
 # Node 构建产物
 node_modules/
 dashboard/dist/
+# 桌面壳运行日志落点（仅匹配仓库根 out/，不影响 phase0/timeline/out/ 自带忽略）
+/out/
