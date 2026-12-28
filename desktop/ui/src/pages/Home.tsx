@@ -1,16 +1,18 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { GlassCard, ResultBanner, SectionLabel } from '../components/ds'
 import { strings } from '../i18n'
 import {
   DEFAULTS,
-  SOURCE_LABELS,
+  DEFAULT_SOURCE_IDS,
   cancelTimeline,
+  listSources,
   onTimelineProgress,
   openExternal,
   runTimeline,
   shiftDays,
   utcToday,
   type BridgeResult,
+  type SourceInfo,
   type TimelineData,
   type TimelineEvent,
 } from '../lib/bridge'
@@ -45,6 +47,11 @@ interface HomeModel {
   setStart: (value: string) => void
   setEnd: (value: string) => void
   sources: string[]
+  allSources: SourceInfo[]
+  sourcesLoading: boolean
+  sourcesLoadError: string | null
+  sourceError: string | null
+  sourceLabel: (id: string) => string
   toggleSource: (name: string) => void
   maxPerSource: number
   setMaxPerSource: (value: number) => void
@@ -66,12 +73,51 @@ function useHomeModel(timeZone: string): HomeModel {
   const [askMode, setAskMode] = useState(false)
   const [end, setEnd] = useState(utcToday())
   const [start, setStart] = useState(() => shiftDays(utcToday(), -30))
-  const [sources, setSources] = useState<string[]>(DEFAULTS.sources)
+  const [sources, setSources] = useState<string[]>([])
+  const [allSources, setAllSources] = useState<SourceInfo[]>([])
+  const [sourcesLoading, setSourcesLoading] = useState(true)
+  const [sourcesLoadError, setSourcesLoadError] = useState<string | null>(null)
+  const [sourceError, setSourceError] = useState<string | null>(null)
   const [maxPerSource, setMaxPerSource] = useState(DEFAULTS.maxPerSource)
   const [running, setRunning] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [log, setLog] = useState<{ seq?: number; line: string }[]>([])
   const [run, setRun] = useState<RunState | null>(null)
+
+  /* 源清单只从引擎 --list-sources 读；默认勾选中文源组里的常用四家。 */
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      const result = await listSources()
+      if (!alive) return
+      if (!result.ok) {
+        setSourcesLoading(false)
+        setSourcesLoadError(result.message ?? strings.common.bridgeNoResult)
+        return
+      }
+      if (result.exitCode !== 0) {
+        setSourcesLoading(false)
+        setSourcesLoadError(result.stderr.trim() || strings.app.readExit(result.exitCode))
+        return
+      }
+      const list = Array.isArray(result.data) ? result.data : []
+      setAllSources(list)
+      const ids = new Set(list.map((item) => item.id))
+      const preferred = DEFAULT_SOURCE_IDS.filter((id) => ids.has(id))
+      setSources(
+        preferred.length > 0
+          ? preferred
+          : list
+              .filter((item) => item.lang === 'zh')
+              .slice(0, 4)
+              .map((item) => item.id),
+      )
+      setSourcesLoading(false)
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const detected = detectMode(query)
   const cls: TimelineClass | null =
@@ -80,8 +126,33 @@ function useHomeModel(timeZone: string): HomeModel {
       : null
   const exitCode = run?.result.exitCode ?? null
 
+  function sourceLabel(id: string): string {
+    const info = allSources.find((item) => item.id === id)
+    return info ? info.name : id
+  }
+
   function toggleSource(name: string) {
-    setSources((prev) => (prev.includes(name) ? prev.filter((s) => s !== name) : [...prev, name]))
+    setSourceError(null)
+    if (sources.includes(name)) {
+      setSources((prev) => prev.filter((s) => s !== name))
+      return
+    }
+    const info = allSources.find((item) => item.id === name)
+    if (info) {
+      const conflict = sources
+        .map((id) => allSources.find((item) => item.id === id))
+        .find((item) => item && item.lang !== info.lang)
+      if (conflict && conflict.lang !== info.lang) {
+        setSourceError(
+          strings.home.settings.mixedLangError(
+            strings.home.settings.langName(conflict.lang),
+            strings.home.settings.langName(info.lang),
+          ),
+        )
+        return
+      }
+    }
+    setSources((prev) => [...prev, name])
   }
 
   function changeQuery(value: string) {
@@ -151,6 +222,11 @@ function useHomeModel(timeZone: string): HomeModel {
     setStart,
     setEnd,
     sources,
+    allSources,
+    sourcesLoading,
+    sourcesLoadError,
+    sourceError,
+    sourceLabel,
     toggleSource,
     maxPerSource,
     setMaxPerSource,
@@ -369,6 +445,13 @@ function AskPanel({ model }: { model: HomeModel }) {
 
 /* ── 块 2：抓取设置 ─────────────────────────────────────────── */
 function CrawlSettingsPanel({ model }: { model: HomeModel }) {
+  const langs = Array.from(new Set(model.allSources.map((item) => item.lang)))
+  const selectedLangs = new Set(
+    model.sources
+      .map((id) => model.allSources.find((item) => item.id === id)?.lang)
+      .filter((lang): lang is string => !!lang),
+  )
+  const activeLang = selectedLangs.size === 1 ? Array.from(selectedLangs)[0] : null
   return (
     <div className="mnx-grid">
       <div className="mnx-field">
@@ -397,32 +480,59 @@ function CrawlSettingsPanel({ model }: { model: HomeModel }) {
       </div>
       <div className="mnx-field is-full">
         <label>{strings.home.settings.sources}</label>
-        <div className="mnx-examples" style={{ marginTop: 0 }}>
-          {DEFAULTS.sources.map((name) => {
-            const on = model.sources.includes(name)
-            return (
-              <button
-                key={name}
-                type="button"
-                className="mnx-example"
-                aria-pressed={on}
-                onClick={() => model.toggleSource(name)}
-                style={
-                  on
-                    ? {
-                        color: 'var(--accent)',
-                        borderColor: 'var(--border-accent)',
-                        background: 'var(--accent-dim)',
-                      }
-                    : undefined
-                }
-              >
-                {on ? '✓ ' : '＋ '}
-                {SOURCE_LABELS[name] ?? name}
-              </button>
-            )
-          })}
-        </div>
+        {model.sourcesLoading && (
+          <div className="mnx-field-help">{strings.home.settings.sourcesLoading}</div>
+        )}
+        {model.sourcesLoadError && (
+          <div className="mnx-field-help" role="alert">
+            {strings.home.settings.sourcesLoadFailed(model.sourcesLoadError)}
+          </div>
+        )}
+        {!model.sourcesLoading &&
+          !model.sourcesLoadError &&
+          langs.map((lang) => (
+            <div key={lang} style={{ marginTop: 8 }}>
+              <div className="mnx-field-help">
+                {strings.home.settings.sourceGroups[lang] ?? strings.home.settings.langName(lang)}
+              </div>
+              <div className="mnx-examples" style={{ marginTop: 4 }}>
+                {model.allSources
+                  .filter((item) => item.lang === lang)
+                  .map((item) => {
+                    const on = model.sources.includes(item.id)
+                    const blocked = !!activeLang && !on && item.lang !== activeLang
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className="mnx-example"
+                        aria-pressed={on}
+                        onClick={() => model.toggleSource(item.id)}
+                        style={
+                          on
+                            ? {
+                                color: 'var(--accent)',
+                                borderColor: 'var(--border-accent)',
+                                background: 'var(--accent-dim)',
+                              }
+                            : blocked
+                              ? { opacity: 0.55 }
+                              : undefined
+                        }
+                      >
+                        {on ? '✓ ' : '＋ '}
+                        {item.name}
+                      </button>
+                    )
+                  })}
+              </div>
+            </div>
+          ))}
+        {model.sourceError && (
+          <div className="mnx-field-help" role="alert" style={{ color: 'var(--neg, #f87171)' }}>
+            {model.sourceError}
+          </div>
+        )}
         <div className="mnx-field-help">{strings.home.settings.sourceHelp}</div>
       </div>
     </div>
@@ -470,7 +580,7 @@ function ResultPanel({ model }: { model: HomeModel }) {
     )
   }
 
-  const banner = buildBanner(cls, exitCode, run.result.stderr)
+  const banner = buildBanner(cls, exitCode, run.result.stderr, model.sourceLabel)
   const resultMeta = cls
     ? [
         modeLabel(run.mode),
@@ -794,6 +904,7 @@ function buildBanner(
   cls: TimelineClass | null,
   exitCode: number | null,
   stderr: string,
+  sourceLabel: (id: string) => string,
 ): BannerSpec | null {
   // 进程非零退出但没拿到可判定的产物（参数错、缺依赖、脚本崩）时，
   // 不能让界面把「没有产物」说成「旧产物缺 status 字段」。
@@ -815,7 +926,7 @@ function buildBanner(
     return {
       tone: 'warn',
       title: strings.result.banner.partial(cls.coveredCount, cls.requested.length),
-      tags: cls.failedSources.map((name) => strings.result.banner.failedTag(SOURCE_LABELS[name] ?? name)),
+      tags: cls.failedSources.map((name) => strings.result.banner.failedTag(sourceLabel(name))),
     }
   }
 
@@ -823,7 +934,7 @@ function buildBanner(
     return {
       tone: 'neg',
       title: strings.result.banner.failed(cls.requested.length),
-      tags: cls.failedSources.map((name) => strings.result.banner.failedTag(SOURCE_LABELS[name] ?? name)),
+      tags: cls.failedSources.map((name) => strings.result.banner.failedTag(sourceLabel(name))),
     }
   }
 

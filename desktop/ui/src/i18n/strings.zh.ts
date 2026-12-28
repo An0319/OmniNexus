@@ -142,7 +142,16 @@ export const strings = {
     settings: {
       maxPerSource: '每源上限',
       sources: '消息源',
-      sourceHelp: '至少留一个源；参数会显式传给抓取脚本，壳不替它决定默认值。',
+      sourceHelp: '至少留一个源；一次只能选同一种语言的源，判据语言会按所选源自动匹配。',
+      sourcesLoading: '正在读取可用消息源…',
+      sourcesLoadFailed: (reason: string) => `读不到消息源列表：${reason}`,
+      sourceGroups: {
+        zh: '中文源',
+        en: '英文源',
+      } as Record<string, string>,
+      langName: (lang: string) => (lang === 'zh' ? '中文源' : lang === 'en' ? '英文源' : `${lang} 源`),
+      mixedLangError: (current: string, next: string) =>
+        `一次只能抓同一语言的源：当前已选${current}，不能再选${next}。请先取消已选的一组。`,
     },
   },
   result: {
@@ -344,12 +353,6 @@ export const strings = {
     unknownVerdict: { label: '未登记结论', note: '该判定状态未在壳内登记；原样展示。' },
   },
   bridge: {
-    sourceLabels: {
-      google_news: 'Google 新闻',
-      bing_news: 'Bing 新闻',
-      clinicaltrials: '临床试验登记',
-      federal_register: '美国联邦公报',
-    },
     notAvailable: '进程桥未接入：界面拿不到桌面壳的命令通道（可能是在浏览器里直接打开）。',
     openSchemeOnly: '只允许 http / https 链接',
     openUnavailable: '进程桥未接入，唤不起系统浏览器',

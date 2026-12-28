@@ -103,6 +103,14 @@ export interface TimelineDoc {
   rejects?: { reason?: string; title?: string; source_id?: string; url?: string; date?: string }[]
 }
 
+export interface SourceInfo {
+  id: string
+  name: string
+  lang: string
+  url_kind?: string | null
+  status?: string | null
+}
+
 export interface RegistryRow {
   id: string
   expires_on: string
@@ -137,15 +145,12 @@ export const DEFAULTS = {
   outDir: 'phase0/timeline/out',
   ledger: 'phase0/registry/registry.ledger.jsonl',
   maxPerSource: 60,
-  sources: ['google_news', 'bing_news', 'clinicaltrials', 'federal_register'],
 }
 
-export const SOURCE_LABELS: Record<string, string> = {
-  google_news: strings.bridge.sourceLabels.google_news,
-  bing_news: strings.bridge.sourceLabels.bing_news,
-  clinicaltrials: strings.bridge.sourceLabels.clinicaltrials,
-  federal_register: strings.bridge.sourceLabels.federal_register,
-}
+/* 默认勾选偏好（不是源清单）：源清单只从引擎 --list-sources 读。
+   选东财 / 新浪 / 36氪 / 巨潮：两家快讯覆盖面广、36氪更新快、巨潮是官方公告源；
+   北交所与国家统计局保留可选，但更新慢、覆盖窄，不默认拖慢首次抓取。 */
+export const DEFAULT_SOURCE_IDS = ['eastmoney_news', 'sina_roll', 'kr36', 'cninfo']
 
 const ISO_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -259,6 +264,13 @@ export function validateDate(value: string, label: string): string | null {
     return strings.bridge.invalidDate(label)
   }
   return null
+}
+
+/** 可用源清单：由引擎扫描 phase0/timeline/sources/*.json 输出，壳里不另存名单。 */
+export function listSources(request?: { pythonPath?: string }): Promise<BridgeResult<SourceInfo[]>> {
+  return invoke<SourceInfo[]>('list_sources', {
+    pythonPath: request?.pythonPath || null,
+  })
 }
 
 export function runTimeline(request: TimelineRequest): Promise<BridgeResult<TimelineData>> {

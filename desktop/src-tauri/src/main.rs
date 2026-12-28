@@ -29,8 +29,6 @@ const PYTHON_EXE: &str = "python.exe";
 const PYTHON_EXE: &str = "python3";
 /// 进度事件名，与 `bridge.js` 的 `onTimelineProgress` 对齐。
 const PROGRESS_EVENT: &str = "timeline-progress";
-/// 当前固定 zh，加英文界面时改这里（唯一位置）。
-const TIMELINE_LANG: &str = "zh";
 /// 隐藏子进程控制台窗口（Windows）。
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -211,6 +209,21 @@ struct LedgerRequest {
 #[serde(rename_all = "camelCase")]
 struct LayoutReadRequest {
     name: String,
+}
+
+/// 源声明里的元数据（唯一 owner 是 `phase0/timeline/sources/<id>.json`）。
+#[derive(Debug, Deserialize, Clone)]
+struct SourceInfo {
+    id: String,
+    lang: String,
+    #[serde(default)]
+    status: Option<String>,
+}
+
+#[derive(Debug, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct SourcesRequest {
+    python_path: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Clone)]
@@ -700,6 +713,77 @@ fn layout_write(app: AppHandle, request: LayoutWriteRequest) -> Result<Outcome, 
     })
 }
 
+/* ── 源清单与语言推导 ──────────────────────────────────────────
+ *
+ * 源清单只从引擎的 `--list-sources` 读（owner 是 sources/<id>.json），壳里不另存名单。
+ * 判据语言由所选源组推导：同语言才允许运行，混选直接拒绝并说清原因。
+ */
+
+fn load_source_infos(python: &str, root: &Path) -> Result<Vec<SourceInfo>, String> {
+    let outcome = run_once(
+        python,
+        root,
+        "phase0/timeline/timeline.py",
+        &["--list-sources".to_string()],
+    )?;
+    if outcome.exit_code != Some(0) {
+        return Err(format!(
+            "读取可用源清单失败（退出码 {:?}）：{}",
+            outcome.exit_code,
+            outcome.stderr.trim()
+        ));
+    }
+    let value = outcome
+        .data
+        .ok_or_else(|| "读取可用源清单失败：输出不是合法 JSON".to_string())?;
+    serde_json::from_value::<Vec<SourceInfo>>(value)
+        .map_err(|e| format!("解析可用源清单失败：{e}"))
+}
+
+fn lang_label(lang: &str) -> &str {
+    match lang {
+        "zh" => "中文源",
+        "en" => "英文源",
+        other => other,
+    }
+}
+
+fn derive_lang(sources: &[SourceInfo], selected: &[String]) -> Result<String, String> {
+    if selected.is_empty() {
+        return Err("至少选择一个消息源".into());
+    }
+    let mut by_lang: std::collections::BTreeMap<String, Vec<String>> =
+        std::collections::BTreeMap::new();
+    for name in selected {
+        let info = sources
+            .iter()
+            .find(|s| s.id == *name)
+            .ok_or_else(|| format!("未知消息源：{name}"))?;
+        if info.status.as_deref() == Some("retired") {
+            return Err(format!("消息源已退役，不可选：{name}"));
+        }
+        by_lang
+            .entry(info.lang.clone())
+            .or_default()
+            .push(name.clone());
+    }
+    if by_lang.len() > 1 {
+        let detail = by_lang
+            .iter()
+            .map(|(lang, names)| format!("{}（{}）", lang_label(lang), names.join("、")))
+            .collect::<Vec<_>>()
+            .join("；");
+        return Err(format!(
+            "一次抓取只能选同一种语言的源：{detail}。请取消其中一组后再运行。"
+        ));
+    }
+    by_lang
+        .keys()
+        .next()
+        .cloned()
+        .ok_or_else(|| "无法从所选消息源推导语言".to_string())
+}
+
 /* ── 时间线 ────────────────────────────────────────────────────── */
 
 fn run_timeline_blocking(
@@ -753,15 +837,18 @@ fn run_timeline_blocking(
     args.push(start);
     args.push("--end".into());
     args.push(end);
+    let mut derived_lang: Option<String> = None;
     if let Some(sources) = request.sources.as_ref() {
-        let names: Vec<&str> = sources
+        let names: Vec<String> = sources
             .iter()
-            .map(|name| name.trim())
+            .map(|name| name.trim().to_string())
             .filter(|name| !name.is_empty())
             .collect();
         if names.is_empty() {
             return Err("至少选择一个消息源".into());
         }
+        let infos = load_source_infos(&python, &root)?;
+        derived_lang = Some(derive_lang(&infos, &names)?);
         args.push("--sources".into());
         args.push(names.join(","));
     }
@@ -769,9 +856,11 @@ fn run_timeline_blocking(
     args.push(max_per_source.to_string());
     args.push("--out-dir".into());
     args.push(out_dir.to_string_lossy().to_string());
-    // 显式传判据语言：不依赖引擎默认值，避免引擎默认值变化后界面静默换口径。
-    args.push("--lang".into());
-    args.push(TIMELINE_LANG.to_string());
+    // 判据语言由所选源组推导，与源清单同源；不另设固定语言常量。
+    if let Some(lang) = derived_lang {
+        args.push("--lang".into());
+        args.push(lang);
+    }
 
     // 记录运行前 events.json 的修改时间：失败退出时若文件没被重写，
     // 说明它是上一次运行留下的旧产物，不能当成这次的结果回传。
@@ -939,6 +1028,22 @@ async fn run_timeline(
 }
 
 #[tauri::command]
+async fn list_sources(request: SourcesRequest) -> Result<Outcome, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let root = repo_root()?;
+        let python = python_binary(request.python_path)?;
+        run_once(
+            &python,
+            &root,
+            "phase0/timeline/timeline.py",
+            &["--list-sources".to_string()],
+        )
+    })
+    .await
+    .map_err(|e| format!("list_sources 线程异常：{e}"))?
+}
+
+#[tauri::command]
 fn cancel_timeline(state: State<'_, TimelineState>) -> Result<CancelOutcome, String> {
     Ok(CancelOutcome {
         status: cancel_current(state.inner())?,
@@ -1065,6 +1170,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             run_timeline,
             cancel_timeline,
+            list_sources,
             registry_register,
             registry_verify,
             registry_list,
@@ -1184,6 +1290,92 @@ mod tests {
     fn cancel_without_running_is_not_running() {
         let state = TimelineState::default();
         assert_eq!(cancel_current(&state).unwrap(), CancelStatus::NotRunning);
+    }
+
+    fn sample_sources() -> Vec<SourceInfo> {
+        vec![
+            SourceInfo {
+                id: "eastmoney_news".into(),
+                lang: "zh".into(),
+                status: Some("active".into()),
+            },
+            SourceInfo {
+                id: "kr36".into(),
+                lang: "zh".into(),
+                status: Some("active".into()),
+            },
+            SourceInfo {
+                id: "federal_register".into(),
+                lang: "en".into(),
+                status: Some("active".into()),
+            },
+            SourceInfo {
+                id: "wallstreetcn".into(),
+                lang: "zh".into(),
+                status: Some("retired".into()),
+            },
+        ]
+    }
+
+    #[test]
+    fn derive_lang_from_zh_group() {
+        let selected = vec!["eastmoney_news".to_string(), "kr36".to_string()];
+        assert_eq!(derive_lang(&sample_sources(), &selected).unwrap(), "zh");
+    }
+
+    #[test]
+    fn derive_lang_from_en_group() {
+        let selected = vec!["federal_register".to_string()];
+        assert_eq!(derive_lang(&sample_sources(), &selected).unwrap(), "en");
+    }
+
+    #[test]
+    fn derive_lang_rejects_mixed_languages() {
+        let selected = vec!["eastmoney_news".to_string(), "federal_register".to_string()];
+        let err = derive_lang(&sample_sources(), &selected).unwrap_err();
+        assert!(err.contains("同一种语言"), "{err}");
+        assert!(err.contains("中文源") && err.contains("英文源"), "{err}");
+    }
+
+    #[test]
+    fn derive_lang_rejects_retired_and_unknown_sources() {
+        let retired = vec!["wallstreetcn".to_string()];
+        assert!(derive_lang(&sample_sources(), &retired)
+            .unwrap_err()
+            .contains("退役"));
+        let unknown = vec!["not_a_source".to_string()];
+        assert!(derive_lang(&sample_sources(), &unknown)
+            .unwrap_err()
+            .contains("未知"));
+    }
+
+    /// 引擎 --list-sources：6 个中文源、若干英文源，退役源 wallstreetcn 不在清单里。
+    #[test]
+    fn source_list_exposes_lang_and_excludes_retired() {
+        let root = repo_root().expect("仓库根");
+        let python = python_binary(None).expect("本机至少要有一个可用的 Python 3");
+        let infos = load_source_infos(&python, &root).expect("读取 --list-sources");
+        let zh: Vec<&str> = infos
+            .iter()
+            .filter(|s| s.lang == "zh")
+            .map(|s| s.id.as_str())
+            .collect();
+        assert_eq!(zh.len(), 6, "中文源应为 6 个：{zh:?}");
+        for expected in [
+            "eastmoney_news",
+            "sina_roll",
+            "kr36",
+            "cninfo",
+            "bse",
+            "nbs_stats",
+        ] {
+            assert!(zh.contains(&expected), "缺少中文源 {expected}：{zh:?}");
+        }
+        assert!(infos.iter().any(|s| s.lang == "en"), "应有英文源");
+        assert!(
+            !infos.iter().any(|s| s.id == "wallstreetcn"),
+            "退役源不得出现在可选清单里"
+        );
     }
 
     /// 时区渲染单测：直接加载界面里的 renderInZone，喂固定 UTC 串与固定时区，断言输出字符串。
