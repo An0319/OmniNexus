@@ -243,3 +243,17 @@
 - **尝试次数**：0 次。依据 AGENTS.md R6（计入尝试额度的是 `chains/*.yaml` 的 `judgement`、`chains/project_budget.json`、`*.record.runs.jsonl` 账本；本次均未动）与 `docs/判据修订登记.md` §1（改 `rulesets/*.json` 触发登记与差异表；只登记与复算、不调用 `run_chain` 时为 0 次）。本次不改判定口径，668 条判定差异 0，不消耗尝试额度。
 - **登记**：`data/ruleset_regression_diff.json` 追加 `REV-2026-12-28-zh-default-sources-drop-wallstreetcn`；`python tests/run_ruleset_regression.py --verify-registry` 退出码 0。
 
+## 2026-12-28 引擎指纹补记：源语言元数据与 `--list-sources`（`timeline.py`）
+
+> 性质：只增不改——上方各段原文（含旧指纹）保留不动；本节追加在文末。口径：git blob 字节（LF）的 SHA-256，与「2026-12-27 指纹口径统一」段同一口径。
+
+| 冻结对象 | 旧值（git blob LF 口径） | 新值（git blob LF 口径） |
+|---|---|---|
+| `phase0/timeline/timeline.py` | `F3FA50D62217FC80A033D9FA4063D978599B072BE1496828B7E732B3BFDDEDC7` | `CEA050F83900FE951AC81655DE4FDD351E911593F784968233B3D5B39BEA9A88` |
+
+- **变更原因**：`1698b96`（`feat: add source lang metadata and --list-sources`）在 `phase0/timeline/timeline.py` 增补 `source_meta_registry` / `list_sources`、`load_source_registry` 的 `lang`/`status` 校验、`run` 的源语言与退役校验、`main` 的 `--list-sources` 与 `--start`/`--end` 必填校验及默认源过滤；只动取数层（源声明/插件加载）与入口层（CLI 参数与输出），未触及 `Ruleset`、`apply_filters`、`detect_action`、`extract_subject`、`compute_view`、`build_event` 等判定路径。规则集 `rulesets/zh.json`（`3BDFA4B5…`，`rules_v2-zh.8`）与判据正文 `event_definition_zh.md`（`9ED6FC81…`）均未改。
+- **同类扫描（R1）**：自上一次显式登记引擎的修订（`4b1a572`，引擎 `0AC557A2…`）以来，改过 `timeline.py` 但未单独登记引擎哈希的提交还有：`eb44d1a`（`feat: add BSE disclosure fetcher to timeline`，新增 `fetch_bse` 并注册 `FETCHERS`，取数层）、`d77cccb`（`refactor: move timeline sources to declarative plugins`，适配器改为声明式插件加载，取数层）、`d082624`（`fix: validate timeline cli inputs and replay sources`，新增日期/语言/`--max-per-source` 校验与 `run`/`main` 入口调整，入口层）。三者的引擎字节已包含在旧引擎哈希 `F3FA50D6…` 中（`436fa87`/`f7c7747` 与 `d082624` 的 `timeline.py` 字节相同）；`1698b96` 之前的最后一次引擎登记 `33c63fc` 把 `before` 与 `after` 都写成 `F3FA50D6…`，未单列这三笔。
+- **判定差异（A 级实跑）**：用改前引擎 `f7c7747:phase0/timeline/timeline.py`（`f3fa50d6…`）与改后引擎 `1698b96`/工作区（`cea050f8…`），规则集同为 `3bdfa4b5…`，按 `eval_external_sample.to_raw` + `timeline.build_event`、窗口 `2020-01-01`~`2026-12-31`，对既有 7 个中文语料共 668 条逐条复算并比较 `emitted` / `reason` / `action` / `subject` / `value_kind` 五项：**差异 0 条**（`changed=0, unchanged=668`，`emitted` 改前 141 / 改后 141）。分语料：`zh_samples` 80 条变 0、`zh_fresh_20261128` 128 条变 0、`zh_fresh_20261129` 92 条变 0、`zh_fresh_20261130` 10 条变 0、`zh_fresh_20261130_rolling` 136 条变 0、`zh_fresh_20261201` 127 条变 0、`zh_fresh_20261213` 95 条变 0。另以 `4b1a572` 引擎（`0ac557a2…`）对同一 668 条复算，同样差异 0 条（`emitted` 141 / 141）。
+- **尝试次数**：0 次。依据 AGENTS.md R6（计入尝试额度的是 `chains/*.yaml` 的 `judgement`、`chains/project_budget.json`、`*.record.runs.jsonl` 账本；本次均未动）与 `docs/判据修订登记.md` §1（只登记与复算、不调用 `run_chain` 时为 0 次）。本次不改判定口径，668 条判定差异 0，不消耗尝试额度。
+- **登记**：`data/ruleset_regression_diff.json` 追加 `REV-2026-12-28-zh-engine-source-lang-metadata`；`python tests/run_ruleset_regression.py --verify-registry` 退出码 0。
+

@@ -495,6 +495,78 @@
         "changed_ids": []
       },
       "changes": []
+    },
+    {
+      "id": "REV-2026-12-28-zh-engine-source-lang-metadata",
+      "ruling_date": "2026-12-28",
+      "commit": "1698b96f1b972bbbcd35b69fc3a1b06090445d5e",
+      "commit_object_time": "2026-12-28T21:24:47+09:00",
+      "summary_note": "引擎指纹补登记：1698b96 为 sources/*.json 增补 lang/status 元数据、--list-sources 与运行时源语言/退役校验；仅动取数层与入口层，未触及 Ruleset/apply_filters/detect_action/extract_subject/compute_view/build_event 等判定路径；rules_v2-zh.8 与规则集、判据正文均未改；668 条中文语料复算差异 0。同批未单独登记的引擎改动 eb44d1a（fetch_bse，取数层）、d77cccb（声明式源插件加载，取数层）、d082624（CLI 输入校验，入口层）已包含在旧引擎哈希 f3fa50d6 中，经 4b1a572 引擎复算同为差异 0",
+      "before": {
+        "commit": "f7c774715b9f13cff775e0f8ea7b02e3d41afd00",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "3bdfa4b58aafc4d03b956ea8df73b4c9802f66208a090fef7e9c6bfd213875f7",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "9ed6fc818ae8c5e1f76d1d6dc41e6e15b870a5bf8a1f6a10db8565782503cd44"
+      },
+      "after": {
+        "commit": "1698b96f1b972bbbcd35b69fc3a1b06090445d5e",
+        "ruleset_path": "phase0/timeline/rulesets/zh.json",
+        "ruleset_version": "rules_v2-zh.8",
+        "ruleset_sha256": "3bdfa4b58aafc4d03b956ea8df73b4c9802f66208a090fef7e9c6bfd213875f7",
+        "criteria_path": "phase0/timeline/event_definition_zh.md",
+        "criteria_sha256": "9ed6fc818ae8c5e1f76d1d6dc41e6e15b870a5bf8a1f6a10db8565782503cd44"
+      },
+      "engine": {
+        "path": "phase0/timeline/timeline.py",
+        "sha256_before": "f3fa50d62217fc80a033d9fa4063d978599b072be1496828b7e732b3bfddedc7",
+        "sha256_after": "cea050f83900fe951ac81655de4fdd351e911593f784968233b3d5b39bea9a88"
+      },
+      "engine_changed": true,
+      "corpus": {
+        "commit": "e4b516be113c3af80e9eb84abb583033ef20fa83",
+        "path": "phase0/timeline/zh_fresh_20261129/items.json",
+        "sha256": "264dbdc147a03edb2dfa7e9f591bf4c8119dacd5f2b3e91c9f81741301680892",
+        "count": 92,
+        "window_start": "2020-01-01",
+        "window_end": "2026-12-31",
+        "usage_note": "旧批次，冻结已失效（ERR-085）；只作只读观察语料，不作验证证据"
+      },
+      "full_recompute": {
+        "total": 668,
+        "changed": 0,
+        "unchanged": 668,
+        "emitted_before": 141,
+        "emitted_after": 141,
+        "verdict_fields": ["emitted", "reason", "action", "subject", "value_kind"],
+        "window_start": "2020-01-01",
+        "window_end": "2026-12-31",
+        "method": "改前取 f7c7747:phase0/timeline/timeline.py（引擎 f3fa50d6…），改后取 1698b96/工作区（引擎 cea050f8…）；规则集两者均为 3bdfa4b5…；用 eval_external_sample.to_raw + timeline.build_event 逐条复算",
+        "corpora": [
+          {"path": "phase0/timeline/zh_samples/items.json", "count": 80, "changed": 0, "emitted_before": 16, "emitted_after": 16},
+          {"path": "phase0/timeline/zh_fresh_20261128/items.json", "count": 128, "changed": 0, "emitted_before": 25, "emitted_after": 25},
+          {"path": "phase0/timeline/zh_fresh_20261129/items.json", "count": 92, "changed": 0, "emitted_before": 24, "emitted_after": 24},
+          {"path": "phase0/timeline/zh_fresh_20261130/items.json", "count": 10, "changed": 0, "emitted_before": 2, "emitted_after": 2},
+          {"path": "phase0/timeline/zh_fresh_20261130_rolling/items.json", "count": 136, "changed": 0, "emitted_before": 27, "emitted_after": 27},
+          {"path": "phase0/timeline/zh_fresh_20261201/items.json", "count": 127, "changed": 0, "emitted_before": 24, "emitted_after": 24},
+          {"path": "phase0/timeline/zh_fresh_20261213/items.json", "count": 95, "changed": 0, "emitted_before": 23, "emitted_after": 23}
+        ]
+      },
+      "attempts": {
+        "this_registration": 0,
+        "note": "只补引擎哈希登记与 668 条复算，不改判据、规则集或引擎；不调用 run_chain、不消耗尝试额度"
+      },
+      "summary": {
+        "total": 92,
+        "changed": 0,
+        "unchanged": 92,
+        "emitted_before": 24,
+        "emitted_after": 24,
+        "emitted_flipped": 0,
+        "changed_ids": []
+      },
+      "changes": []
     }
   ]
 }
