@@ -4,6 +4,7 @@ import { strings } from '../i18n'
 import {
   DEFAULTS,
   SOURCE_LABELS,
+  cancelTimeline,
   onTimelineProgress,
   openExternal,
   runTimeline,
@@ -14,6 +15,7 @@ import {
   type TimelineEvent,
 } from '../lib/bridge'
 import { classifyTimeline, type TimelineClass } from '../lib/status-map'
+import { renderInZone } from '../lib/timezone'
 import { detectMode, modeLabel, type QueryMode } from '../lib/mode'
 import LayoutCanvas from '../layout/LayoutCanvas'
 import type { StoreState } from '../layout/store'
@@ -23,6 +25,7 @@ interface RunState {
   mode: QueryMode
   query: string
   result: BridgeResult<TimelineData>
+  cancelled: boolean
 }
 
 interface BannerSpec {
@@ -46,16 +49,19 @@ interface HomeModel {
   maxPerSource: number
   setMaxPerSource: (value: number) => void
   running: boolean
+  cancelling: boolean
   log: { seq?: number; line: string }[]
   run: RunState | null
   detected: QueryMode | null
   cls: TimelineClass | null
   exitCode: number | null
+  timeZone: string
   submit: () => void
   startRun: (mode: QueryMode) => void
+  cancel: () => void
 }
 
-function useHomeModel(): HomeModel {
+function useHomeModel(timeZone: string): HomeModel {
   const [query, setQuery] = useState('')
   const [askMode, setAskMode] = useState(false)
   const [end, setEnd] = useState(utcToday())
@@ -63,11 +69,15 @@ function useHomeModel(): HomeModel {
   const [sources, setSources] = useState<string[]>(DEFAULTS.sources)
   const [maxPerSource, setMaxPerSource] = useState(DEFAULTS.maxPerSource)
   const [running, setRunning] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
   const [log, setLog] = useState<{ seq?: number; line: string }[]>([])
   const [run, setRun] = useState<RunState | null>(null)
 
   const detected = detectMode(query)
-  const cls: TimelineClass | null = run && run.result.ok ? classifyTimeline(run.result.data?.eventsDoc) : null
+  const cls: TimelineClass | null =
+    run && run.result.ok
+      ? classifyTimeline(run.result.data?.eventsDoc, { cancelled: run.cancelled })
+      : null
   const exitCode = run?.result.exitCode ?? null
 
   function toggleSource(name: string) {
@@ -84,6 +94,7 @@ function useHomeModel(): HomeModel {
     if (!text || running) return
     setAskMode(false)
     setRunning(true)
+    setCancelling(false)
     setLog([])
     setRun(null)
 
@@ -104,11 +115,20 @@ function useHomeModel(): HomeModel {
         sources,
         maxPerSource,
       })
-      setRun({ mode, query: text, result })
+      setRun({ mode, query: text, result, cancelled: result.cancelled })
     } finally {
       unsubscribe()
       setRunning(false)
+      setCancelling(false)
     }
+  }
+
+  async function cancel() {
+    if (!running || cancelling) return
+    setCancelling(true)
+    const status = await cancelTimeline()
+    // already_finished / not_running 是竞态或已结束：不报错，等原结果按正常路径回来。
+    if (status !== 'cancelled') setCancelling(false)
   }
 
   function submit() {
@@ -135,13 +155,16 @@ function useHomeModel(): HomeModel {
     maxPerSource,
     setMaxPerSource,
     running,
+    cancelling,
     log,
     run,
     detected,
     cls,
     exitCode,
+    timeZone,
     submit,
     startRun,
+    cancel: () => void cancel(),
   }
 }
 
@@ -207,7 +230,7 @@ export default function Home({
   introSeen: boolean
   onDismissIntro: () => void
 }) {
-  const model = useHomeModel()
+  const model = useHomeModel(timeZone)
 
   return (
     <>
@@ -330,6 +353,14 @@ function AskPanel({ model }: { model: HomeModel }) {
               {model.log.length ? model.log[model.log.length - 1].line : strings.home.startingCrawl}
             </span>
           </div>
+          <button
+            type="button"
+            className="mnx-btn"
+            onClick={model.cancel}
+            disabled={model.cancelling}
+          >
+            {model.cancelling ? strings.home.stopping : strings.home.cancel}
+          </button>
         </div>
       )}
     </>
@@ -420,6 +451,25 @@ function ResultPanel({ model }: { model: HomeModel }) {
     )
   }
 
+  /* 用户主动取消：单列一档，不按失败展示，也不把中间文件当完整结果。 */
+  if (run.cancelled) {
+    return (
+      <>
+        <ResultBanner tone="info" title={strings.result.cancelledTitle} tags={[strings.result.cancelledTag]} />
+        <div className="mnx-result-head" style={{ marginTop: 16 }}>
+          <div>
+            <div className="mnx-result-title">{strings.result.quoted(run.query)}</div>
+            <div className="mnx-result-meta">{modeLabel(run.mode)}</div>
+          </div>
+        </div>
+        <div className="mnx-neutral-note" style={{ marginTop: 16 }}>
+          <i>■</i>
+          <span>{strings.result.cancelledBody}</span>
+        </div>
+      </>
+    )
+  }
+
   const banner = buildBanner(cls, exitCode, run.result.stderr)
   const resultMeta = cls
     ? [
@@ -430,6 +480,7 @@ function ResultPanel({ model }: { model: HomeModel }) {
         .filter(Boolean)
         .join(' · ')
     : ''
+  const generatedRaw = cls?.generatedAtUtc?.trim() || null
 
   return (
     <>
@@ -442,11 +493,16 @@ function ResultPanel({ model }: { model: HomeModel }) {
         <div>
           <div className="mnx-result-title">{strings.result.quoted(run.query)}</div>
           <div className="mnx-result-meta">{resultMeta}</div>
+          {generatedRaw && (
+            <div className="mnx-result-meta" title={strings.common.utcRaw(generatedRaw)}>
+              {strings.result.generatedAt(renderInZone(generatedRaw, model.timeZone))}
+            </div>
+          )}
         </div>
         {cls && <div className="mnx-result-meta">{cls.coverageText}</div>}
       </div>
 
-      {cls && <ResultBody cls={cls} exitCode={exitCode} />}
+      {cls && <ResultBody cls={cls} exitCode={exitCode} timeZone={model.timeZone} />}
     </>
   )
 }
@@ -461,11 +517,36 @@ function ResultDetailPanel({ model }: { model: HomeModel }) {
       </div>
     )
   }
-  return <DetailBlock run={model.run} cls={model.cls} exitCode={model.exitCode} log={model.log} />
+  return (
+    <DetailBlock
+      run={model.run}
+      cls={model.cls}
+      exitCode={model.exitCode}
+      log={model.log}
+      timeZone={model.timeZone}
+    />
+  )
 }
 
 /* ── 结果正文：只在这里决定「什么能读、什么不能读」 ─────────── */
-function ResultBody({ cls, exitCode }: { cls: TimelineClass; exitCode: number | null }) {
+function ResultBody({
+  cls,
+  exitCode,
+  timeZone,
+}: {
+  cls: TimelineClass
+  exitCode: number | null
+  timeZone: string
+}) {
+  if (cls.tier === 'cancelled') {
+    return (
+      <div className="mnx-neutral-note">
+        <i>■</i>
+        <span>{strings.result.cancelledBody}</span>
+      </div>
+    )
+  }
+
   if (cls.blocked || (exitCode !== null && exitCode !== 0)) {
     return (
       <div className="mnx-neutral-note">
@@ -491,7 +572,7 @@ function ResultBody({ cls, exitCode }: { cls: TimelineClass; exitCode: number | 
         </div>
         <div className="mnx-events">
           {cls.events.map((ev) => (
-            <EventRow key={ev.event_id} event={ev} />
+            <EventRow key={ev.event_id} event={ev} timeZone={timeZone} />
           ))}
         </div>
       </>
@@ -519,7 +600,7 @@ function ResultBody({ cls, exitCode }: { cls: TimelineClass; exitCode: number | 
   return null
 }
 
-function EventRow({ event }: { event: TimelineEvent }) {
+function EventRow({ event, timeZone }: { event: TimelineEvent; timeZone: string }) {
   const [openError, setOpenError] = useState<string | null>(null)
   const value = event.value
   const valueText =
@@ -540,6 +621,7 @@ function EventRow({ event }: { event: TimelineEvent }) {
 
   return (
     <div className="mnx-event">
+      {/* 事件 time 是日粒度，不做时区换算，也不加时区后缀。 */}
       <div className="mnx-event-date">{event.time}</div>
       <div>
         <div className="mnx-event-title">
@@ -564,6 +646,11 @@ function EventRow({ event }: { event: TimelineEvent }) {
           {valueText && <span className="mnx-tag is-value">{valueText}</span>}
           {event.source_name && <span className="mnx-tag">{event.source_name}</span>}
         </div>
+        {event.fetched_at_utc && (
+          <div className="mnx-event-meta" title={strings.common.utcRaw(event.fetched_at_utc)}>
+            {strings.result.fetchedAt(renderInZone(event.fetched_at_utc, timeZone))}
+          </div>
+        )}
         {openError && <div className="mnx-link-error">{strings.result.openFailed(openError)}</div>}
       </div>
     </div>
@@ -576,13 +663,16 @@ function DetailBlock({
   cls,
   exitCode,
   log,
+  timeZone,
 }: {
   run: RunState
   cls: TimelineClass | null
   exitCode: number | null
   log: { seq?: number; line: string }[]
+  timeZone: string
 }) {
   const shownLog = log.filter((item) => item.line.trim()).slice(-40)
+  const generatedRaw = cls?.generatedAtUtc?.trim() || null
   return (
     <>
       <dl className="mnx-details-grid">
@@ -596,6 +686,14 @@ function DetailBlock({
         <dd>{cls ? `${cls.tier} · ${cls.tierMeta.label}` : strings.detail.notJudged}</dd>
         <dt>{strings.detail.coverage}</dt>
         <dd>{cls?.coverageText ?? '—'}</dd>
+        {generatedRaw && (
+          <>
+            <dt>{strings.detail.generatedAt}</dt>
+            <dd title={strings.common.utcRaw(generatedRaw)}>
+              {renderInZone(generatedRaw, timeZone)}
+            </dd>
+          </>
+        )}
         <dt>{strings.detail.artifact}</dt>
         <dd>{run.result.ok ? run.result.data?.eventsJson ?? strings.detail.noPath : strings.detail.noArtifact}</dd>
         {run.result.code && (

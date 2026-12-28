@@ -10,13 +10,15 @@
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 /// 显式指路用的环境变量名：换机或装到非常规位置时用它，优先于自动发现。
 const PYTHON_ENV: &str = "MNX_PYTHON";
@@ -27,6 +29,8 @@ const PYTHON_EXE: &str = "python.exe";
 const PYTHON_EXE: &str = "python3";
 /// 进度事件名，与 `bridge.js` 的 `onTimelineProgress` 对齐。
 const PROGRESS_EVENT: &str = "timeline-progress";
+/// 当前固定 zh，加英文界面时改这里（唯一位置）。
+const TIMELINE_LANG: &str = "zh";
 /// 隐藏子进程控制台窗口（Windows）。
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -39,6 +43,128 @@ struct Outcome {
     stdout: String,
     stderr: String,
     data: Option<Value>,
+    cancelled: bool,
+}
+
+/* ── 取消：共享句柄 + 竞态判定 ───────────────────────────────────
+ *
+ * 只有用户点「取消」才终止子进程，不设自动超时（多源抓取正常就要几十秒）。
+ * 等待线程与取消命令共用同一把子进程锁：取消先在锁内确认进程还活着，再置位
+ * `cancelled` 并 kill；等待线程只在同一把锁里 try_wait，因此不会出现
+ * 「取消命令说已取消、结果却按正常结束回传」的矛盾。
+ */
+
+#[derive(Debug, Serialize, Clone, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum CancelStatus {
+    Cancelled,
+    AlreadyFinished,
+    NotRunning,
+}
+
+#[derive(Debug, Serialize, Clone)]
+struct CancelOutcome {
+    status: CancelStatus,
+}
+
+struct RunningTimeline {
+    id: u64,
+    child: Arc<Mutex<Child>>,
+    cancelled: Arc<AtomicBool>,
+}
+
+#[derive(Default)]
+struct TimelineStateInner {
+    current: Mutex<Option<RunningTimeline>>,
+    next_id: AtomicU64,
+}
+
+#[derive(Clone, Default)]
+struct TimelineState {
+    inner: Arc<TimelineStateInner>,
+}
+
+fn register_running(
+    state: &TimelineState,
+    child: Arc<Mutex<Child>>,
+    cancelled: Arc<AtomicBool>,
+) -> Result<u64, String> {
+    let id = state.inner.next_id.fetch_add(1, Ordering::SeqCst);
+    let mut guard = state
+        .inner
+        .current
+        .lock()
+        .map_err(|_| "进程状态锁异常".to_string())?;
+    *guard = Some(RunningTimeline {
+        id,
+        child,
+        cancelled,
+    });
+    Ok(id)
+}
+
+fn clear_running(state: &TimelineState, id: u64) {
+    if let Ok(mut guard) = state.inner.current.lock() {
+        if guard.as_ref().map(|run| run.id) == Some(id) {
+            *guard = None;
+        }
+    }
+}
+
+fn wait_for_child(child: &Arc<Mutex<Child>>) -> Result<ExitStatus, String> {
+    loop {
+        {
+            let mut guard = child
+                .lock()
+                .map_err(|_| "子进程句柄锁异常".to_string())?;
+            match guard.try_wait() {
+                Ok(Some(status)) => return Ok(status),
+                Ok(None) => {}
+                Err(err) => return Err(format!("等待 timeline.py 结束失败：{err}")),
+            }
+        }
+        thread::sleep(Duration::from_millis(25));
+    }
+}
+
+fn cancel_current(state: &TimelineState) -> Result<CancelStatus, String> {
+    let (child_arc, cancelled) = {
+        let guard = state
+            .inner
+            .current
+            .lock()
+            .map_err(|_| "进程状态锁异常".to_string())?;
+        match guard.as_ref() {
+            Some(run) => (Arc::clone(&run.child), Arc::clone(&run.cancelled)),
+            None => return Ok(CancelStatus::NotRunning),
+        }
+    };
+    let mut child = child_arc
+        .lock()
+        .map_err(|_| "子进程句柄锁异常".to_string())?;
+    // 进程已自行结束（界面可能还没收到结果）：按「已结束」处理，不报错、不标取消。
+    match child.try_wait() {
+        Ok(Some(_)) => return Ok(CancelStatus::AlreadyFinished),
+        Ok(None) => {}
+        Err(_) => return Ok(CancelStatus::AlreadyFinished),
+    }
+    cancelled.store(true, Ordering::SeqCst);
+    match child.kill() {
+        Ok(()) => Ok(CancelStatus::Cancelled),
+        Err(err) => {
+            // kill 失败时再看一眼：若恰在这瞬间结束，撤掉取消标记，让结果按正常路径回传。
+            match child.try_wait() {
+                Ok(Some(_)) => {
+                    cancelled.store(false, Ordering::SeqCst);
+                    Ok(CancelStatus::AlreadyFinished)
+                }
+                _ => {
+                    cancelled.store(false, Ordering::SeqCst);
+                    Err(format!("终止抓取进程失败：{err}"))
+                }
+            }
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, Clone)]
@@ -478,6 +604,7 @@ fn run_once(python: &str, root: &Path, script: &str, args: &[String]) -> Result<
         stdout,
         stderr,
         data,
+        cancelled: false,
     })
 }
 
@@ -547,6 +674,7 @@ fn layout_read(app: AppHandle, request: LayoutReadRequest) -> Result<Outcome, St
             "writable": writable,
             "content": content,
         })),
+        cancelled: false,
     })
 }
 
@@ -568,12 +696,17 @@ fn layout_write(app: AppHandle, request: LayoutWriteRequest) -> Result<Outcome, 
             "path": path.to_string_lossy(),
             "bytes": request.content.len(),
         })),
+        cancelled: false,
     })
 }
 
 /* ── 时间线 ────────────────────────────────────────────────────── */
 
-fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Outcome, String> {
+fn run_timeline_blocking(
+    app: AppHandle,
+    request: TimelineRequest,
+    state: TimelineState,
+) -> Result<Outcome, String> {
     let mode = request.mode.trim();
     if mode != "topic" && mode != "entity" {
         return Err(format!("mode 只能是 topic 或 entity，收到 {mode:?}"));
@@ -636,6 +769,9 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
     args.push(max_per_source.to_string());
     args.push("--out-dir".into());
     args.push(out_dir.to_string_lossy().to_string());
+    // 显式传判据语言：不依赖引擎默认值，避免引擎默认值变化后界面静默换口径。
+    args.push("--lang".into());
+    args.push(TIMELINE_LANG.to_string());
 
     // 记录运行前 events.json 的修改时间：失败退出时若文件没被重写，
     // 说明它是上一次运行留下的旧产物，不能当成这次的结果回传。
@@ -659,6 +795,9 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
 
     let stdout_pipe = child.stdout.take();
     let stderr_pipe = child.stderr.take();
+    let child_arc = Arc::new(Mutex::new(child));
+    let cancelled = Arc::new(AtomicBool::new(false));
+    let run_id = register_running(&state, Arc::clone(&child_arc), Arc::clone(&cancelled))?;
     let out_lines: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
     let err_lines: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
 
@@ -721,16 +860,17 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
         })
     };
 
-    let status = child
-        .wait()
-        .map_err(|e| format!("等待 timeline.py 结束失败：{e}"))?;
+    let status = wait_for_child(&child_arc);
+    clear_running(&state, run_id);
+    let status = status?;
     let _ = stdout_thread.join();
     let _ = stderr_thread.join();
 
     let exit_code = status.code();
+    let was_cancelled = cancelled.load(Ordering::SeqCst);
     let _ = app.emit(
         PROGRESS_EVENT,
-        serde_json::json!({ "kind": "exit", "exitCode": exit_code }),
+        serde_json::json!({ "kind": "exit", "exitCode": exit_code, "cancelled": was_cancelled }),
     );
 
     let stdout_text = out_lines
@@ -746,11 +886,13 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
     let events_after = std::fs::metadata(&events_json)
         .and_then(|meta| meta.modified())
         .ok();
-    let events_fresh = match (&events_before, &events_after) {
-        (_, None) => false,
-        (None, Some(_)) => true,
-        (Some(before), Some(after)) => exit_code == Some(0) || before != after,
-    };
+    // 用户主动取消时，中间文件保留在原处，但不当作本次的完整结果回传。
+    let events_fresh = !was_cancelled
+        && match (&events_before, &events_after) {
+            (_, None) => false,
+            (None, Some(_)) => true,
+            (Some(before), Some(after)) => exit_code == Some(0) || before != after,
+        };
     let data = {
         let mut data = serde_json::json!({
             "outDir": out_dir.to_string_lossy(),
@@ -778,16 +920,29 @@ fn run_timeline_blocking(app: AppHandle, request: TimelineRequest) -> Result<Out
         stdout: stdout_text,
         stderr: stderr_text,
         data: Some(data),
+        cancelled: was_cancelled,
     })
 }
 
 /* ── Tauri 命令：全部只搬运 ────────────────────────────────────── */
 
 #[tauri::command]
-async fn run_timeline(app: AppHandle, request: TimelineRequest) -> Result<Outcome, String> {
-    tauri::async_runtime::spawn_blocking(move || run_timeline_blocking(app, request))
+async fn run_timeline(
+    app: AppHandle,
+    state: State<'_, TimelineState>,
+    request: TimelineRequest,
+) -> Result<Outcome, String> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || run_timeline_blocking(app, request, state))
         .await
         .map_err(|e| format!("run_timeline 线程异常：{e}"))?
+}
+
+#[tauri::command]
+fn cancel_timeline(state: State<'_, TimelineState>) -> Result<CancelOutcome, String> {
+    Ok(CancelOutcome {
+        status: cancel_current(state.inner())?,
+    })
 }
 
 #[tauri::command]
@@ -906,8 +1061,10 @@ fn main() {
     tauri::Builder::default()
         // 外部链接交给系统默认浏览器：人工复核的最后一环，不能在应用内开空窗口。
         .plugin(tauri_plugin_opener::init())
+        .manage(TimelineState::default())
         .invoke_handler(tauri::generate_handler![
             run_timeline,
+            cancel_timeline,
             registry_register,
             registry_verify,
             registry_list,
@@ -974,5 +1131,84 @@ mod tests {
         for hit in &hits {
             println!("可用解释器：{}（{}）", hit.path.display(), hit.source);
         }
+    }
+
+    fn spawn_registered(
+        state: &TimelineState,
+        python: &str,
+        code: &str,
+    ) -> (u64, Arc<Mutex<Child>>, Arc<AtomicBool>) {
+        let mut cmd = base_command(python);
+        cmd.arg("-c")
+            .arg(code)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        let child = cmd.spawn().expect("假命令要能启动");
+        let child = Arc::new(Mutex::new(child));
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let id = register_running(state, Arc::clone(&child), Arc::clone(&cancelled)).expect("登记运行中进程");
+        (id, child, cancelled)
+    }
+
+    /// 取消真的终止长任务子进程，并在同一轮标记 cancelled，供结果按「用户停止」回传。
+    #[test]
+    fn cancel_terminates_running_child() {
+        let state = TimelineState::default();
+        let python = python_binary(None).expect("本机至少要有一个可用的 Python 3");
+        let (id, child, cancelled) = spawn_registered(&state, &python, "import time; time.sleep(30)");
+        let started = std::time::Instant::now();
+        assert_eq!(cancel_current(&state).unwrap(), CancelStatus::Cancelled);
+        let status = wait_for_child(&child).expect("等待被终止的子进程");
+        assert!(started.elapsed() < Duration::from_secs(5), "取消后应尽快结束");
+        assert!(!status.success(), "被终止的进程不应以成功退出");
+        assert!(cancelled.load(Ordering::SeqCst), "取消标记应置位");
+        clear_running(&state, id);
+        assert_eq!(cancel_current(&state).unwrap(), CancelStatus::NotRunning);
+    }
+
+    /// 竞态：进程已经结束但结果还没回传时点取消，按「已结束」返回，不标取消、不报错。
+    #[test]
+    fn cancel_after_child_exited_is_already_finished() {
+        let state = TimelineState::default();
+        let python = python_binary(None).expect("本机至少要有一个可用的 Python 3");
+        let (id, child, cancelled) = spawn_registered(&state, &python, "pass");
+        let _ = wait_for_child(&child).expect("短命令应正常结束");
+        assert_eq!(cancel_current(&state).unwrap(), CancelStatus::AlreadyFinished);
+        assert!(!cancelled.load(Ordering::SeqCst), "已结束的进程不能被标成用户取消");
+        clear_running(&state, id);
+    }
+
+    /// 没有任务在跑时点取消：返回 not_running，不报错。
+    #[test]
+    fn cancel_without_running_is_not_running() {
+        let state = TimelineState::default();
+        assert_eq!(cancel_current(&state).unwrap(), CancelStatus::NotRunning);
+    }
+
+    /// 时区渲染单测：直接加载界面里的 renderInZone，喂固定 UTC 串与固定时区，断言输出字符串。
+    #[test]
+    fn timezone_rendering_matches_fixed_output() {
+        let root = repo_root().expect("仓库根");
+        let module = root.join("desktop/ui/src/lib/timezone.ts");
+        let url = format!("file:///{}", module.to_string_lossy().replace('\\', "/"));
+        let script = format!(
+            "import assert from 'node:assert/strict';\n\
+             import {{ renderInZone }} from '{url}';\n\
+             assert.equal(renderInZone('2026-11-08T09:00:00Z', 'Asia/Shanghai'), '2026-11-08 17:00:00 (Asia/Shanghai, +08:00)');\n\
+             assert.equal(renderInZone('2026-11-07T23:00:00Z', 'America/New_York'), '2026-11-07 18:00:00 (America/New_York, -05:00)');\n\
+             assert.equal(renderInZone('2026-11-08T09:00:00Z', 'Not/AZone'), '2026-11-08T09:00:00Z');\n\
+             assert.equal(renderInZone('2026-11-08T09:00:00Z', ''), '2026-11-08T09:00:00Z');\n\
+             assert.equal(renderInZone('not-a-timestamp', 'Asia/Shanghai'), 'not-a-timestamp');"
+        );
+        let output = Command::new("node")
+            .args(["--experimental-strip-types", "--input-type=module", "-e", &script])
+            .output()
+            .expect("需要本机 Node 运行时区渲染单测");
+        assert!(
+            output.status.success(),
+            "时区渲染单测未通过：{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
     }
 }

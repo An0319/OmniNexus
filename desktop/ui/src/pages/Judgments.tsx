@@ -13,6 +13,7 @@ import {
 } from '../lib/bridge'
 import { byExpiryAsc, groupRecords, type JudgmentState } from '../lib/records'
 import { mapVerdict, reasonInfo } from '../lib/status-map'
+import { renderInZone } from '../lib/timezone'
 import LayoutCanvas from '../layout/LayoutCanvas'
 import type { StoreState } from '../layout/store'
 import type { LayoutBlock, LayoutDoc, PanelMap } from '../layout/types'
@@ -46,6 +47,7 @@ interface Notice {
 interface JudgmentsModel {
   loading: boolean
   error: string | null
+  timeZone: string
   ledger: string
   onLedgerChange: (path: string) => void
   grouped: ReturnType<typeof groupRecords>
@@ -242,6 +244,7 @@ export default function Judgments({
   const model: JudgmentsModel = {
     loading,
     error,
+    timeZone,
     ledger,
     onLedgerChange,
     grouped,
@@ -352,7 +355,7 @@ function RecordsPanel({ model }: { model: JudgmentsModel }) {
           <GroupHeading title={strings.judgments.groups.due} count={grouped.due.length} />
           <div className="mnx-list">
             {grouped.due.sort(byExpiryAsc).map((row) => (
-              <RecordItem key={row.id} row={row} state="due" />
+              <RecordItem key={row.id} row={row} state="due" timeZone={model.timeZone} />
             ))}
           </div>
         </section>
@@ -363,7 +366,7 @@ function RecordsPanel({ model }: { model: JudgmentsModel }) {
           <GroupHeading title={strings.judgments.groups.undetermined} count={grouped.undetermined.length} />
           <div className="mnx-list">
             {grouped.undetermined.map((row) => (
-              <RecordItem key={row.id} row={row} state="undetermined" />
+              <RecordItem key={row.id} row={row} state="undetermined" timeZone={model.timeZone} />
             ))}
           </div>
         </section>
@@ -374,7 +377,7 @@ function RecordsPanel({ model }: { model: JudgmentsModel }) {
           <GroupHeading title={strings.judgments.groups.miss} count={grouped.miss.length} />
           <div className="mnx-list">
             {grouped.miss.map((row) => (
-              <RecordItem key={row.id} row={row} state="miss" />
+              <RecordItem key={row.id} row={row} state="miss" timeZone={model.timeZone} />
             ))}
           </div>
         </section>
@@ -385,7 +388,7 @@ function RecordsPanel({ model }: { model: JudgmentsModel }) {
           <GroupHeading title={strings.judgments.groups.hit} count={grouped.hit.length} />
           <div className="mnx-list">
             {grouped.hit.map((row) => (
-              <RecordItem key={row.id} row={row} state="hit" />
+              <RecordItem key={row.id} row={row} state="hit" timeZone={model.timeZone} />
             ))}
           </div>
         </section>
@@ -396,7 +399,7 @@ function RecordsPanel({ model }: { model: JudgmentsModel }) {
           <GroupHeading title={strings.judgments.groups.notDue} count={grouped.notDue.length} />
           <div className="mnx-list">
             {grouped.notDue.sort(byExpiryAsc).map((row) => (
-              <RecordItem key={row.id} row={row} state="not_due" />
+              <RecordItem key={row.id} row={row} state="not_due" timeZone={model.timeZone} />
             ))}
           </div>
         </section>
@@ -407,7 +410,7 @@ function RecordsPanel({ model }: { model: JudgmentsModel }) {
           <GroupHeading title={strings.judgments.groups.pending} count={grouped.pending.length} />
           <div className="mnx-list">
             {grouped.pending.map((row) => (
-              <RecordItem key={row.id} row={row} state="pending" />
+              <RecordItem key={row.id} row={row} state="pending" timeZone={model.timeZone} />
             ))}
           </div>
         </section>
@@ -541,7 +544,7 @@ function GroupHeading({ title, count }: { title: string; count: number }) {
   )
 }
 
-function RecordItem({ row, state }: { row: RegistryRow; state: JudgmentState }) {
+function RecordItem({ row, state, timeZone }: { row: RegistryRow; state: JudgmentState; timeZone: string }) {
   const verdict = mapVerdict(row.verdict)
   const reason = reasonInfo(row.reason_code)
   const cls =
@@ -585,10 +588,12 @@ function RecordItem({ row, state }: { row: RegistryRow; state: JudgmentState }) 
         </div>
         <div className="mnx-judgment-claim">{row.claim_canonical}</div>
         <div className="mnx-judgment-meta">
-          {strings.judgments.record.expiryLine(
-            row.expires_on || strings.common.notFilled,
-            row.registered_at ? row.registered_at.slice(0, 10) : strings.common.notFilled,
-          )}
+          <span title={row.registered_at ? strings.common.utcRaw(row.registered_at) : undefined}>
+            {strings.judgments.record.expiryLine(
+              row.expires_on || strings.common.notFilled,
+              row.registered_at ? renderInZone(row.registered_at, timeZone) : strings.common.notFilled,
+            )}
+          </span>
           {state === 'due' ? strings.judgments.record.dueTail : ''}
         </div>
       </summary>
@@ -605,7 +610,9 @@ function RecordItem({ row, state }: { row: RegistryRow; state: JudgmentState }) 
           <dt>id</dt>
           <dd>{row.id}</dd>
           <dt>registered_at</dt>
-          <dd>{row.registered_at || strings.common.notFilled}</dd>
+          <dd title={row.registered_at ? strings.common.utcRaw(row.registered_at) : undefined}>
+            {row.registered_at ? renderInZone(row.registered_at, timeZone) : strings.common.notFilled}
+          </dd>
           <dt>expires_on</dt>
           <dd>{row.expires_on || strings.common.notFilled}</dd>
           <dt>provenance</dt>

@@ -173,3 +173,18 @@ export function formatInZone(iso: string, zone: string): string {
     `(${zone}, ${offsetLabel(offset)})`
   )
 }
+
+/**
+ * 界面显示用：按所选时区渲染 UTC 时刻（复用 formatInZone）。
+ * 时区取不到/非法或值无法解析时回退原值，不返回空白；空值原样返回空串。
+ */
+export function renderInZone(iso: string | null | undefined, zone: string | null | undefined): string {
+  const raw = (iso ?? '').trim()
+  if (!raw) return ''
+  if (!zone || !isValidTimeZone(zone)) return raw
+  try {
+    return formatInZone(raw, zone)
+  } catch {
+    return raw
+  }
+}

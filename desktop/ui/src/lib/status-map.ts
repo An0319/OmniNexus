@@ -81,6 +81,14 @@ export const TIMELINE_TIERS: Record<string, TierMeta> = {
     icon: '?',
     blocked: true,
   },
+  cancelled: {
+    key: 'cancelled',
+    label: strings.status.tiers.cancelled.label,
+    plain: strings.status.tiers.cancelled.plain,
+    tone: 'info',
+    icon: '■',
+    blocked: true,
+  },
 }
 
 export interface TimelineClass {
@@ -118,7 +126,38 @@ function unique(list: string[]): string[] {
   return Array.from(new Set(list.map(String)))
 }
 
-export function classifyTimeline(doc: TimelineDoc | null | undefined): TimelineClass {
+export function classifyTimeline(
+  doc: TimelineDoc | null | undefined,
+  options?: { cancelled?: boolean },
+): TimelineClass {
+  if (options?.cancelled) {
+    return {
+      tier: 'cancelled',
+      tierMeta: TIMELINE_TIERS.cancelled,
+      blocked: true,
+      statusRaw: null,
+      hasStatus: false,
+      invalid: false,
+      mode: null,
+      query: null,
+      windowStart: null,
+      windowEnd: null,
+      generatedAtUtc: null,
+      requested: [],
+      failedSources: [],
+      coveredCount: 0,
+      fetchedCount: 0,
+      allFetchedZero: false,
+      sourcesStats: {},
+      stats: { raw: 0, events: 0, rejects: 0, merged: 0 },
+      events: [],
+      rejects: [],
+      rejectReasons: {},
+      coverageText: strings.status.coverage.cancelled,
+      notes: [strings.status.notes.cancelled],
+    }
+  }
+
   if (doc === null || typeof doc !== 'object') {
     return {
       tier: 'unknown',

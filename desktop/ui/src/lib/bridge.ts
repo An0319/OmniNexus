@@ -18,6 +18,8 @@ export interface BridgeResult<T = unknown> {
   stdout: string
   stderr: string
   data: T | null
+  /** 用户主动取消导致进程终止（不是失败，也不是「没有结果」）。 */
+  cancelled: boolean
 }
 
 export interface TimelineRequest {
@@ -178,6 +180,7 @@ function fail(command: string, code: string, message: string, isAvailable: boole
     stdout: '',
     stderr: '',
     data: null,
+    cancelled: false,
   }
 }
 
@@ -207,6 +210,7 @@ export function invoke<T>(command: string, request: unknown): Promise<BridgeResu
         stdout: typeof payload.stdout === 'string' ? payload.stdout : '',
         stderr: typeof payload.stderr === 'string' ? payload.stderr : '',
         data: (payload.data === undefined ? null : payload.data) as T | null,
+        cancelled: payload.cancelled === true,
       }
     })
     .catch((err: unknown) => {
@@ -370,6 +374,28 @@ export interface ProgressPayload {
   seq?: number
   line?: string
   exitCode?: number
+  cancelled?: boolean
+}
+
+export type CancelStatus = 'cancelled' | 'already_finished' | 'not_running'
+
+/**
+ * 请求终止当前正在跑的 timeline 子进程（不设自动超时，只有用户点击才终止）。
+ * 竞态：进程已结束但界面尚未收到结果时点取消，壳返回 already_finished，不报错、不标取消。
+ */
+export function cancelTimeline(): Promise<CancelStatus> {
+  const core = tauriCore()
+  if (!core) return Promise.resolve('not_running')
+  return core
+    .invoke('cancel_timeline')
+    .then((raw) => {
+      const status = (raw && typeof raw === 'object' ? (raw as { status?: unknown }).status : null)
+      if (status === 'cancelled' || status === 'already_finished' || status === 'not_running') {
+        return status
+      }
+      return 'not_running'
+    })
+    .catch(() => 'not_running')
 }
 
 export function onTimelineProgress(callback: (payload: ProgressPayload) => void): () => void {
