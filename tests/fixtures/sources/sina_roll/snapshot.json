@@ -1,1 +1,72 @@
-[]
+[
+  {
+    "action_hint": null,
+    "date": "2026-12-28T10:33:22Z",
+    "excerpt": "AI 交易前景高度不确定、利率上行以及企业利润增速放缓，将对本已根基不稳的美股在 2027 年的表现构成挑战。 这场始于四年多前的美股牛市...",
+    "excerpt_kind": null,
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://finance.sina.com.cn/stock/usstock/c/2026-12-28/doc-inkfsswf0262247.shtml",
+    "object": null,
+    "source_id": "sina_roll",
+    "source_name": "新浪财经",
+    "subject_hint": null,
+    "title": "2027年开局，美股牛市承压",
+    "url_kind": "publisher"
+  },
+  {
+    "action_hint": null,
+    "date": "2026-12-28T10:30:57Z",
+    "excerpt": "周一美国对古巴发动打击后，油价短暂冲高，随后趋于稳定。与此同时，中东石油设施遭遇新一轮袭击，投资者正在权衡美伊外交取得突破的可能性。",
+    "excerpt_kind": null,
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://finance.sina.com.cn/stock/usstock/c/2026-12-28/doc-inkfsswc5205370.shtml",
+    "object": null,
+    "source_id": "sina_roll",
+    "source_name": "新浪财经",
+    "subject_hint": null,
+    "title": "原油期货在美国打击古巴引发冲高后企稳",
+    "url_kind": "publisher"
+  },
+  {
+    "action_hint": null,
+    "date": "2026-12-28T10:29:41Z",
+    "excerpt": "美国空袭一座官员称正在生产攻击无人机的古巴海军船厂，标志着特朗普政府削弱该国的行动出现重大升级。 美国总统唐纳德·特朗普在社群媒体发文称...",
+    "excerpt_kind": null,
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://finance.sina.com.cn/stock/usstock/c/2026-12-28/doc-inkfssvz4623887.shtml",
+    "object": null,
+    "source_id": "sina_roll",
+    "source_name": "新浪财经",
+    "subject_hint": null,
+    "title": "美国对古巴发动“精确打击” 局势急剧升级",
+    "url_kind": "publisher"
+  },
+  {
+    "action_hint": null,
+    "date": "2026-12-28T10:28:56Z",
+    "excerpt": "截至 12 月 23 日的一周，美股股票基金需求强劲。投资者受稳健盈利基本面提振，参与股市反弹，暂时搁置了对 AI 交易以及美联储进一步加息前景的担忧。",
+    "excerpt_kind": null,
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://finance.sina.com.cn/stock/usstock/c/2026-12-28/doc-inkfsswf0258961.shtml",
+    "object": null,
+    "source_id": "sina_roll",
+    "source_name": "新浪财经",
+    "subject_hint": null,
+    "title": "美股股票基金录得五周来最大单周资金流入",
+    "url_kind": "publisher"
+  },
+  {
+    "action_hint": null,
+    "date": "2026-12-28T10:28:41Z",
+    "excerpt": "来源：中国基金报 【导读】涉嫌挪用资金，*ST高科两名实际控制人被刑事拘留 中国基金报记者 晨曦 又有A股公司实控人，被刑拘！ 12月28日盘后，*ST高科公告称...",
+    "excerpt_kind": null,
+    "fetched_at_utc": "REPLAY_FIXED_UTC",
+    "link": "https://finance.sina.com.cn/stock/s/2026-12-28/doc-inkfsswh6111004.shtml",
+    "object": null,
+    "source_id": "sina_roll",
+    "source_name": "新浪财经",
+    "subject_hint": null,
+    "title": "600730，两名实控人被刑拘",
+    "url_kind": "publisher"
+  }
+]

@@ -58,5 +58,11 @@
       "body_file": "response.txt"
     }
   ],
-  "item_count": 5
+  "item_count": 5,
+  "health": {
+    "known_broken": true,
+    "reason": "endpoint api-one.wallstcn.com 于 2026-12-28 实测 NXDOMAIN（requests ConnectionError: NameResolutionError），该源自 2026-11-28 起不可达；本 fixture 为 Wayback 归档响应，仅锁解析行为，不代表源存活",
+    "evidence_date": "2026-12-28",
+    "reopen_condition": "更换新域名/新接口并真实抓取到数据后，stage 改回 testing，删除 known_broken 并改为 min_items 声明"
+  }
 }

@@ -9,7 +9,7 @@
   },
   "response": {
     "format": "json",
-    "items_path": "result.pdps"
+    "items_path": "result.data"
   },
   "time": {
     "field": "date",

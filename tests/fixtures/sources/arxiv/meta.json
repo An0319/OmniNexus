@@ -32,5 +32,8 @@
       "body_file": "response.txt"
     }
   ],
-  "item_count": 5
+  "item_count": 5,
+  "health": {
+    "min_items": 5
+  }
 }
