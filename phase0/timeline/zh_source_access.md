@@ -1,6 +1,6 @@
 # 中文源取件路径调查
 
-> 创建日：2026-11-08 ｜ 依据代际：壳前置能力（phase0/timeline） ｜ 最后实质修订：2026-11-28
+> 创建日：2026-11-08 ｜ 依据代际：壳前置能力（phase0/timeline） ｜ 最后实质修订：2026-12-28
 > 范围：只回答「每一类中文源到底怎么取得到」——入口、形态、是否要登录/签名、有无反爬、实测结果、卡在哪一步。**不写「预期可用」**，没测过的写没测过。
 > 证据等级：下表全部为 **A 级实跑**（本机直连，HTTP 状态码 + 响应字节 + 字段名均来自当次响应）。时刻：2026-11-08 21:55–22:05 CST（新浪接口回传 `timestamp: Sun Nov 08 21:55:25 +0800 2026` 可作锚）。换网络、换时间可能不同，下表只对当次有效。
 
@@ -33,8 +33,8 @@
 |---|---|---|---|---|---|---|---|
 | 巨潮资讯 | 上市公司公告 | `POST http://www.cninfo.com.cn/new/hisAnnouncement/query` | JSON | 否 | 需 `Referer`＋`Origin`＋`X-Requested-With` | **200**，21,422B，0.9s，`totalAnnouncement=2199`，`announcements[]` 含 `secName` / `announcementTitle` / `announcementTime` / `adjunctUrl`（PDF 相对路径） | 无（PDF 正文未打开） |
 | 东方财富快讯 | 财经快讯 | `https://newsapi.eastmoney.com/kuaixun/v1/getlist_102_ajaxResult_50_1_.html` | **JSONP**（`var ajaxResult=` 前缀） | 否 | 无 | **200**，65,103B，6.2–8.6s，`LivesList` 50 条，字段 `title` / `digest` / `showtime` / `url_unique` | 需剥前缀；响应慢 |
-| 新浪财经滚动 | 财经快讯 | `https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2516&num=20` | JSON | 否 | 无 | **200**，42,364B，0.7s，`result.pdps[]`〔**2026-11-28 复验：空**——HTTP 200 但 `result.pdps` 为空数组，原因不明；原记录保留〕 | 无 |
-| 华尔街见闻·快讯 | 财经快讯 | `https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit=20` | JSON | 否 | 无 | **连跑 3 次全 200**，各 20 条，1.0/1.5/1.8s，字段 `title` / `content_text` / `display_time`（epoch 秒）〔**2026-11-28 复验：不通**——`ConnectionError … NameResolutionError … Failed to resolve 'api-one.wallstcn.com' ([Errno 11001] getaddrinfo …)`；原记录保留〕 | **无**；上一轮两次超时属瞬时故障，不是接口不可用。**2026-11-28 起该判断不成立：DNS 已解析不到** |
+| 新浪财经滚动 | 财经快讯 | `https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2516&num=20` | JSON | 否 | 无 | **200**，42,364B，0.7s，`result.pdps[]`〔**2026-11-28 复验：空**——HTTP 200 但 `result.pdps` 为空数组，原因不明；原记录保留〕〔**2026-12-28 更新：字段漂移已修复**——条目改由 `result.data` 返回，`phase0/timeline/sources/sina_roll.json` 的 `response.items_path` 由 `result.pdps` 改为 `result.data`（提交 `436fa87`），恢复抓 5 条（`tests/fixtures/sources/sina_roll/snapshot.json` 5 条）；原「原因不明」记录保留不改〕 | 无 |
+| 华尔街见闻·快讯 | 财经快讯 | `https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit=20` | JSON | 否 | 无 | **连跑 3 次全 200**，各 20 条，1.0/1.5/1.8s，字段 `title` / `content_text` / `display_time`（epoch 秒）〔**2026-11-28 复验：不通**——`ConnectionError … NameResolutionError … Failed to resolve 'api-one.wallstcn.com' ([Errno 11001] getaddrinfo …)`；原记录保留〕〔**2026-12-28 实测：仍不可达**——`api-one.wallstcn.com` DNS 解析失败（NXDOMAIN，三次尝试同一错误），自 2026-11-28 起不可达；`工具箱/registry.json` 标为 `retired`，已从 `rulesets/zh.json` 的 `default_sources.topic/entity` 移除〕 | **无**；上一轮两次超时属瞬时故障，不是接口不可用。**2026-11-28 起该判断不成立：DNS 已解析不到；2026-12-28 复核仍为 NXDOMAIN** |
 | 华尔街见闻·文章 | 财经深度 | `https://api-one.wallstcn.com/apiv1/content/articles?channel=global-channel&limit=20` | JSON | 否 | 无 | **200**，26,641B，0.4s，`data.items[]` | 无 |
 | 36 氪·快讯 | 财经快讯 | `POST https://gateway.36kr.com/api/mis/nav/newsflash/flow`，body 见 §2 | JSON | 否 | 无 | **200**，15,673B，0.5–1.7s，`data.itemList` 20 条，`hasNextPage=1`；字段 `templateMaterial.widgetTitle` / `publishTime`（epoch 毫秒）/ `widgetContent` | `/feed` 与 `/newsflashes` 返回**同一份 25,361B SPA 空壳**，里面没有条目；该接口无文档，**随前端改版可能失效** |
 | 36 氪·文章流 | 财经深度 | `POST https://gateway.36kr.com/api/mis/nav/ifm/subNav/flow` | JSON | 否 | 无 | **200**，15,357B，1.0s，`data.itemList` 20 条 | 同上：只能走接口 |
@@ -62,6 +62,8 @@
 | 2026-11-28 | 36氪·快讯 | 通，20 条，5.42s | `POST gateway.36kr.com` 200 |
 | 2026-11-28 | 东方财富研报 | 通，20 条，2.52s | JSONP `datatable(...)` 200 |
 | 2026-11-28 | Google News RSS | 通，102 条，1.62s | `q=A股`，`hl=zh-CN&gl=CN&ceid=CN:zh-Hans` |
+| 2026-12-28 | 新浪财经滚动 | **通，5 条** | 字段漂移修复：`response.items_path` 改为 `result.data`（提交 `436fa87`；`tests/fixtures/sources/sina_roll/snapshot.json` 5 条） |
+| 2026-12-28 | 华尔街见闻·快讯 | **不通** | DNS 解析失败（NXDOMAIN，三次尝试同一错误）；自 2026-11-28 起不可达，`工具箱/registry.json` 标为 `retired` |
 
 失效的两家：**新浪财经滚动（空）**、**华尔街见闻·快讯（DNS 不通）**。其余 5 个当次通。
 复验日期即上表日期；超过 7 天未再复验，按 §0.6 视为失效——包括这次「通」的 5 个。
@@ -90,7 +92,7 @@ curl -s -o NUL -w "%{http_code} %{size_download} %{time_total}\n" -A "Mozilla/5.
 
 ## 4. 对第三段的意义（先说结论，不写「预期」）
 
-1. **可进样本的源（2026-11-08 验证；2026-11-28 复验见 §1.1）**：巨潮（公告，B 类）；东财快讯、36 氪 gateway（快讯，A 类，2026-11-28 仍通）；~~新浪滚动~~（**2026-11-28：空**）、~~华尔街见闻~~（**2026-11-28：DNS 不通**）；东财研报（可替代 C 类深度稿的「研报体」）；Google News（D 类聚合）。原记录保留，只加失效标注。
+1. **可进样本的源（2026-11-08 验证；2026-11-28 复验见 §1.1；2026-12-28 复核见 §1.1）**：巨潮（公告，B 类）；东财快讯、36 氪 gateway（快讯，A 类，2026-11-28 仍通）；~~新浪滚动~~（**2026-11-28：空**；**2026-12-28：字段漂移已修复，`response.items_path` 改为 `result.data`，恢复 5 条**）、~~华尔街见闻~~（**2026-11-28：DNS 不通**；**2026-12-28：仍为 NXDOMAIN，标为 retired，已移出默认源**）；东财研报（可替代 C 类深度稿的「研报体」）；Google News（D 类聚合）。原记录保留，只加失效标注与新事实。
 2. **不可用、且原因各不相同**：财联社（签名）、澎湃（403）、证券时报（TLS 超时）、财新（无 RSS）、第一财经（无可用列表口）。**不能合并成一句「这几个站挂了」**——五种卡点对应五种不同的代价与翻案条件。
 3. **对既有判断的两处更正**：
    - 「华尔街见闻超时」是**瞬时故障**，接口现在稳定可用，应把它列入可用源，但要带重试（1 次超时不算该源失效）。

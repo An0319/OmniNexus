@@ -4,8 +4,8 @@
   "version": "rules_v2-zh.8",
   "extract_method": "rules_v2-zh",
   "default_sources": {
-    "topic": ["eastmoney_news", "sina_roll", "wallstreetcn", "kr36", "google_news", "cninfo"],
-    "entity": ["eastmoney_news", "wallstreetcn", "google_news", "cninfo"]
+    "topic": ["eastmoney_news", "sina_roll", "kr36", "google_news", "cninfo"],
+    "entity": ["eastmoney_news", "google_news", "cninfo"]
   },
   "source_params": {
     "google_news": {

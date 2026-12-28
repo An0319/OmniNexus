@@ -229,3 +229,17 @@
 
 **本次登记范围声明**：只追加本段；未改 `event_definition_zh.md`、未改 `rulesets/*.json`、未改 `timeline.py`、未改 `chains/*.yaml`、`chains/project_budget.json`、`*.record.runs.jsonl`、workflows、`desktop/`；未触发任何重算或重判；已冻结批次结论不受影响。
 
+## 2026-12-28 规则集默认源移除不可达死源 `wallstreetcn`（`rulesets/zh.json` 指纹补记）
+
+> 性质：只增不改——上方各段原文（含旧指纹）保留不动；本节追加在文末。口径：git blob 字节（LF）的 SHA-256，与「2026-12-27 指纹口径统一」段同一口径。
+
+| 冻结对象 | 旧值（git blob LF 口径） | 新值（git blob LF 口径） |
+|---|---|---|
+| `phase0/timeline/rulesets/zh.json` | `207728D4CBC4835C5002DEC20AB5A34E90847086D1EED6C51ECD2C927BFE36D0` | `3BDFA4B58AAFC4D03B956EA8DF73B4C9802F66208A090FEF7E9C6BFD213875F7` |
+
+- **变更原因**：`wallstreetcn`（域名 `api-one.wallstcn.com`）自 2026-11-28 起不可达，2026-12-28 实测 DNS 解析失败（NXDOMAIN，三次尝试同一错误），已按规矩在 `工具箱/registry.json` 标为 `retired`。本次仅从 `phase0/timeline/rulesets/zh.json` 的 `default_sources.topic` 与 `default_sources.entity` 移除 `wallstreetcn`，其它字段（`dedupe.merge_sources`、门槛、词表、版本号 `rules_v2-zh.8`）一律未动；不改任何判定线。
+- **判定差异（A 级实跑）**：用改前（`HEAD:phase0/timeline/rulesets/zh.json`）与改后（工作区）两份规则集，按 `eval_external_sample.to_raw` + `timeline.build_event`、窗口 `2020-01-01`~`2026-12-31`，对既有 7 个中文语料共 668 条逐条复算并比较 `emitted` / `reason` / `action` / `subject` / `value_kind` 五项：**差异 0 条**（`changed=0, unchanged=668`，`emitted` 改前 141 / 改后 141）。分语料：`zh_samples` 80 条变 0、`zh_fresh_20261128` 128 条变 0、`zh_fresh_20261129` 92 条变 0、`zh_fresh_20261130` 10 条变 0、`zh_fresh_20261130_rolling` 136 条变 0、`zh_fresh_20261201` 127 条变 0、`zh_fresh_20261213` 95 条变 0。改动前后顶层仅 `default_sources` 一项不同。
+- **旧指纹作废原因**：旧值 `207728d4…` 对应移除 `wallstreetcn` 之前的文件字节；默认源列表移除后 `rulesets/zh.json` 字节已变，旧值不能再用于核验现行规则集（旧值只作历史登记保留，不回改）。
+- **尝试次数**：0 次。依据 AGENTS.md R6（计入尝试额度的是 `chains/*.yaml` 的 `judgement`、`chains/project_budget.json`、`*.record.runs.jsonl` 账本；本次均未动）与 `docs/判据修订登记.md` §1（改 `rulesets/*.json` 触发登记与差异表；只登记与复算、不调用 `run_chain` 时为 0 次）。本次不改判定口径，668 条判定差异 0，不消耗尝试额度。
+- **登记**：`data/ruleset_regression_diff.json` 追加 `REV-2026-12-28-zh-default-sources-drop-wallstreetcn`；`python tests/run_ruleset_regression.py --verify-registry` 退出码 0。
+
