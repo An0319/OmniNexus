@@ -24,7 +24,7 @@
   "lag": {
     "source": "em_sector",
     "sector": "半导体",
-    "latest": "2026-12-29",
+    "latest": "2026-12-30",
     "weekly_points": 9,
     "has_amount": false,
     "path": "路径3 指数代理",
@@ -43,5 +43,5 @@
       "amount": {}
     }
   },
-  "run_utc": "2026-12-30T07:03:47Z"
+  "run_utc": "2026-12-30T19:47:15Z"
 }
