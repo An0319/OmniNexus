@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { GlassCard, ResultBanner, SectionLabel } from '../components/ds'
 import { strings } from '../i18n'
 import {
@@ -67,6 +67,15 @@ interface HomeModel {
   submit: () => void
   startRun: (mode: QueryMode) => void
   cancel: () => void
+}
+
+/* 固定高度块内的提示可能落在块体滚动区下方：提示出现时自动滚到最近可见处。 */
+function useRevealOnChange(key: string | null) {
+  const ref = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (key) ref.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [key])
+  return ref
 }
 
 function useHomeModel(timeZone: string): HomeModel {
@@ -365,6 +374,7 @@ export default function Home({
 
 /* ── 块 1：输入与发起 ───────────────────────────────────────── */
 function AskPanel({ model }: { model: HomeModel }) {
+  const cancelAlertRef = useRevealOnChange(model.running ? model.cancelError : null)
   return (
     <>
       <label className="mnx-ask-label" htmlFor="mnx-ask">
@@ -451,7 +461,12 @@ function AskPanel({ model }: { model: HomeModel }) {
       )}
 
       {model.running && model.cancelError && (
-        <div className="mnx-field-help" role="alert" style={{ color: 'var(--neg, #f87171)' }}>
+        <div
+          ref={cancelAlertRef}
+          className="mnx-field-help"
+          role="alert"
+          style={{ color: 'var(--neg, #f87171)' }}
+        >
           {strings.home.cancelFailed(model.cancelError)}
         </div>
       )}
@@ -461,6 +476,7 @@ function AskPanel({ model }: { model: HomeModel }) {
 
 /* ── 块 2：抓取设置 ─────────────────────────────────────────── */
 function CrawlSettingsPanel({ model }: { model: HomeModel }) {
+  const sourceErrorRef = useRevealOnChange(model.sourceError)
   const langs = Array.from(new Set(model.allSources.map((item) => item.lang)))
   const selectedLangs = new Set(
     model.sources
@@ -545,7 +561,7 @@ function CrawlSettingsPanel({ model }: { model: HomeModel }) {
             </div>
           ))}
         {model.sourceError && (
-          <div className="mnx-field-help" role="alert" style={{ color: 'var(--neg, #f87171)' }}>
+          <div ref={sourceErrorRef} className="mnx-field-help" role="alert" style={{ color: 'var(--neg, #f87171)' }}>
             {model.sourceError}
           </div>
         )}
