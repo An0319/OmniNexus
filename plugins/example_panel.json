@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "panel",
+  "id": "example_panel",
+  "name": "示例插件面板",
+  "description": "C3-4 面板插件演练：只新增本声明，App.tsx 不改，界面出现可加的新块。",
+  "surface": "home",
+  "min_w": 3,
+  "min_h": 2,
+  "default_w": 6,
+  "default_h": 2,
+  "content": {
+    "type": "list",
+    "title": "面板插件",
+    "items": [
+      {"label": "声明来源", "value": "plugins/example_panel.json"},
+      {"label": "接入方式", "value": "新增声明即可被通用加载器发现"}
+    ]
+  }
+}

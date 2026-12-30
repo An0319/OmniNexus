@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "kind": "judge",
+  "id": "bad_judge",
+  "name": "反例：判据声明带 lang 且 reads 指向不存在项",
+  "lang": "zh",
+  "ruleset": "phase0/timeline/rulesets/zh.json",
+  "entry": "phase0/timeline/timeline.py:build_event",
+  "decisions": [
+    {"id": "broken_read", "reads": ["no_such_ruleset_item"]}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "ai_operator",
+  "id": "op_slow",
+  "name": "夹具：超时操作员",
+  "transport": "stdio_command",
+  "command": ["{python}", "tests/fixtures/operator_samples/script_slow.py"],
+  "permissions": {"read_only": true, "write": false, "network": false, "paths": ["data/align_check.csv"]},
+  "timeout_s": 0.2,
+  "input_contract": {"required": ["task_id", "op", "path", "read_only"]},
+  "output_contract": {"success_required": ["ok", "result"], "error_required": ["ok", "error_code", "message"]},
+  "failure_policy": {"timeout": "fail_closed", "nonzero_exit": "fail_closed", "invalid_json": "reject", "permission_violation": "reject"}
+}

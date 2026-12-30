@@ -10,6 +10,7 @@ import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { strings } from '../i18n'
 import { formatInZone } from '../lib/timezone'
 import { addBlock, collides, findSlot, moveBlock, removeBlock, setBlockPanel, toggleCollapsed, validateLayout } from './grid'
+import { withPluginPanels } from './pluginPanels'
 import type { StoreState } from './store'
 import type { LayoutBlock, LayoutDoc, LayoutIssue, PanelMap } from './types'
 
@@ -63,13 +64,15 @@ export default function LayoutCanvas({
   timeZone: string
   onChange: (next: LayoutDoc) => void
 }) {
+  /* 面板插件：plugins/*.json 的合法声明在此并入，新增面板只需加声明文件（C3-4）。 */
+  const mergedPanels = withPluginPanels(panels, layout.surface)
   const [editing, setEditing] = useState(false)
-  const [addPanel, setAddPanel] = useState(() => Object.keys(panels)[0] ?? '')
+  const [addPanel, setAddPanel] = useState(() => Object.keys(mergedPanels)[0] ?? '')
   const [drag, setDrag] = useState<DragState | null>(null)
   const gridRef = useRef<HTMLDivElement>(null)
 
-  const panelIds = Object.keys(panels)
-  const issues = validateLayout(layout, panels)
+  const panelIds = Object.keys(mergedPanels)
+  const issues = validateLayout(layout, mergedPanels)
   const columns = layout.grid.columns
 
   function beginDrag(event: ReactPointerEvent<HTMLButtonElement>, block: LayoutBlock) {
@@ -122,7 +125,7 @@ export default function LayoutCanvas({
 
   function addSelected() {
     if (!addPanel) return
-    onChange(addBlock(layout, panels, addPanel))
+    onChange(addBlock(layout, mergedPanels, addPanel))
   }
 
   const dragBlock = drag ? layout.blocks.find((item) => item.id === drag.id) : undefined
@@ -162,7 +165,7 @@ export default function LayoutCanvas({
           >
             {panelIds.map((id) => (
               <option key={id} value={id}>
-                {panels[id].label}
+                {mergedPanels[id].label}
               </option>
             ))}
           </select>
@@ -193,7 +196,7 @@ export default function LayoutCanvas({
         }}
       >
         {layout.blocks.map((block) => {
-          const spec = hasPanel(panels, block.panel) ? panels[block.panel] : null
+          const spec = hasPanel(mergedPanels, block.panel) ? mergedPanels[block.panel] : null
           const label = block.title ?? spec?.label ?? block.panel
           const isDragging = drag?.id === block.id
           return (
@@ -227,13 +230,13 @@ export default function LayoutCanvas({
                       <select
                         aria-label={strings.layout.swapLabel}
                         className="mnx-block-swap"
-                        value={hasPanel(panels, block.panel) ? block.panel : ''}
-                        onChange={(event) => onChange(setBlockPanel(layout, block.id, event.target.value, panels))}
+                        value={hasPanel(mergedPanels, block.panel) ? block.panel : ''}
+                        onChange={(event) => onChange(setBlockPanel(layout, block.id, event.target.value, mergedPanels))}
                       >
-                        {!hasPanel(panels, block.panel) && <option value="">{block.panel}</option>}
+                        {!hasPanel(mergedPanels, block.panel) && <option value="">{block.panel}</option>}
                         {panelIds.map((id) => (
                           <option key={id} value={id}>
-                            {panels[id].label}
+                            {mergedPanels[id].label}
                           </option>
                         ))}
                       </select>

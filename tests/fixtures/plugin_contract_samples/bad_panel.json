@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "panel",
+  "id": "bad_panel",
+  "name": "反例：面板携带判定线且尺寸非法",
+  "surface": "home",
+  "min_w": 0,
+  "min_h": 2,
+  "default_w": 6,
+  "default_h": 2,
+  "judgement": {"threshold": 0.75},
+  "content": {
+    "type": "list",
+    "items": [
+      {"label": "缺 value 的条目"}
+    ]
+  }
+}

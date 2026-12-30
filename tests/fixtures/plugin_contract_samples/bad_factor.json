@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "factor",
+  "id": "bad_factor",
+  "name": "反例：因子声明带 lang 且实现文件不存在",
+  "lang": "zh",
+  "implementation": "plugins/does_not_exist_factor.py",
+  "function": "compute",
+  "inputs": [
+    {"name": "values", "type": "number[]", "required": true}
+  ],
+  "params": [
+    {"name": "window", "type": "integer", "default": 3, "min": 1}
+  ],
+  "outputs": [
+    {"name": "out", "type": "not_a_type"}
+  ],
+  "examples": [
+    {
+      "id": "broken",
+      "input": {"inputs": {"values": [1, 2]}, "params": {"window": 2}},
+      "expect": {"out": 1}
+    }
+  ]
+}

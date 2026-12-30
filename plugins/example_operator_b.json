@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "ai_operator",
+  "id": "example_operator_b",
+  "name": "只读操作员 B（流式读取）",
+  "description": "与 A 同一只读任务、独立实现（分块流式计数）；只读、无网络。",
+  "transport": "stdio_command",
+  "command": ["{python}", "plugins/operators/operator_b.py"],
+  "permissions": {
+    "read_only": true,
+    "write": false,
+    "network": false,
+    "paths": ["data/align_check.csv"]
+  },
+  "timeout_s": 10,
+  "input_contract": {
+    "required": ["task_id", "op", "path", "read_only"]
+  },
+  "output_contract": {
+    "success_required": ["ok", "result"],
+    "error_required": ["ok", "error_code", "message"]
+  },
+  "failure_policy": {
+    "timeout": "fail_closed",
+    "nonzero_exit": "fail_closed",
+    "invalid_json": "reject",
+    "permission_violation": "reject"
+  }
+}

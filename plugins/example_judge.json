@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "judge",
+  "id": "example_judge",
+  "name": "示例判据插件（绑定中文规则集）",
+  "description": "判据全部留在规则集；本声明只绑定引擎入口，并逐条声明每条判定读取的规则集项。",
+  "ruleset": "phase0/timeline/rulesets/zh.json",
+  "entry": "phase0/timeline/timeline.py:build_event",
+  "decisions": [
+    {"id": "action_detect", "reads": ["actions", "action_patterns"]},
+    {"id": "filter_reject", "reads": ["filters[].key", "filters[].pattern", "reject_codes"]},
+    {"id": "thresholds", "reads": ["gates.excerpt_min", "gates.subject_min_len", "gates.subject_max_len"]},
+    {"id": "sample_verification", "reads": ["samples.positive", "samples.negative"]}
+  ]
+}

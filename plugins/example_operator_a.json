@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "ai_operator",
+  "id": "example_operator_a",
+  "name": "只读操作员 A（整文件读取）",
+  "description": "读白名单内文件并返回 bytes / lines / sha256；只读、无网络。",
+  "transport": "stdio_command",
+  "command": ["{python}", "plugins/operators/operator_a.py"],
+  "permissions": {
+    "read_only": true,
+    "write": false,
+    "network": false,
+    "paths": ["data/align_check.csv"]
+  },
+  "timeout_s": 10,
+  "input_contract": {
+    "required": ["task_id", "op", "path", "read_only"]
+  },
+  "output_contract": {
+    "success_required": ["ok", "result"],
+    "error_required": ["ok", "error_code", "message"]
+  },
+  "failure_policy": {
+    "timeout": "fail_closed",
+    "nonzero_exit": "fail_closed",
+    "invalid_json": "reject",
+    "permission_violation": "reject"
+  }
+}

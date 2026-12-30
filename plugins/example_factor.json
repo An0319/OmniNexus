@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "kind": "factor",
+  "id": "example_factor",
+  "name": "示例因子插件：滚动均值",
+  "description": "纯函数因子：对数值序列按窗口求滚动均值；无 I/O、无网络、无语言分支。",
+  "implementation": "plugins/example_factor.py",
+  "function": "compute",
+  "inputs": [
+    {"name": "values", "type": "number[]", "required": true}
+  ],
+  "params": [
+    {"name": "window", "type": "integer", "default": 3, "min": 1}
+  ],
+  "outputs": [
+    {"name": "values", "type": "number[]"},
+    {"name": "n", "type": "integer"}
+  ],
+  "examples": [
+    {
+      "id": "window_2",
+      "input": {"inputs": {"values": [1, 2, 3, 4]}, "params": {"window": 2}},
+      "expect": {"values": [1.5, 2.5, 3.5], "n": 3}
+    },
+    {
+      "id": "window_3",
+      "input": {"inputs": {"values": [2, 4, 6, 8, 10]}, "params": {"window": 3}},
+      "expect": {"values": [4.0, 6.0, 8.0], "n": 3}
+    }
+  ]
+}

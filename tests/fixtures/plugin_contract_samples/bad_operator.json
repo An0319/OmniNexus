@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "ai_operator",
+  "id": "bad_operator",
+  "name": "反例：操作员声明带写/网络权限与绝对路径命令",
+  "transport": "stdio_command",
+  "command": ["/usr/bin/python", "../escape.py"],
+  "permissions": {
+    "read_only": true,
+    "write": true,
+    "network": true,
+    "paths": ["../etc/passwd"]
+  },
+  "timeout_s": 0,
+  "input_contract": {"required": ["task_id", "op", "path", "read_only"]},
+  "output_contract": {
+    "success_required": ["ok", "result"],
+    "error_required": ["ok", "error_code", "message"]
+  },
+  "failure_policy": {
+    "timeout": "retry",
+    "nonzero_exit": "fail_closed",
+    "invalid_json": "reject",
+    "permission_violation": "retry"
+  }
+}

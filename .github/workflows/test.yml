@@ -68,6 +68,12 @@ jobs:
       - name: 源插件契约校验（C2）
         run: python tests/check_source_contract.py
 
+      - name: 清单外品类插件契约校验（C3）
+        run: python tests/check_plugin_contracts.py
+
+      - name: 判据/因子与 AI 操作员演练（C3/C6）
+        run: python -m unittest tests.test_c3_plugins tests.test_ai_operator
+
       - name: 数据源重放回归锁
         run: python tests/replay_sources.py
 
@@ -124,3 +130,26 @@ jobs:
       - name: 类型检查与构建
         working-directory: dashboard
         run: pnpm run build
+
+  desktop-ui-build:
+    name: 桌面界面构建
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: desktop/ui/package-lock.json
+
+      - name: 安装依赖
+        working-directory: desktop/ui
+        run: npm ci
+
+      - name: 类型检查与构建
+        working-directory: desktop/ui
+        run: |
+          npx tsc --noEmit
+          npm run build
