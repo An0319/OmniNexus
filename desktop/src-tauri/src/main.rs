@@ -58,11 +58,23 @@ enum CancelStatus {
     Cancelled,
     AlreadyFinished,
     NotRunning,
+    Failed,
 }
 
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, Clone, PartialEq, Eq)]
 struct CancelOutcome {
     status: CancelStatus,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    message: Option<String>,
+}
+
+impl CancelOutcome {
+    fn from_status(status: CancelStatus) -> Self {
+        Self {
+            status,
+            message: None,
+        }
+    }
 }
 
 struct RunningTimeline {
@@ -125,7 +137,14 @@ fn wait_for_child(child: &Arc<Mutex<Child>>) -> Result<ExitStatus, String> {
     }
 }
 
-fn cancel_current(state: &TimelineState) -> Result<CancelStatus, String> {
+fn cancel_current(state: &TimelineState) -> Result<CancelOutcome, String> {
+    cancel_with_kill(state, |child| child.kill())
+}
+
+fn cancel_with_kill<F>(state: &TimelineState, kill: F) -> Result<CancelOutcome, String>
+where
+    F: FnOnce(&mut Child) -> std::io::Result<()>,
+{
     let (child_arc, cancelled) = {
         let guard = state
             .inner
@@ -134,7 +153,7 @@ fn cancel_current(state: &TimelineState) -> Result<CancelStatus, String> {
             .map_err(|_| "进程状态锁异常".to_string())?;
         match guard.as_ref() {
             Some(run) => (Arc::clone(&run.child), Arc::clone(&run.cancelled)),
-            None => return Ok(CancelStatus::NotRunning),
+            None => return Ok(CancelOutcome::from_status(CancelStatus::NotRunning)),
         }
     };
     let mut child = child_arc
@@ -142,23 +161,26 @@ fn cancel_current(state: &TimelineState) -> Result<CancelStatus, String> {
         .map_err(|_| "子进程句柄锁异常".to_string())?;
     // 进程已自行结束（界面可能还没收到结果）：按「已结束」处理，不报错、不标取消。
     match child.try_wait() {
-        Ok(Some(_)) => return Ok(CancelStatus::AlreadyFinished),
+        Ok(Some(_)) => return Ok(CancelOutcome::from_status(CancelStatus::AlreadyFinished)),
         Ok(None) => {}
-        Err(_) => return Ok(CancelStatus::AlreadyFinished),
+        Err(_) => return Ok(CancelOutcome::from_status(CancelStatus::AlreadyFinished)),
     }
     cancelled.store(true, Ordering::SeqCst);
-    match child.kill() {
-        Ok(()) => Ok(CancelStatus::Cancelled),
+    match kill(&mut child) {
+        Ok(()) => Ok(CancelOutcome::from_status(CancelStatus::Cancelled)),
         Err(err) => {
             // kill 失败时再看一眼：若恰在这瞬间结束，撤掉取消标记，让结果按正常路径回传。
             match child.try_wait() {
                 Ok(Some(_)) => {
                     cancelled.store(false, Ordering::SeqCst);
-                    Ok(CancelStatus::AlreadyFinished)
+                    Ok(CancelOutcome::from_status(CancelStatus::AlreadyFinished))
                 }
                 _ => {
                     cancelled.store(false, Ordering::SeqCst);
-                    Err(format!("终止抓取进程失败：{err}"))
+                    Ok(CancelOutcome {
+                        status: CancelStatus::Failed,
+                        message: Some(format!("终止抓取进程失败：{err}")),
+                    })
                 }
             }
         }
@@ -1200,9 +1222,7 @@ async fn list_sources(app: AppHandle, request: SourcesRequest) -> Result<Outcome
 
 #[tauri::command]
 fn cancel_timeline(state: State<'_, TimelineState>) -> Result<CancelOutcome, String> {
-    Ok(CancelOutcome {
-        status: cancel_current(state.inner())?,
-    })
+    cancel_current(state.inner())
 }
 
 #[tauri::command]
@@ -1643,13 +1663,19 @@ mod tests {
         let python = python_binary(None, None).expect("本机至少要有一个可用的 Python 3");
         let (id, child, cancelled) = spawn_registered(&state, &python, "import time; time.sleep(30)");
         let started = std::time::Instant::now();
-        assert_eq!(cancel_current(&state).unwrap(), CancelStatus::Cancelled);
+        assert_eq!(
+            cancel_current(&state).unwrap().status,
+            CancelStatus::Cancelled
+        );
         let status = wait_for_child(&child).expect("等待被终止的子进程");
         assert!(started.elapsed() < Duration::from_secs(5), "取消后应尽快结束");
         assert!(!status.success(), "被终止的进程不应以成功退出");
         assert!(cancelled.load(Ordering::SeqCst), "取消标记应置位");
         clear_running(&state, id);
-        assert_eq!(cancel_current(&state).unwrap(), CancelStatus::NotRunning);
+        assert_eq!(
+            cancel_current(&state).unwrap().status,
+            CancelStatus::NotRunning
+        );
     }
 
     /// 竞态：进程已经结束但结果还没回传时点取消，按「已结束」返回，不标取消、不报错。
@@ -1659,7 +1685,10 @@ mod tests {
         let python = python_binary(None, None).expect("本机至少要有一个可用的 Python 3");
         let (id, child, cancelled) = spawn_registered(&state, &python, "pass");
         let _ = wait_for_child(&child).expect("短命令应正常结束");
-        assert_eq!(cancel_current(&state).unwrap(), CancelStatus::AlreadyFinished);
+        assert_eq!(
+            cancel_current(&state).unwrap().status,
+            CancelStatus::AlreadyFinished
+        );
         assert!(!cancelled.load(Ordering::SeqCst), "已结束的进程不能被标成用户取消");
         clear_running(&state, id);
     }
@@ -1668,7 +1697,35 @@ mod tests {
     #[test]
     fn cancel_without_running_is_not_running() {
         let state = TimelineState::default();
-        assert_eq!(cancel_current(&state).unwrap(), CancelStatus::NotRunning);
+        assert_eq!(
+            cancel_current(&state).unwrap().status,
+            CancelStatus::NotRunning
+        );
+    }
+
+    /// 杀进程失败：必须回传可观测的 failed 回执与原因，不能静默归成 not_running / already_finished。
+    #[test]
+    fn cancel_reports_kill_failure_instead_of_silently_succeeding() {
+        let state = TimelineState::default();
+        let python = python_binary(None, None).expect("本机至少要有一个可用的 Python 3");
+        let (id, child, cancelled) = spawn_registered(&state, &python, "import time; time.sleep(30)");
+        let outcome = cancel_with_kill(&state, |_| {
+            Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "模拟杀进程失败",
+            ))
+        })
+        .expect("杀失败要作为回执返回");
+        assert_eq!(outcome.status, CancelStatus::Failed);
+        let message = outcome.message.clone().unwrap_or_default();
+        assert!(message.contains("模拟杀进程失败"), "message={message}");
+        assert!(!cancelled.load(Ordering::SeqCst), "杀失败后不能留下取消标记");
+        let wire = serde_json::to_value(&outcome).expect("回执要能序列化给桥");
+        assert_eq!(wire["status"], "failed");
+        assert!(wire["message"].as_str().is_some_and(|text| !text.is_empty()));
+        let _ = child.lock().expect("子进程句柄锁").kill();
+        let _ = wait_for_child(&child);
+        clear_running(&state, id);
     }
 
     fn sample_sources() -> Vec<SourceInfo> {

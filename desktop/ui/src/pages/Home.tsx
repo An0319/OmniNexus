@@ -57,6 +57,7 @@ interface HomeModel {
   setMaxPerSource: (value: number) => void
   running: boolean
   cancelling: boolean
+  cancelError: string | null
   log: { seq?: number; line: string }[]
   run: RunState | null
   detected: QueryMode | null
@@ -81,6 +82,7 @@ function useHomeModel(timeZone: string): HomeModel {
   const [maxPerSource, setMaxPerSource] = useState(DEFAULTS.maxPerSource)
   const [running, setRunning] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+  const [cancelError, setCancelError] = useState<string | null>(null)
   const [log, setLog] = useState<{ seq?: number; line: string }[]>([])
   const [run, setRun] = useState<RunState | null>(null)
 
@@ -166,6 +168,7 @@ function useHomeModel(timeZone: string): HomeModel {
     setAskMode(false)
     setRunning(true)
     setCancelling(false)
+    setCancelError(null)
     setLog([])
     setRun(null)
 
@@ -197,9 +200,15 @@ function useHomeModel(timeZone: string): HomeModel {
   async function cancel() {
     if (!running || cancelling) return
     setCancelling(true)
-    const status = await cancelTimeline()
+    setCancelError(null)
+    const result = await cancelTimeline()
     // already_finished / not_running 是竞态或已结束：不报错，等原结果按正常路径回来。
-    if (status !== 'cancelled') setCancelling(false)
+    if (result.status === 'failed') {
+      setCancelling(false)
+      setCancelError(result.message ?? strings.bridge.cancelNoReason)
+      return
+    }
+    if (result.status !== 'cancelled') setCancelling(false)
   }
 
   function submit() {
@@ -232,6 +241,7 @@ function useHomeModel(timeZone: string): HomeModel {
     setMaxPerSource,
     running,
     cancelling,
+    cancelError,
     log,
     run,
     detected,
@@ -437,6 +447,12 @@ function AskPanel({ model }: { model: HomeModel }) {
           >
             {model.cancelling ? strings.home.stopping : strings.home.cancel}
           </button>
+        </div>
+      )}
+
+      {model.running && model.cancelError && (
+        <div className="mnx-field-help" role="alert" style={{ color: 'var(--neg, #f87171)' }}>
+          {strings.home.cancelFailed(model.cancelError)}
         </div>
       )}
     </>

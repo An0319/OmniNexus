@@ -389,25 +389,47 @@ export interface ProgressPayload {
   cancelled?: boolean
 }
 
-export type CancelStatus = 'cancelled' | 'already_finished' | 'not_running'
+export type CancelStatus = 'cancelled' | 'already_finished' | 'not_running' | 'failed'
+
+export interface CancelResult {
+  status: CancelStatus
+  /** status 为 failed 时给出可读原因；其余态为 null。 */
+  message: string | null
+}
 
 /**
  * 请求终止当前正在跑的 timeline 子进程（不设自动超时，只有用户点击才终止）。
  * 竞态：进程已结束但界面尚未收到结果时点取消，壳返回 already_finished，不报错、不标取消。
+ * 终止失败（壳报错或回执异常）返回 failed + 原因，不归成 not_running。
  */
-export function cancelTimeline(): Promise<CancelStatus> {
+export function cancelTimeline(): Promise<CancelResult> {
   const core = tauriCore()
-  if (!core) return Promise.resolve('not_running')
-  return core
-    .invoke('cancel_timeline')
-    .then((raw) => {
-      const status = (raw && typeof raw === 'object' ? (raw as { status?: unknown }).status : null)
-      if (status === 'cancelled' || status === 'already_finished' || status === 'not_running') {
-        return status
+  if (!core) return Promise.resolve({ status: 'failed', message: strings.bridge.notAvailable })
+  return core.invoke('cancel_timeline').then(
+    (raw): CancelResult => {
+      const payload = (raw && typeof raw === 'object' ? raw : {}) as { status?: unknown; message?: unknown }
+      const message =
+        typeof payload.message === 'string' && payload.message.trim() ? payload.message : null
+      if (
+        payload.status === 'cancelled' ||
+        payload.status === 'already_finished' ||
+        payload.status === 'not_running'
+      ) {
+        return { status: payload.status, message: null }
       }
-      return 'not_running'
-    })
-    .catch(() => 'not_running')
+      if (payload.status === 'failed') {
+        return { status: 'failed', message: message ?? strings.bridge.cancelNoReason }
+      }
+      return { status: 'failed', message: strings.bridge.cancelBadResponse }
+    },
+    (err: unknown): CancelResult => {
+      const message = err instanceof Error ? err.message : String(err)
+      return {
+        status: 'failed',
+        message: message.trim() ? message : strings.bridge.cancelNoReason,
+      }
+    },
+  )
 }
 
 export function onTimelineProgress(callback: (payload: ProgressPayload) => void): () => void {

@@ -131,6 +131,8 @@ export const strings = {
     starting: '正在找…',
     cancel: '取消',
     stopping: '正在停止…',
+    cancelFailed: (reason: string) =>
+      `取消没成功：${reason}。抓取仍在运行，可以再点一次「取消」。`,
     confirmAsk: '需要确认一下：这是话题，还是某家公司？',
     willQuery: (mode: string) => `会按「${mode}」去查 · 按回车也可以`,
     enterHint: '填好之后按回车',
@@ -365,6 +367,8 @@ export const strings = {
     startAfterEnd: '开始日期不能晚于结束日期',
     maxPerSource: '每个源的上限必须是 1–200 的整数',
     needSource: '至少选择一个消息源',
+    cancelNoReason: '桌面壳没有返回失败原因',
+    cancelBadResponse: '桌面壳返回的取消回执格式不对',
   },
   mode: {
     topic: '话题',
