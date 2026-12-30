@@ -1,5 +1,5 @@
 /*
- * 进程桥 · 前端契约 mnx-shell-bridge/v1
+ * 进程桥 · 前端契约 omninexus-bridge/v1
  *
  * Rust 侧只搬运：spawn Python、回传 exitCode/stdout/stderr/data。
  * 前端在这里做参数校验，失败一律返回结构化的 ok:false，不伪造任何结果。
@@ -136,7 +136,7 @@ export interface VerifyPayload {
 }
 
 /* ── 环境常量（与 CLI 默认值保持一致） ── */
-export const CONTRACT_VERSION = 'mnx-shell-bridge/v1'
+export const CONTRACT_VERSION = 'omninexus-bridge/v1'
 
 /* `pythonPath` 不再有前端默认值：传 null 表示交给壳自动发现解释器
    （壳的顺序是 调用方传入 → 环境变量 MNX_PYTHON → PATH → 常见安装目录）。 */

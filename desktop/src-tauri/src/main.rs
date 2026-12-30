@@ -1,6 +1,6 @@
 //! 桌面壳 F · 进程桥（骨架；本机尚未安装 Rust，未经编译验证）。
 //!
-//! 契约来源：`desktop/ui/src/lib/bridge.ts`（`mnx-shell-bridge/v1`）。
+//! 契约来源：`desktop/ui/src/lib/bridge.ts`（`omninexus-bridge/v1`）。
 //!
 //! 三条硬约束：
 //! 1. 桥只搬运。`exitCode` / `stdout` / `stderr` / 产物路径原样回传，不做「友好化」；
@@ -1383,6 +1383,14 @@ mod tests {
             .map(|c| c.path)
             .find(|p| p.is_file())
             .expect("随包嵌入式 Python 不存在：先在仓库根跑 python desktop/tools/prepare_runtime.py")
+    }
+
+    /// 安装标识为正式名，AppData 布局与工作区目录落在该标识下（防回到带旧名的路径）。
+    #[test]
+    fn desktop_identifier_is_formal_name() {
+        let conf = include_str!("../tauri.conf.json");
+        let parsed: serde_json::Value = serde_json::from_str(conf).expect("tauri.conf.json 可解析");
+        assert_eq!(parsed["identifier"].as_str(), Some("com.omninexus.desktop"));
     }
 
     #[test]

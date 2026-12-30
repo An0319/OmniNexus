@@ -3,7 +3,7 @@
   "productName": "OmniNexus",
   "mainBinaryName": "OmniNexus",
   "version": "0.1.0",
-  "identifier": "com.omninexus.mnx-shell",
+  "identifier": "com.omninexus.desktop",
   "build": {
     "frontendDist": "../ui/dist"
   },

@@ -23,7 +23,7 @@
 两个现实约束，先写清楚：
 
 - **Python 解释器自动发现**：壳不写死任何绝对路径。顺序是「调用时传入 `pythonPath` → 环境变量 `MNX_PYTHON` → 随包 `python\python.exe`（Tauri 资源目录或可执行文件同级的 `python/`；源码开发时查 `desktop/src-tauri/resources/python/`）→ `PATH` 里的 `python.exe` → 常见安装目录（`%LOCALAPPDATA%\Programs\Python\Python3*`、`Program Files`、`Program Files (x86)`、系统盘根目录、Conda、`py` 启动器）」。每个候选都真起一次 `python -c` 探测，只认 Python 3；随包运行时已带 `requests` 与 `pandas`，系统兜底解释器是否装好依赖不在探测内（缺依赖时脚本原样报错回传）。全找不到时报错会逐条列出检查过的位置，并给出手动指路与「重装安装包」选项。
-- **引擎根与工作区**：源码仓库模式（读 `MNX_REPO_ROOT`，否则从当前目录向上找 `phase0/timeline/timeline.py`）引擎与工作区同根；安装模式下引擎根是只读资源目录 `<安装目录>\engine\`，相对 `outDir` / `ledger` 路径解析到可写的应用数据目录 `%APPDATA%\com.omninexus.mnx-shell\workspace\`（安装目录在 Program Files 下不可写，产物与账本不能写那里）。
+- **引擎根与工作区**：源码仓库模式（读 `MNX_REPO_ROOT`，否则从当前目录向上找 `phase0/timeline/timeline.py`）引擎与工作区同根；安装模式下引擎根是只读资源目录 `<安装目录>\engine\`，相对 `outDir` / `ledger` 路径解析到可写的应用数据目录 `%APPDATA%\com.omninexus.desktop\workspace\`（安装目录在 Program Files 下不可写，产物与账本不能写那里）。
 
 ## 现在能做什么
 
@@ -95,7 +95,7 @@ Node 版本满足 Vite 8 的要求（`^20.19.0 || >=22.12.0`）。
 ### 启动时会发生什么
 
 - 窗口打开后，界面挂载时会发一次**只读**的 `registry_list`，取「我的判断」里的记录列表：`desktop/ui/src/App.tsx` 的 `load()` → `desktop/ui/src/lib/bridge.ts` 的 `registryList` → `desktop/src-tauri/src/main.rs` 的 `registry_list`。
-- 启动阶段不跑抓取、不跑判定，也不写账本。这条只读请求先过 `main.rs` 的 `runtime_roots()`（源码模式取仓库根；安装模式取资源目录 `engine\` 与 `%APPDATA%\com.omninexus.mnx-shell\workspace\`）与 `python_binary()`：`pythonPath`、`MNX_PYTHON` 都不可用时先找随包解释器，再退到系统发现；随包解释器缺失且系统也没有才报「找不到可用的 Python 3 解释器」并列出检查过的位置。
+- 启动阶段不跑抓取、不跑判定，也不写账本。这条只读请求先过 `main.rs` 的 `runtime_roots()`（源码模式取仓库根；安装模式取资源目录 `engine\` 与 `%APPDATA%\com.omninexus.desktop\workspace\`）与 `python_binary()`：`pythonPath`、`MNX_PYTHON` 都不可用时先找随包解释器，再退到系统发现；随包解释器缺失且系统也没有才报「找不到可用的 Python 3 解释器」并列出检查过的位置。
 - 解释器发现实现在 `main.rs`：`probe_python()` 真起一次 `-c` 探测，`bundled_python_candidates()` 出随包候选，`path_candidates()` 与 `install_dir_candidates()` 出系统候选，`python_missing_message()` 拼报错文案，`python_binary()` 按序定夺。`desktop/ui/src/lib/bridge.ts` 已无默认路径：`pythonPath` 传 `null` 表示交给壳。
 - 写死的解释器绝对路径在壳里已零处（D3-2 完成）。仓库内仍有一处解释器绝对路径是**历史记录**——`phase0/timeline/zh_fresh_20261130_rolling/manifest.json` 的 `sampling_command_actual`，记的是当时跑过的命令，壳不读它、改它也不改变壳的行为，**不归 D3-2**。
 
@@ -113,45 +113,50 @@ Node 版本满足 Vite 8 的要求（`^20.19.0 || >=22.12.0`）。
 | 命令 | 工作目录 | 结果 |
 |---|---|---|
 | `python desktop/tools/prepare_runtime.py` | 仓库根 | 退出码 0；下载/校验官方 zip 并装依赖；末尾打印裁剪后的空 PATH 探测结果：`python=3.12.10`、`requests=2.34.2`、`pandas=2.3.3`、`numpy=2.3.5`，并写 `resources/runtime-manifest.json` |
-| `cargo test -- --nocapture --test-threads=1` | `desktop/src-tauri` | 退出码 0；18 条测试全绿（含 1 条 Windows 专用），耗时约 14.6s |
-| `npm run build` | `desktop/ui` | 退出码 0；`✓ 30 modules transformed`、`✓ built in 615ms` |
+| `cargo test -- --test-threads=1` | `desktop/src-tauri` | 退出码 0；19 条测试全绿（含 1 条 Windows 专用），耗时约 8.07s |
+| `npm run build` | `desktop/ui` | 退出码 0；`✓ 30 modules transformed`、`✓ built in 557ms` |
 
-18 条测试里与解释器/安装态相关的有：`probe_rejects_missing_file`、`missing_message_lists_places_and_manual_step`、`falls_back_when_explicit_path_is_missing`、`env_override_is_used`、`install_dir_scan_finds_a_working_python`、`bundled_python_is_preferred_before_system_python`（显式路径不存在时也先落到随包解释器）、`bundled_runtime_used_when_path_and_system_python_hidden`（**等价隐藏系统 Python**：PATH 置空，`LOCALAPPDATA`/`USERPROFILE`/`ProgramFiles`/`ProgramFiles(x86)`/`SystemDrive` 全指向空临时目录，仍发现随包解释器且探测通过）、`resolve_roots_separates_bundled_engine_and_workspace`（安装态引擎根与可写工作区分开，源码模式两处同根，缺引擎报错带检查位置）、`bundled_python_runs_engine_and_registry_from_install_layout`（模拟安装布局下用随包 Python 跑 `timeline.py --list-sources` 与 `registry/cli.py list`，并在 `env_clear()` 无 PATH 子进程里各再跑一遍）。
+19 条测试里与解释器/安装态相关的有：`desktop_identifier_is_formal_name`（`tauri.conf.json` 的 `identifier` 必须是 `com.omninexus.desktop`）、`probe_rejects_missing_file`、`missing_message_lists_places_and_manual_step`、`falls_back_when_explicit_path_is_missing`、`env_override_is_used`、`install_dir_scan_finds_a_working_python`、`bundled_python_is_preferred_before_system_python`（显式路径不存在时也先落到随包解释器）、`bundled_runtime_used_when_path_and_system_python_hidden`（**等价隐藏系统 Python**：PATH 置空，`LOCALAPPDATA`/`USERPROFILE`/`ProgramFiles`/`ProgramFiles(x86)`/`SystemDrive` 全指向空临时目录，仍发现随包解释器且探测通过）、`resolve_roots_separates_bundled_engine_and_workspace`（安装态引擎根与可写工作区分开，源码模式两处同根，缺引擎报错带检查位置）、`bundled_python_runs_engine_and_registry_from_install_layout`（模拟安装布局下用随包 Python 跑 `timeline.py --list-sources` 与 `registry/cli.py list`，并在 `env_clear()` 无 PATH 子进程里各再跑一遍）。
 
 没做到的一层：没有卸掉本机 Python 去真跑界面，也没有干净 Windows 电脑可双击安装；真机安装与界面点击验证归 D3-3（等价验证见下一节）。
 
 ### 随包运行时等价验证（D3-3 的前置验证，D3 仍 ✗）
 
-D3-3（干净机双击安装并点通一次判定）要等作者回国拿到无开发环境的电脑，本机只做等价验证，**不改 `docs/清单-最终产物清单.md` 的 D3 状态**。等价做法：从构建产出的 `target/release/nsis/x64/installer.nsi` 解析全部 `File /a "/oname=..."` 行，把 4381 个文件按安装后的相对路径还原到临时目录 `%TEMP%\mnx-install-sim`（其中 `engine\phase0\timeline\timeline.py`、`engine\phase0\registry\cli.py`、`python\python.exe`、`runtime-manifest.json` 与主程序 `OmniNexus.exe` 均在），清空 PATH、把系统 Python 所在目录变量全部指向空目录，再用随包解释器跑完整判定。
+D3-3（干净机双击安装并点通一次判定）要等作者回国拿到无开发环境的电脑，本机只做等价验证，**不改 `docs/清单-最终产物清单.md` 的 D3 状态**。等价做法：从构建产出的 `target/release/nsis/x64/installer.nsi` 解析全部 `File /a "/oname=..."` 行，把 4381 个文件按安装后的相对路径还原到临时目录 `%TEMP%\mnx-install-sim`（其中 `engine\phase0\timeline\timeline.py`、`engine\phase0\registry\cli.py`、`python\python.exe`、`runtime-manifest.json` 与主程序 `OmniNexus.exe` 均在），清空 PATH、把系统 Python 目录与 `APPDATA`/`LOCALAPPDATA` 全部指向空目录，再用随包解释器把产物与账本写进新标识工作区 `%APPDATA%\com.omninexus.desktop\workspace\`。
 
 环境（单条 PowerShell 会话内）：
-`$env:PATH=''`、`$env:LOCALAPPDATA/$env:APPDATA/$env:USERPROFILE/$env:ProgramFiles/${env:ProgramFiles(x86)}` 全部指向 `%TEMP%\mnx-install-sim\empty-user\` 下的空目录，工作目录 `%TEMP%\mnx-install-sim\workspace`（不在仓库内）。
+`$env:PATH=''`、`$env:APPDATA/$env:LOCALAPPDATA/$env:USERPROFILE/$env:ProgramFiles/${env:ProgramFiles(x86)}` 全部指向 `%TEMP%\mnx-install-sim\empty-user\` 下的空目录（运行前 `roaming_before=0`），不在仓库内。
 
 关键命令与输出（均为本机实跑，退出码 0）：
 
 ```text
-PATH=[] LOCALAPPDATA=C:\Users\24063\AppData\Local\Temp\mnx-install-sim\empty-user\local
+PATH=[]
+APPDATA=C:\Users\24063\AppData\Local\Temp\mnx-install-sim\empty-user\roaming
+LOCALAPPDATA=C:\Users\24063\AppData\Local\Temp\mnx-install-sim\empty-user\local
+roaming_before=0
 & "$sim\python\python.exe" -c "import sys, requests, pandas, numpy; ..."
 python=C:\Users\24063\AppData\Local\Temp\mnx-install-sim\python\python.exe ver=3.12.10 requests=2.34.2 pandas=2.3.3 numpy=2.3.5
 probe_exit=0
 
-& "$sim\python\python.exe" "$sim\engine\phase0\timeline\timeline.py" --topic "clinical trial" --lang en --start 2026-12-15 --end 2026-12-30 --max-per-source 10 --out-dir "$sim\workspace\phase0\timeline\out"
+& "$sim\python\python.exe" "$sim\engine\phase0\timeline\timeline.py" --topic "clinical trial" --lang en --start 2026-12-15 --end 2026-12-30 --max-per-source 10 --out-dir "$env:APPDATA\com.omninexus.desktop\workspace\phase0\timeline\out"
 [fetch] google_news: 10 条 / 1.83s
-[fetch] bing_news: 10 条 / 1.31s
-[fetch] clinicaltrials: 10 条 / 1.36s
-[fetch] federal_register: 10 条 / 1.57s
+[fetch] bing_news: 10 条 / 1.4s
+[fetch] clinicaltrials: 10 条 / 1.53s
+[fetch] federal_register: 10 条 / 1.51s
 [window] 输入剔除窗口外 8 条；边界保留 0 条（仅限无时区时间戳，标 window_edge）
 [result] raw=32 events=23 rejects=9 merged=0 reasons={'unparsed_action': 8, 'unparsed_subject': 1}
-[status] ok  sources={"google_news": {"fetched": 10, "accepted": 4, "rejected": 6, "elapsed_s": 1.83}, "bing_news": {"fetched": 10, "accepted": 7, "rejected": 3, "elapsed_s": 1.31}, "clinicaltrials": {"fetched": 10, "accepted": 2, "rejected": 0, "elapsed_s": 1.36}, "federal_register": {"fetched": 10, "accepted": 10, "rejected": 0, "elapsed_s": 1.57}}
-[write] ...\mnx-install-sim\workspace\phase0\timeline\out\events.json
+[status] ok  sources={"google_news": {"fetched": 10, "accepted": 4, "rejected": 6, "elapsed_s": 1.83}, "bing_news": {"fetched": 10, "accepted": 7, "rejected": 3, "elapsed_s": 1.4}, "clinicaltrials": {"fetched": 10, "accepted": 2, "rejected": 0, "elapsed_s": 1.53}, "federal_register": {"fetched": 10, "accepted": 10, "rejected": 0, "elapsed_s": 1.51}}
+[write] C:\Users\24063\AppData\Local\Temp\mnx-install-sim\empty-user\roaming\com.omninexus.desktop\workspace\phase0\timeline\out\events.json
 timeline_exit=0
 judgment_status=ok
 events_count=23 rejects_count=9
+sources=["google_news","bing_news","clinicaltrials","federal_register"]
+event0=Health and Human Services Department | policy | https://www.federalregister.gov/documents/2026/12/15/2026-25439/amendments-to-the-final-rule-regarding-the-list-of-bulk-drug-substances-that-can-be-used-to-compound
 ```
 
-产物 `events.json`（47,709 B）、`events.md`（12,547 B）、`raw_items.json`（30,741 B）都落在模拟安装态的可写工作区；首条事件 `subject=Health and Human Services Department`、`action=policy`、`source_url=https://www.federalregister.gov/documents/2026/12/15/2026-25439/...`。
+产物 `events.json`（47,787 B）、`events.md`（12,582 B）、`raw_items.json`（30,767 B）都落在 `%APPDATA%\com.omninexus.desktop\workspace\phase0\timeline\out\`（模拟的空 APPDATA 下只创建新标识目录）。
 
-同一隐藏环境下再跑账本入口（`$sim\engine\phase0\registry\cli.py`）：`list` 退出码 0 输出 `[]`、`chain-check` 退出码 0 输出 `{"ok": true, "count": 0, "problems": [], "head_sha256": null}`；`register` 被拒并退出码 2，原因 `SOURCE_UNREACHABLE`（本机网络到 `fred.stlouisfed.org` 连接被远端关闭），账本未落半条——这是外部数据源不可达，不是随包运行时失败。
+同一隐藏环境下再跑账本入口（`$sim\engine\phase0\registry\cli.py`）：`list` 退出码 0 输出 `[]`、`chain-check` 退出码 0 输出 `{"ok": true, "count": 0, "problems": [], "head_sha256": null}`；`register` 被拒并退出码 2，原因 `SOURCE_UNREACHABLE`（本机网络到 `fred.stlouisfed.org` 读取超时），账本未落半条——这是外部数据源不可达，不是随包运行时失败；模拟 APPDATA 下未生成旧标识目录（`old_dir_exists=False`）。
 
 边界：本次没有运行 NSIS 安装程序本身（避免在本机改注册表/开始菜单），也没有启动 GUI 点击界面；验证覆盖的是「安装后的文件树 + 隐藏系统 Python 的完整时间线判定 + 账本入口」。真机双击安装、启动窗口与点击判定的验收仍归 D3-3，押后，D3 保持 ✗。
 
@@ -176,7 +181,7 @@ cargo install tauri-cli --version "^2" --locked
 |---|---|
 | `cargo tauri --version` | 退出码 0；输出 `tauri-cli 2.13.1` |
 | `cargo tauri icon ../../dashboard/public/brand/OmniNexus-logo.svg --output icons` | 退出码 0；从仓库内品牌矢量源重生成 `icons/`：`32x32.png`（510 B，32×32）、`64x64.png`（883 B）、`128x128.png`（1574 B，128×128）、`128x128@2x.png`（3138 B，256×256）、`icon.png`（7063 B，512×512）、`icon.ico`（7128 B）、`icon.icns`（43331 B）、`StoreLogo.png` 与八张 `Square*Logo.png`、`ios/` 与 `android/` 各套。日志有一条非致命警告 `Warn Failed to load a font face 0 from 'C:\windows\Fonts\mstmc.ttf' cause malformed font.`，退出码仍为 0 |
-| `cargo tauri build`（先跑 `python desktop/tools/prepare_runtime.py`） | 退出码 0；主程序 `target\release\OmniNexus.exe` 9,880,576 B，SHA-256 `07A1A8C80544E0AA464AF4D3E042EB3C4B2ED81F777C5B6B6942EDD67D63AE02`；安装包 `target\release\bundle\nsis\OmniNexus_0.1.0_x64-setup.exe` 28,106,541 B（26.80 MiB），SHA-256 `E889128D61CE3C06D9A10B6DE8144A0BFC29E4C8FD3C77928B38432C6EE2BDF2`，`ProductName=OmniNexus`、`FileVersion=0.1.0`，文件名与元数据均无中文、无乱码；随包运行时 manifest：Python 3.12.10、requests 2.34.2、pandas 2.3.3、numpy 2.3.5 |
+| `cargo tauri build`（先跑 `python desktop/tools/prepare_runtime.py`） | 退出码 0；主程序 `target\release\OmniNexus.exe` 9,880,576 B，SHA-256 `54B6FC9FDC17EE28E29F7452BF8FF81C8D06B9FA953D6BA196ABCF4FB0B53DFC`；安装包 `target\release\bundle\nsis\OmniNexus_0.1.0_x64-setup.exe` 28,102,572 B（26.80 MiB），SHA-256 `8ECCC1C06783016D690278D4C023A1BAE222C366C13542324364016E453CEC4E`，`ProductName=OmniNexus`、`FileVersion=0.1.0`，文件名与元数据均无中文、无乱码；随包运行时 manifest：Python 3.12.10、requests 2.34.2、pandas 2.3.3、numpy 2.3.5 |
 
 本机实际重跑记录：`cargo tauri build` 仍会偶发以退出码 1 结束，报 `Error failed to bundle project: 目录不是空的。 (os error 145)`（清理 `target\release\nsis\x64` 临时目录时）；本轮首次构建命中一次，重跑退出码 0，产出上列安装包。release 构建若缺 `desktop/src-tauri/resources/python/python.exe` 或 `runtime-manifest.json`，`build.rs` 会直接 panic 中止，避免产出不含运行时的安装包。
 
@@ -184,7 +189,7 @@ cargo install tauri-cli --version "^2" --locked
 
 - `productName` 与 `mainBinaryName` 均为 `OmniNexus`，`desktop/src-tauri/Cargo.toml` 的包名同为 `OmniNexus`：Tauri 2 用 `productName` 生成安装包文件名（`<productName>_<version>_<arch>-setup.exe`）、安装目录与开始菜单项，主程序名与 cargo 产物统一为 `OmniNexus.exe`；用 ASCII 名避免 NSIS 下非 ASCII 文件名失败或乱码，中文名不进入安装包文件名与元数据。
 - 窗口标题 `app.windows[0].title` 仍是「脉络 · 预注册验证流水线（F 桌面壳）」，界面文案未改。
-- `identifier` 保持 `com.omninexus.mnx-shell` 不动：它是 AppData 目录名（`%APPDATA%\com.omninexus.mnx-shell\`），改了会让已有布局数据丢失。
+- `identifier` 为 `com.omninexus.desktop`：它是 AppData 目录名（`%APPDATA%\com.omninexus.desktop\`，`layouts\` 与 `workspace\` 都在其下）；不设兼容别名、不双写旧目录。
 - `bundle.active` 为 `true`，`targets` 为 `"nsis"`，`bundle.icon` 列出已入库的四份位图：`icons/32x32.png`、`icons/128x128.png`、`icons/128x128@2x.png`、`icons/icon.ico`。
 - `bundle.resources` 以映射方式随包：`../../phase0/timeline/timeline.py`、`../../phase0/timeline/rulesets`、`../../phase0/timeline/sources`、`../../phase0/registry/*.py` → 安装目录 `engine/phase0/...`；`resources/python` → `python/`；`resources/runtime-manifest.json` → `runtime-manifest.json`。引擎源码直接取仓库单一份，不另复制副本。
 
@@ -192,7 +197,7 @@ cargo install tauri-cli --version "^2" --locked
 
 - 安装包未做代码签名，也没有自动更新；Windows SmartScreen 可能对未签名安装程序给出提示。
 - 只在本机跑通了「产出安装包」与「按安装脚本还原文件树后的隐藏系统 Python 等价判定」；没有运行安装包（未装、未双击），干净 Windows 上的安装、启动与完成一次判定归 D3-3，押后：等作者回国（2027 年 1 月）拿到独立、无开发环境的 Windows 电脑后再做，尚未验证。
-- 构建日志另存本机 `%TEMP%\tauri-build-omninexus-final2.log`（不入库、外部不可核）。日志有一条警告 `Failed to add bundler type to the binary: __TAURI_BUNDLE_TYPE variable not found in binary`：当前 `tauri` crate 为 2.12.5、`tauri-cli` 为 2.13.1，该标记只用于更新插件识别；本壳未接更新插件，NSIS 安装包仍正常产出。
+- 构建日志另存本机 `%TEMP%\tauri-build-omninexus-id2.log`（不入库、外部不可核）。日志有一条警告 `Failed to add bundler type to the binary: __TAURI_BUNDLE_TYPE variable not found in binary`：当前 `tauri` crate 为 2.12.5、`tauri-cli` 为 2.13.1，该标记只用于更新插件识别；本壳未接更新插件，NSIS 安装包仍正常产出。
 
 ## 目录
 
