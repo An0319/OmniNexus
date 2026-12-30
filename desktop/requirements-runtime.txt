@@ -1,0 +1,13 @@
+# 随桌面壳分发的嵌入式 Python 运行时依赖（windows-amd64, CPython 3.12）
+# 只列桌面壳实际调用的两个入口所需：timeline.py（requests）与 registry/cli.py（pandas）。
+# 版本落在仓库根 requirements.txt 的区间内并全部精确 pin，增删改必须同步 manifest 校验。
+requests==2.34.2
+urllib3==2.8.1
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+pandas==2.3.3
+numpy==2.3.5
+python-dateutil==4.0.0
+tzdata==2026.6
+pytz==2026.6

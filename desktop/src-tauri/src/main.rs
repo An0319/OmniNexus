@@ -323,14 +323,14 @@ fn require_non_empty(value: &str, field: &str) -> Result<(), String> {
 
 /* ── 路径 / 进程 ───────────────────────────────────────────────── */
 
-/// 仓库根：优先 `MNX_REPO_ROOT`，否则从当前目录向上找 `phase0/timeline/timeline.py`。
-fn repo_root() -> Result<PathBuf, String> {
+/// 源码仓库根：优先 `MNX_REPO_ROOT`，否则从当前目录向上找 `phase0/timeline/timeline.py`。
+fn repo_root_if_any() -> Option<PathBuf> {
     if let Ok(raw) = std::env::var("MNX_REPO_ROOT") {
         if !raw.trim().is_empty() {
-            return Ok(PathBuf::from(raw));
+            return Some(PathBuf::from(raw));
         }
     }
-    let mut dir = std::env::current_dir().map_err(|e| format!("取当前目录失败：{e}"))?;
+    let mut dir = std::env::current_dir().ok()?;
     loop {
         if dir
             .join("phase0")
@@ -338,30 +338,128 @@ fn repo_root() -> Result<PathBuf, String> {
             .join("timeline.py")
             .is_file()
         {
-            return Ok(dir);
+            return Some(dir);
         }
         match dir.parent() {
             Some(parent) => dir = parent.to_path_buf(),
-            None => break,
+            None => return None,
         }
     }
-    Err("找不到仓库根（缺 phase0/timeline/timeline.py）；可用 MNX_REPO_ROOT 显式指定".into())
 }
 
-/// 相对路径一律按仓库根解析；绝对路径原样使用。
-fn resolve_path(raw: &str) -> Result<PathBuf, String> {
+#[cfg(test)]
+fn repo_root() -> Result<PathBuf, String> {
+    repo_root_if_any().ok_or_else(|| {
+        "找不到仓库根（缺 phase0/timeline/timeline.py）；可用 MNX_REPO_ROOT 显式指定".into()
+    })
+}
+
+/// 相对路径按可写工作区解析；绝对路径原样使用。
+fn resolve_path(raw: &str, data_root: &Path) -> PathBuf {
     let path = PathBuf::from(raw.trim());
     if path.is_absolute() {
-        Ok(path)
+        path
     } else {
-        Ok(repo_root()?.join(path))
+        data_root.join(path)
     }
 }
 
-/* ── 解释器发现（D3-2）─────────────────────────────────────────────
+/// 安装态与源码态的两处根：引擎（脚本与规则/源声明，只读）与工作区（产物/账本，可写）。
+#[derive(Debug, Clone)]
+struct RuntimeRoots {
+    engine_root: PathBuf,
+    data_root: PathBuf,
+}
+
+/// 随包引擎目录：安装目录下的 `engine/phase0/timeline/timeline.py`。
+fn bundled_engine_dir(resource_dir: &Path) -> Option<PathBuf> {
+    let engine = resource_dir.join("engine");
+    if engine
+        .join("phase0")
+        .join("timeline")
+        .join("timeline.py")
+        .is_file()
+    {
+        Some(engine)
+    } else {
+        None
+    }
+}
+
+/// 把已收集好的输入落成两处根；纯函数便于在临时目录里模拟安装态。
+fn resolve_roots(
+    repo: Option<PathBuf>,
+    resource_dir: Option<&Path>,
+    workspace: Option<PathBuf>,
+) -> Result<RuntimeRoots, String> {
+    if let Some(root) = repo {
+        return Ok(RuntimeRoots {
+            engine_root: root.clone(),
+            data_root: root,
+        });
+    }
+    let checked = resource_dir
+        .map(|dir| dir.join("engine").to_string_lossy().to_string())
+        .unwrap_or_else(|| "（未取到资源目录）".to_string());
+    match resource_dir.and_then(bundled_engine_dir) {
+        Some(engine_root) => {
+            let data_root = workspace.ok_or_else(|| {
+                format!("找到随包引擎但取不到可写工作区目录（检查过的随包位置：{checked}）")
+            })?;
+            Ok(RuntimeRoots {
+                engine_root,
+                data_root,
+            })
+        }
+        None => Err(format!(
+            "找不到引擎（缺 phase0/timeline/timeline.py）。已检查仓库根（MNX_REPO_ROOT 或当前目录向上）\
+             与随包位置：{checked}。开发时请在仓库内启动或设 MNX_REPO_ROOT；\
+             若是安装版，说明安装包随包资源缺失，请重新安装。"
+        )),
+    }
+}
+
+fn app_resource_dir(app: &AppHandle) -> Option<PathBuf> {
+    app.path().resource_dir().ok().or_else(|| {
+        std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(Path::to_path_buf))
+    })
+}
+
+/// 安装态工作区：应用数据目录下的 `workspace/`（安装目录只读，产物与账本不能写那里）。
+fn workspace_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    let base = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("取应用数据目录失败：{e}"))?;
+    let dir = base.join("workspace");
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| format!("建应用工作区失败（{}）：{e}", dir.display()))?;
+    Ok(dir)
+}
+
+fn runtime_roots(app: &AppHandle) -> Result<RuntimeRoots, String> {
+    let repo = repo_root_if_any();
+    let resource_dir = app_resource_dir(app);
+    let workspace = if repo.is_none()
+        && resource_dir
+            .as_deref()
+            .and_then(bundled_engine_dir)
+            .is_some()
+    {
+        Some(workspace_dir(app)?)
+    } else {
+        None
+    };
+    resolve_roots(repo, resource_dir.as_deref(), workspace)
+}
+
+/* ── 解释器发现（D3-2 / D3-随包运行时）───────────────────────────
  *
- * 不写死任何本机绝对路径。顺序：调用方传入 → `MNX_PYTHON` → 自动发现。
+ * 不写死任何本机绝对路径。顺序：调用方传入 → `MNX_PYTHON` → 随包嵌入式 Python → 自动发现。
  * 显式路径不存在不直接报死，继续往下找——换机时最可能发生的就是「旧路径不在」。
+ * 随包解释器优先于系统 Python：安装包自带运行环境，干净机不依赖本机安装。
  * 自动发现只认跑得起来的 Python 3：每个候选真起一次 `-c` 探测，
  * 免得把坏掉的安装、Python 2 或别的东西当成解释器。
  * 全部失败时报错必须说清「找过哪些地方」与「怎么手动指定」。
@@ -521,6 +619,43 @@ fn install_dir_candidates() -> Vec<PythonCandidate> {
     Vec::new()
 }
 
+/// 随包嵌入式 Python 候选：安装态资源目录 / 可执行文件旁的 `python/`，
+/// 以及源码开发时由 `desktop/tools/prepare_runtime.py` 生成的 `desktop/src-tauri/resources/python/`。
+fn bundled_python_candidates(resource_dir: Option<&Path>) -> Vec<PythonCandidate> {
+    let mut paths: Vec<(String, PathBuf)> = Vec::new();
+    if let Some(dir) = resource_dir {
+        paths.push((
+            "随包资源目录".to_string(),
+            dir.join("python").join(PYTHON_EXE),
+        ));
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            paths.push((
+                "可执行文件同级".to_string(),
+                dir.join("python").join(PYTHON_EXE),
+            ));
+        }
+    }
+    if let Some(root) = repo_root_if_any() {
+        paths.push((
+            "源码仓库 resources/python".to_string(),
+            root.join("desktop")
+                .join("src-tauri")
+                .join("resources")
+                .join("python")
+                .join(PYTHON_EXE),
+        ));
+    }
+    let mut out: Vec<PythonCandidate> = Vec::new();
+    for (source, path) in paths {
+        if !out.iter().any(|c| c.path == path) {
+            out.push(PythonCandidate { source, path });
+        }
+    }
+    out
+}
+
 fn python_missing_message(tried: &[String]) -> String {
     let mut text = String::from("找不到可用的 Python 3 解释器。已检查：\n");
     for line in tried {
@@ -531,16 +666,17 @@ fn python_missing_message(tried: &[String]) -> String {
     text.push_str(&format!(
         "手动指定（任选其一）：\n\
          1) 设环境变量 {PYTHON_ENV}=<python.exe 的绝对路径>，然后重启本程序；\n\
-         2) 调用时在请求里带 pythonPath（绝对路径）。\n\
+         2) 调用时在请求里带 pythonPath（绝对路径）；\n\
+         3) 重新安装带随包运行时的安装包（随包解释器缺失时出现本提示）。\n\
          装好 Python 3 并 `pip install requests` 后重试即可，无需改配置（发现结果不缓存）。"
     ));
     text
 }
 
-fn python_binary(requested: Option<String>) -> Result<String, String> {
+fn python_binary(requested: Option<String>, resource_dir: Option<&Path>) -> Result<String, String> {
     let mut tried: Vec<String> = Vec::new();
 
-    // 1) 调用方传入；2) 环境变量。任一失败都不报死，继续走自动发现。
+    // 1) 调用方传入；2) 环境变量。任一失败都不报死，继续往下找。
     let explicit: Vec<(&str, String)> = vec![
         ("调用方指定", requested.unwrap_or_default()),
         (PYTHON_ENV, std::env::var(PYTHON_ENV).unwrap_or_default()),
@@ -559,7 +695,19 @@ fn python_binary(requested: Option<String>) -> Result<String, String> {
         }
     }
 
-    // 3) 自动发现。
+    // 3) 随包嵌入式 Python（安装包自带运行环境，优先于系统里的任何解释器）。
+    for candidate in bundled_python_candidates(resource_dir) {
+        match probe_python(&candidate.path) {
+            Ok(()) => return Ok(candidate.path.to_string_lossy().to_string()),
+            Err(why) => tried.push(format!(
+                "{}（{}）：{why}",
+                candidate.path.display(),
+                candidate.source
+            )),
+        }
+    }
+
+    // 4) 系统自动发现（开发环境或随包解释器缺失时的兜底）。
     let candidates: Vec<PythonCandidate> = path_candidates()
         .into_iter()
         .chain(install_dir_candidates())
@@ -597,15 +745,20 @@ fn join_lines(lines: &[String]) -> String {
 
 /// 一次性执行的命令（注册 / 核验 / 列表 / 链校验 / 对账）。
 /// script 是相对仓库根的脚本路径，必须作为第一个参数传给 Python。
-fn run_once(python: &str, root: &Path, script: &str, args: &[String]) -> Result<Outcome, String> {
-    let script_path = root.join(script);
+fn run_once(
+    python: &str,
+    roots: &RuntimeRoots,
+    script: &str,
+    args: &[String],
+) -> Result<Outcome, String> {
+    let script_path = roots.engine_root.join(script);
     if !script_path.is_file() {
         return Err(format!("脚本不存在：{}", script_path.to_string_lossy()));
     }
     let output = base_command(python)
         .arg(&script_path)
         .args(args)
-        .current_dir(root)
+        .current_dir(&roots.data_root)
         .output()
         .map_err(|e| format!("启动 Python 失败：{e}"))?;
     let stdout = String::from_utf8_lossy(&output.stdout).to_string();
@@ -719,10 +872,10 @@ fn layout_write(app: AppHandle, request: LayoutWriteRequest) -> Result<Outcome, 
  * 判据语言由所选源组推导：同语言才允许运行，混选直接拒绝并说清原因。
  */
 
-fn load_source_infos(python: &str, root: &Path) -> Result<Vec<SourceInfo>, String> {
+fn load_source_infos(python: &str, roots: &RuntimeRoots) -> Result<Vec<SourceInfo>, String> {
     let outcome = run_once(
         python,
-        root,
+        roots,
         "phase0/timeline/timeline.py",
         &["--list-sources".to_string()],
     )?;
@@ -822,13 +975,14 @@ fn run_timeline_blocking(
         .clone()
         .unwrap_or_else(|| "phase0/timeline/out".to_string());
     require_non_empty(&out_dir_raw, "输出目录")?;
-    let out_dir = resolve_path(&out_dir_raw)?;
-    let root = repo_root()?;
-    let script_path = root.join("phase0/timeline/timeline.py");
+    let roots = runtime_roots(&app)?;
+    let out_dir = resolve_path(&out_dir_raw, &roots.data_root);
+    let script_path = roots.engine_root.join("phase0/timeline/timeline.py");
     if !script_path.is_file() {
         return Err(format!("脚本不存在：{}", script_path.to_string_lossy()));
     }
-    let python = python_binary(request.python_path.clone())?;
+    let resource_dir = app_resource_dir(&app);
+    let python = python_binary(request.python_path.clone(), resource_dir.as_deref())?;
 
     let mut args: Vec<String> = Vec::new();
     args.push(if mode == "entity" { "--entity" } else { "--topic" }.to_string());
@@ -847,7 +1001,7 @@ fn run_timeline_blocking(
         if names.is_empty() {
             return Err("至少选择一个消息源".into());
         }
-        let infos = load_source_infos(&python, &root)?;
+        let infos = load_source_infos(&python, &roots)?;
         derived_lang = Some(derive_lang(&infos, &names)?);
         args.push("--sources".into());
         args.push(names.join(","));
@@ -876,7 +1030,7 @@ fn run_timeline_blocking(
         .arg("-u")
         .arg(&script_path)
         .args(&args)
-        .current_dir(&root)
+        .current_dir(&roots.data_root)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -1028,13 +1182,14 @@ async fn run_timeline(
 }
 
 #[tauri::command]
-async fn list_sources(request: SourcesRequest) -> Result<Outcome, String> {
+async fn list_sources(app: AppHandle, request: SourcesRequest) -> Result<Outcome, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let root = repo_root()?;
-        let python = python_binary(request.python_path)?;
+        let roots = runtime_roots(&app)?;
+        let resource_dir = app_resource_dir(&app);
+        let python = python_binary(request.python_path, resource_dir.as_deref())?;
         run_once(
             &python,
-            &root,
+            &roots,
             "phase0/timeline/timeline.py",
             &["--list-sources".to_string()],
         )
@@ -1051,7 +1206,7 @@ fn cancel_timeline(state: State<'_, TimelineState>) -> Result<CancelOutcome, Str
 }
 
 #[tauri::command]
-async fn registry_register(request: RegisterRequest) -> Result<Outcome, String> {
+async fn registry_register(app: AppHandle, request: RegisterRequest) -> Result<Outcome, String> {
     tauri::async_runtime::spawn_blocking(move || {
         if !request.payload.is_object() {
             return Err("payload 必须是 JSON 对象".to_string());
@@ -1060,9 +1215,10 @@ async fn registry_register(request: RegisterRequest) -> Result<Outcome, String> 
             return Err("--at 必须是 ISO-8601 UTC 时刻，且带 Z（如 2026-11-08T09:00:00Z）".into());
         }
         require_non_empty(&request.ledger, "账本路径")?;
-        let root = repo_root()?;
-        let python = python_binary(request.python_path)?;
-        let ledger = resolve_path(&request.ledger)?;
+        let roots = runtime_roots(&app)?;
+        let resource_dir = app_resource_dir(&app);
+        let python = python_binary(request.python_path, resource_dir.as_deref())?;
+        let ledger = resolve_path(&request.ledger, &roots.data_root);
         let payload_text = serde_json::to_string(&request.payload)
             .map_err(|e| format!("payload 序列化失败：{e}"))?;
         let args: Vec<String> = vec![
@@ -1074,22 +1230,23 @@ async fn registry_register(request: RegisterRequest) -> Result<Outcome, String> 
             "--at".into(),
             request.at.trim().to_string(),
         ];
-        run_once(&python, &root, "phase0/registry/cli.py", &args)
+        run_once(&python, &roots, "phase0/registry/cli.py", &args)
     })
     .await
     .map_err(|e| format!("registry_register 线程异常：{e}"))?
 }
 
 #[tauri::command]
-async fn registry_verify(request: VerifyRequest) -> Result<Outcome, String> {
+async fn registry_verify(app: AppHandle, request: VerifyRequest) -> Result<Outcome, String> {
     tauri::async_runtime::spawn_blocking(move || {
         if !is_iso_at(request.at.trim()) {
             return Err("--at 必须是 ISO-8601 UTC 时刻，且带 Z（如 2026-11-08T09:05:00Z）".into());
         }
         require_non_empty(&request.ledger, "账本路径")?;
-        let root = repo_root()?;
-        let python = python_binary(request.python_path)?;
-        let ledger = resolve_path(&request.ledger)?;
+        let roots = runtime_roots(&app)?;
+        let resource_dir = app_resource_dir(&app);
+        let python = python_binary(request.python_path, resource_dir.as_deref())?;
+        let ledger = resolve_path(&request.ledger, &roots.data_root);
         let mut args: Vec<String> = vec![
             "--ledger".into(),
             ledger.to_string_lossy().to_string(),
@@ -1101,62 +1258,65 @@ async fn registry_verify(request: VerifyRequest) -> Result<Outcome, String> {
             args.push("--id".into());
             args.push(id.to_string());
         }
-        run_once(&python, &root, "phase0/registry/cli.py", &args)
+        run_once(&python, &roots, "phase0/registry/cli.py", &args)
     })
     .await
     .map_err(|e| format!("registry_verify 线程异常：{e}"))?
 }
 
 #[tauri::command]
-async fn registry_list(request: LedgerRequest) -> Result<Outcome, String> {
+async fn registry_list(app: AppHandle, request: LedgerRequest) -> Result<Outcome, String> {
     tauri::async_runtime::spawn_blocking(move || {
         require_non_empty(&request.ledger, "账本路径")?;
-        let root = repo_root()?;
-        let python = python_binary(request.python_path)?;
-        let ledger = resolve_path(&request.ledger)?;
+        let roots = runtime_roots(&app)?;
+        let resource_dir = app_resource_dir(&app);
+        let python = python_binary(request.python_path, resource_dir.as_deref())?;
+        let ledger = resolve_path(&request.ledger, &roots.data_root);
         let args: Vec<String> = vec![
             "--ledger".into(),
             ledger.to_string_lossy().to_string(),
             "list".into(),
         ];
-        run_once(&python, &root, "phase0/registry/cli.py", &args)
+        run_once(&python, &roots, "phase0/registry/cli.py", &args)
     })
     .await
     .map_err(|e| format!("registry_list 线程异常：{e}"))?
 }
 
 #[tauri::command]
-async fn registry_chain_check(request: LedgerRequest) -> Result<Outcome, String> {
+async fn registry_chain_check(app: AppHandle, request: LedgerRequest) -> Result<Outcome, String> {
     tauri::async_runtime::spawn_blocking(move || {
         require_non_empty(&request.ledger, "账本路径")?;
-        let root = repo_root()?;
-        let python = python_binary(request.python_path)?;
-        let ledger = resolve_path(&request.ledger)?;
+        let roots = runtime_roots(&app)?;
+        let resource_dir = app_resource_dir(&app);
+        let python = python_binary(request.python_path, resource_dir.as_deref())?;
+        let ledger = resolve_path(&request.ledger, &roots.data_root);
         let args: Vec<String> = vec![
             "--ledger".into(),
             ledger.to_string_lossy().to_string(),
             "chain-check".into(),
         ];
-        run_once(&python, &root, "phase0/registry/cli.py", &args)
+        run_once(&python, &roots, "phase0/registry/cli.py", &args)
     })
     .await
     .map_err(|e| format!("registry_chain_check 线程异常：{e}"))?
 }
 
 #[tauri::command]
-async fn registry_reconcile(request: LedgerRequest) -> Result<Outcome, String> {
+async fn registry_reconcile(app: AppHandle, request: LedgerRequest) -> Result<Outcome, String> {
     tauri::async_runtime::spawn_blocking(move || {
         require_non_empty(&request.ledger, "账本路径")?;
-        let root = repo_root()?;
-        let python = python_binary(request.python_path)?;
-        let ledger = resolve_path(&request.ledger)?;
+        let roots = runtime_roots(&app)?;
+        let resource_dir = app_resource_dir(&app);
+        let python = python_binary(request.python_path, resource_dir.as_deref())?;
+        let ledger = resolve_path(&request.ledger, &roots.data_root);
         let args: Vec<String> = vec![
             "--ledger".into(),
             ledger.to_string_lossy().to_string(),
             "reconcile".into(),
             "--json".into(),
         ];
-        run_once(&python, &root, "phase0/registry/cli.py", &args)
+        run_once(&python, &roots, "phase0/registry/cli.py", &args)
     })
     .await
     .map_err(|e| format!("registry_reconcile 线程异常：{e}"))?
@@ -1187,6 +1347,44 @@ fn main() {
 mod tests {
     use super::*;
 
+    /// 环境变量相关单测串行化，避免并行测试互相踩 PATH/MNX_PYTHON。
+    static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn unique_temp_dir(tag: &str) -> PathBuf {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let dir = std::env::temp_dir().join(format!("mnx-{tag}-{}-{nanos}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("建临时目录");
+        dir
+    }
+
+    fn copy_tree(src: &Path, dest: &Path) {
+        std::fs::create_dir_all(dest).expect("建目标目录");
+        for entry in std::fs::read_dir(src).expect("读源目录") {
+            let entry = entry.expect("读目录项");
+            let from = entry.path();
+            let to = dest.join(entry.file_name());
+            if from.is_dir() {
+                if from.file_name().and_then(|n| n.to_str()) == Some("__pycache__") {
+                    continue;
+                }
+                copy_tree(&from, &to);
+            } else {
+                std::fs::copy(&from, &to).expect("复制文件");
+            }
+        }
+    }
+
+    fn bundled_python_path() -> PathBuf {
+        bundled_python_candidates(None)
+            .into_iter()
+            .map(|c| c.path)
+            .find(|p| p.is_file())
+            .expect("随包嵌入式 Python 不存在：先在仓库根跑 python desktop/tools/prepare_runtime.py")
+    }
+
     #[test]
     fn probe_rejects_missing_file() {
         let why = probe_python(Path::new(r"C:\mnx-nonexistent\python.exe")).unwrap_err();
@@ -1209,7 +1407,7 @@ mod tests {
     /// 换机场景：写死的旧路径不存在时，仍要按发现规则找到另一个可用解释器。
     #[test]
     fn falls_back_when_explicit_path_is_missing() {
-        let found = python_binary(Some(r"C:\mnx-nonexistent\python.exe".to_string()))
+        let found = python_binary(Some(r"C:\mnx-nonexistent\python.exe".to_string()), None)
             .expect("显式路径不存在时应回退到自动发现");
         assert!(Path::new(&found).is_file(), "{found}");
         probe_python(Path::new(&found)).expect("发现到的解释器要能真跑起来");
@@ -1218,11 +1416,184 @@ mod tests {
     /// 可配置项优先：`MNX_PYTHON` 指向的可用解释器要被直接采用。
     #[test]
     fn env_override_is_used() {
-        let found = python_binary(None).expect("本机至少要有一个可用的 Python 3");
+        let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let found = python_binary(None, None).expect("本机至少要有一个可用的 Python 3");
+        let saved = std::env::var_os(PYTHON_ENV);
         std::env::set_var(PYTHON_ENV, &found);
-        let chosen = python_binary(None);
-        std::env::remove_var(PYTHON_ENV);
+        let chosen = python_binary(None, None);
+        match saved {
+            Some(value) => std::env::set_var(PYTHON_ENV, value),
+            None => std::env::remove_var(PYTHON_ENV),
+        }
         assert_eq!(chosen.unwrap(), found);
+    }
+
+    /// 随包解释器优先：即使指定了不存在的显式路径，也先落到随包解释器而不是本机 Python。
+    #[test]
+    fn bundled_python_is_preferred_before_system_python() {
+        let expected = bundled_python_path();
+        let found = python_binary(Some(r"C:\mnx-nonexistent\python.exe".to_string()), None)
+            .expect("应落到随包解释器");
+        assert_eq!(Path::new(&found), expected.as_path(), "{found}");
+        probe_python(Path::new(&found)).expect("随包解释器要能真跑起来");
+    }
+
+    /// 等价于干净机：PATH 为空、常见安装目录全指向空临时目录，仍只靠随包解释器跑通探测。
+    #[test]
+    fn bundled_runtime_used_when_path_and_system_python_hidden() {
+        let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let expected = bundled_python_path();
+        let keys = [
+            "PATH",
+            "LOCALAPPDATA",
+            "USERPROFILE",
+            "ProgramFiles",
+            "ProgramFiles(x86)",
+            "SystemDrive",
+            PYTHON_ENV,
+            "MNX_REPO_ROOT",
+        ];
+        let saved: Vec<(&str, Option<std::ffi::OsString>)> = keys
+            .iter()
+            .map(|key| (*key, std::env::var_os(key)))
+            .collect();
+        let fake = unique_temp_dir("empty-host");
+        std::env::set_var("PATH", "");
+        std::env::set_var("LOCALAPPDATA", fake.join("local"));
+        std::env::set_var("USERPROFILE", fake.join("home"));
+        std::env::set_var("ProgramFiles", fake.join("pf"));
+        std::env::set_var("ProgramFiles(x86)", fake.join("pf86"));
+        std::env::set_var("SystemDrive", &fake);
+        std::env::remove_var(PYTHON_ENV);
+        std::env::remove_var("MNX_REPO_ROOT");
+        let found = python_binary(None, None);
+        for (key, value) in saved {
+            match value {
+                Some(value) => std::env::set_var(key, value),
+                None => std::env::remove_var(key),
+            }
+        }
+        let found = found.expect("PATH 清空且系统目录为空时仍应找到随包解释器");
+        assert_eq!(Path::new(&found), expected.as_path(), "{found}");
+        probe_python(Path::new(&found)).expect("随包解释器在隐藏系统 Python 后仍能运行");
+        let _ = std::fs::remove_dir_all(&fake);
+    }
+
+    /// 安装态路径拆分：随包引擎只读，工作区单独落应用数据目录；源码仓库模式仍两处同根。
+    #[test]
+    fn resolve_roots_separates_bundled_engine_and_workspace() {
+        let temp = unique_temp_dir("roots");
+        let resource = temp.join("install");
+        let engine = resource.join("engine");
+        std::fs::create_dir_all(engine.join("phase0/timeline")).unwrap();
+        std::fs::write(engine.join("phase0/timeline/timeline.py"), "# stub").unwrap();
+        let workspace = temp.join("workspace");
+        let roots = resolve_roots(None, Some(&resource), Some(workspace.clone())).unwrap();
+        assert_eq!(roots.engine_root, engine);
+        assert_eq!(roots.data_root, workspace);
+
+        let repo = temp.join("repo");
+        let roots = resolve_roots(Some(repo.clone()), Some(&resource), Some(workspace)).unwrap();
+        assert_eq!(roots.engine_root, repo);
+        assert_eq!(roots.data_root, repo);
+
+        let err = resolve_roots(None, Some(&temp.join("empty")), None).unwrap_err();
+        assert!(err.contains("找不到引擎"), "{err}");
+        let _ = std::fs::remove_dir_all(&temp);
+    }
+
+    /// 安装态布局（引擎在 resources/engine、工作区在独立目录）：随包 Python 在空 PATH 下
+    /// 能跑通 timeline --list-sources（含 requests 导入）与 registry list（含 pandas 导入）。
+    #[test]
+    fn bundled_python_runs_engine_and_registry_from_install_layout() {
+        let repo = repo_root().expect("仓库根");
+        let python_path = bundled_python_path();
+        let python = python_path.to_string_lossy().to_string();
+        let temp = unique_temp_dir("install");
+        let resource = temp.join("install");
+        let engine = resource.join("engine");
+        std::fs::create_dir_all(engine.join("phase0/timeline")).unwrap();
+        std::fs::copy(
+            repo.join("phase0/timeline/timeline.py"),
+            engine.join("phase0/timeline/timeline.py"),
+        )
+        .unwrap();
+        copy_tree(
+            &repo.join("phase0/timeline/rulesets"),
+            &engine.join("phase0/timeline/rulesets"),
+        );
+        copy_tree(
+            &repo.join("phase0/timeline/sources"),
+            &engine.join("phase0/timeline/sources"),
+        );
+        copy_tree(
+            &repo.join("phase0/registry"),
+            &engine.join("phase0/registry"),
+        );
+        let workspace = temp.join("workspace");
+        std::fs::create_dir_all(&workspace).unwrap();
+        let roots = resolve_roots(None, Some(&resource), Some(workspace.clone())).unwrap();
+        assert_eq!(roots.engine_root, engine);
+        assert_eq!(roots.data_root, workspace);
+
+        let infos = load_source_infos(&python, &roots).expect("读取 --list-sources");
+        assert_eq!(infos.iter().filter(|s| s.lang == "zh").count(), 6);
+
+        let ledger = roots
+            .data_root
+            .join("phase0")
+            .join("registry")
+            .join("registry.ledger.jsonl");
+        std::fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+        let outcome = run_once(
+            &python,
+            &roots,
+            "phase0/registry/cli.py",
+            &[
+                "--ledger".to_string(),
+                ledger.to_string_lossy().to_string(),
+                "list".to_string(),
+            ],
+        )
+        .expect("跑 registry list");
+        assert_eq!(outcome.exit_code, Some(0), "stderr={}", outcome.stderr);
+        assert_eq!(outcome.stdout.trim(), "[]");
+
+        // 子进程环境清空（无 PATH、无用户变量）再跑一遍两个入口，验证随包运行时自足。
+        let system_root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
+        let stripped = Command::new(&python)
+            .env_clear()
+            .env("SystemRoot", system_root)
+            .env("PYTHONIOENCODING", "utf-8")
+            .arg(roots.engine_root.join("phase0/timeline/timeline.py"))
+            .arg("--list-sources")
+            .current_dir(&roots.data_root)
+            .output()
+            .expect("空环境启动随包解释器");
+        assert!(
+            stripped.status.success(),
+            "stderr={}",
+            String::from_utf8_lossy(&stripped.stderr)
+        );
+        let stripped_registry = Command::new(&python)
+            .env_clear()
+            .env("SystemRoot", std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into()))
+            .env("PYTHONIOENCODING", "utf-8")
+            .arg(roots.engine_root.join("phase0/registry/cli.py"))
+            .args([
+                "--ledger",
+                &ledger.to_string_lossy(),
+                "list",
+            ])
+            .current_dir(&roots.data_root)
+            .output()
+            .expect("空环境启动随包解释器跑 registry");
+        assert!(
+            stripped_registry.status.success(),
+            "stderr={}",
+            String::from_utf8_lossy(&stripped_registry.stderr)
+        );
+        let _ = std::fs::remove_dir_all(&temp);
     }
 
     /// 换机场景（第二层）：PATH 里没有解释器时，常见安装目录要能兜住。
@@ -1261,7 +1632,7 @@ mod tests {
     #[test]
     fn cancel_terminates_running_child() {
         let state = TimelineState::default();
-        let python = python_binary(None).expect("本机至少要有一个可用的 Python 3");
+        let python = python_binary(None, None).expect("本机至少要有一个可用的 Python 3");
         let (id, child, cancelled) = spawn_registered(&state, &python, "import time; time.sleep(30)");
         let started = std::time::Instant::now();
         assert_eq!(cancel_current(&state).unwrap(), CancelStatus::Cancelled);
@@ -1277,7 +1648,7 @@ mod tests {
     #[test]
     fn cancel_after_child_exited_is_already_finished() {
         let state = TimelineState::default();
-        let python = python_binary(None).expect("本机至少要有一个可用的 Python 3");
+        let python = python_binary(None, None).expect("本机至少要有一个可用的 Python 3");
         let (id, child, cancelled) = spawn_registered(&state, &python, "pass");
         let _ = wait_for_child(&child).expect("短命令应正常结束");
         assert_eq!(cancel_current(&state).unwrap(), CancelStatus::AlreadyFinished);
@@ -1353,8 +1724,12 @@ mod tests {
     #[test]
     fn source_list_exposes_lang_and_excludes_retired() {
         let root = repo_root().expect("仓库根");
-        let python = python_binary(None).expect("本机至少要有一个可用的 Python 3");
-        let infos = load_source_infos(&python, &root).expect("读取 --list-sources");
+        let roots = RuntimeRoots {
+            engine_root: root.clone(),
+            data_root: root,
+        };
+        let python = python_binary(None, None).expect("本机至少要有一个可用的 Python 3");
+        let infos = load_source_infos(&python, &roots).expect("读取 --list-sources");
         let zh: Vec<&str> = infos
             .iter()
             .filter(|s| s.lang == "zh")
