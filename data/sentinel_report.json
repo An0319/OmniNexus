@@ -5,24 +5,32 @@
   "degraded_since": "2026-09-28",
   "last_alert_bucket": 2,
   "last_streak_seen": 26,
-  "last_checked_utc": "2026-12-31T07:11:14Z",
+  "last_checked_utc": "2026-12-31T20:06:03Z",
   "last_checked_date": "2026-12-31",
   "sector_chains": [
     "chain01",
     "chain10"
   ],
   "today_degraded_paths": {
-    "chain01": "路径4 个股代理",
     "chain10": "路径4 个股代理"
   },
-  "findings": [],
+  "findings": [
+    {
+      "key": "empty",
+      "summary": "chain01：滞后面为空"
+    },
+    {
+      "key": "change_lost",
+      "summary": "无数据：chain01"
+    }
+  ],
   "error": null,
   "today_chain_status": {
-    "chain01": "degraded",
+    "chain01": "none",
     "chain10": "degraded"
   },
   "today_path_levels": {
-    "chain01": 1,
+    "chain01": 0,
     "chain10": 1
   },
   "path_level_alerted": {}
