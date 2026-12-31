@@ -151,6 +151,11 @@ export default function LayoutCanvas({
         <div className={`mnx-layout-store is-${storage.backend}`}>
           <span>{storage.backend === 'appdata' ? strings.layout.store.appdata : strings.layout.store.local}</span>
           {storage.error && <span>{strings.layout.store.failed(storage.error)}</span>}
+          {storage.loadError && (
+            <span role="alert" style={{ color: 'var(--neg, #f87171)' }}>
+              {strings.layout.store.readFailed(storage.loadError)}
+            </span>
+          )}
           {storage.path && <span className="mnx-layout-store-path">{storage.path}</span>}
         </div>
       )}

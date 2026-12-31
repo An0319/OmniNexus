@@ -58,6 +58,7 @@ interface HomeModel {
   running: boolean
   cancelling: boolean
   cancelError: string | null
+  progressError: string | null
   log: { seq?: number; line: string }[]
   run: RunState | null
   detected: QueryMode | null
@@ -92,6 +93,7 @@ function useHomeModel(timeZone: string): HomeModel {
   const [running, setRunning] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [cancelError, setCancelError] = useState<string | null>(null)
+  const [progressError, setProgressError] = useState<string | null>(null)
   const [log, setLog] = useState<{ seq?: number; line: string }[]>([])
   const [run, setRun] = useState<RunState | null>(null)
 
@@ -178,15 +180,19 @@ function useHomeModel(timeZone: string): HomeModel {
     setRunning(true)
     setCancelling(false)
     setCancelError(null)
+    setProgressError(null)
     setLog([])
     setRun(null)
 
-    const unsubscribe = onTimelineProgress((payload) => {
-      if (payload.kind === 'line' && typeof payload.line === 'string') {
-        const line = payload.line
-        setLog((prev) => [...prev.slice(-80), { seq: payload.seq, line }])
-      }
-    })
+    const unsubscribe = onTimelineProgress(
+      (payload) => {
+        if (payload.kind === 'line' && typeof payload.line === 'string') {
+          const line = payload.line
+          setLog((prev) => [...prev.slice(-80), { seq: payload.seq, line }])
+        }
+      },
+      (reason) => setProgressError(reason),
+    )
 
     try {
       const result = await runTimeline({
@@ -251,6 +257,7 @@ function useHomeModel(timeZone: string): HomeModel {
     running,
     cancelling,
     cancelError,
+    progressError,
     log,
     run,
     detected,
@@ -375,6 +382,7 @@ export default function Home({
 /* ── 块 1：输入与发起 ───────────────────────────────────────── */
 function AskPanel({ model }: { model: HomeModel }) {
   const cancelAlertRef = useRevealOnChange(model.running ? model.cancelError : null)
+  const progressAlertRef = useRevealOnChange(model.running ? model.progressError : null)
   return (
     <>
       <label className="mnx-ask-label" htmlFor="mnx-ask">
@@ -446,7 +454,11 @@ function AskPanel({ model }: { model: HomeModel }) {
           <div className="mnx-progress-line">
             <i />
             <span>
-              {model.log.length ? model.log[model.log.length - 1].line : strings.home.startingCrawl}
+              {model.log.length
+                ? model.log[model.log.length - 1].line
+                : model.progressError
+                  ? strings.home.runningNoProgress
+                  : strings.home.startingCrawl}
             </span>
           </div>
           <button
@@ -457,6 +469,12 @@ function AskPanel({ model }: { model: HomeModel }) {
           >
             {model.cancelling ? strings.home.stopping : strings.home.cancel}
           </button>
+        </div>
+      )}
+
+      {model.running && model.progressError && (
+        <div ref={progressAlertRef} className="mnx-field-help" role="status" style={{ color: 'var(--warn, #fbbf24)' }}>
+          {strings.home.progressUnavailable(model.progressError)}
         </div>
       )}
 

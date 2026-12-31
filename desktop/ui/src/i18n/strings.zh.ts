@@ -76,6 +76,8 @@ export const strings = {
       appdata: '布局落点：本机应用数据目录，不进仓库',
       local: '布局落点：浏览器缓存（清缓存即丢失）',
       failed: (message: string) => `没存成：${message}`,
+      readFailed: (reason: string) =>
+        `已存布局读不出来：${reason}；当前先按默认布局显示，改动布局会覆盖原文件。`,
     },
     notes: {
       home: '壳的默认布局；只记格子，不记像素',
@@ -141,6 +143,9 @@ export const strings = {
     isTopic: '是一个话题',
     isEntity: '是一家公司 / 一只代号',
     startingCrawl: '正在启动抓取进程…',
+    runningNoProgress: '正在抓取（实时进度不可用）',
+    progressUnavailable: (reason: string) =>
+      `实时进度不可用：${reason}；抓取仍在运行，最终结果会照常回显。`,
     settings: {
       maxPerSource: '每源上限',
       sources: '消息源',
@@ -369,6 +374,8 @@ export const strings = {
     needSource: '至少选择一个消息源',
     cancelNoReason: '桌面壳没有返回失败原因',
     cancelBadResponse: '桌面壳返回的取消回执格式不对',
+    progressNoEvent: '桌面壳事件接口不可用',
+    progressNoReason: '桌面壳没有返回监听失败原因',
   },
   mode: {
     topic: '话题',

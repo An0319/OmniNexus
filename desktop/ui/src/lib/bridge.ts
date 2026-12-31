@@ -432,9 +432,15 @@ export function cancelTimeline(): Promise<CancelResult> {
   )
 }
 
-export function onTimelineProgress(callback: (payload: ProgressPayload) => void): () => void {
+export function onTimelineProgress(
+  callback: (payload: ProgressPayload) => void,
+  onError?: (reason: string) => void,
+): () => void {
   const evt = tauriEvent()
-  if (!evt) return () => {}
+  if (!evt) {
+    onError?.(strings.bridge.progressNoEvent)
+    return () => {}
+  }
   let unlisten: (() => void) | null = null
   let disposed = false
   evt
@@ -446,8 +452,11 @@ export function onTimelineProgress(callback: (payload: ProgressPayload) => void)
       if (disposed) fn()
       else unlisten = fn
     })
-    .catch(() => {
+    .catch((err: unknown) => {
       unlisten = null
+      if (disposed) return
+      const message = err instanceof Error ? err.message : String(err)
+      onError?.(message.trim() ? message : strings.bridge.progressNoReason)
     })
   return () => {
     disposed = true

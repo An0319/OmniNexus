@@ -145,6 +145,18 @@ fn cancel_with_kill<F>(state: &TimelineState, kill: F) -> Result<CancelOutcome, 
 where
     F: FnOnce(&mut Child) -> std::io::Result<()>,
 {
+    cancel_with_ops(state, |child| child.try_wait(), kill)
+}
+
+fn cancel_with_ops<P, F>(
+    state: &TimelineState,
+    mut probe: P,
+    kill: F,
+) -> Result<CancelOutcome, String>
+where
+    P: FnMut(&mut Child) -> std::io::Result<Option<ExitStatus>>,
+    F: FnOnce(&mut Child) -> std::io::Result<()>,
+{
     let (child_arc, cancelled) = {
         let guard = state
             .inner
@@ -160,17 +172,23 @@ where
         .lock()
         .map_err(|_| "子进程句柄锁异常".to_string())?;
     // 进程已自行结束（界面可能还没收到结果）：按「已结束」处理，不报错、不标取消。
-    match child.try_wait() {
+    // 状态检查本身失败时不能冒充「已结束」，否则用户点取消只看到没反应。
+    match probe(&mut child) {
         Ok(Some(_)) => return Ok(CancelOutcome::from_status(CancelStatus::AlreadyFinished)),
         Ok(None) => {}
-        Err(_) => return Ok(CancelOutcome::from_status(CancelStatus::AlreadyFinished)),
+        Err(err) => {
+            return Ok(CancelOutcome {
+                status: CancelStatus::Failed,
+                message: Some(format!("检查抓取进程状态失败：{err}")),
+            })
+        }
     }
     cancelled.store(true, Ordering::SeqCst);
     match kill(&mut child) {
         Ok(()) => Ok(CancelOutcome::from_status(CancelStatus::Cancelled)),
         Err(err) => {
             // kill 失败时再看一眼：若恰在这瞬间结束，撤掉取消标记，让结果按正常路径回传。
-            match child.try_wait() {
+            match probe(&mut child) {
                 Ok(Some(_)) => {
                     cancelled.store(false, Ordering::SeqCst);
                     Ok(CancelOutcome::from_status(CancelStatus::AlreadyFinished))
@@ -765,6 +783,36 @@ fn join_lines(lines: &[String]) -> String {
     lines.join("\n")
 }
 
+/// 壳自己追加的诊断行前缀：与引擎输出区分开，不改写引擎原有行。
+const SHELL_NOTE_PREFIX: &str = "[omninexus-shell] ";
+
+fn push_shell_note(lines: &Arc<Mutex<Vec<String>>>, text: String) {
+    if let Ok(mut guard) = lines.lock() {
+        guard.push(format!("{SHELL_NOTE_PREFIX}{text}"));
+    }
+}
+
+/// 逐行读管道：正常 EOF 返回 None，读错误返回原因（调用方负责把它记成可见诊断）。
+fn read_lines<R: BufRead>(reader: &mut R, mut on_line: impl FnMut(u64, &str)) -> Option<String> {
+    let mut seq: u64 = 0;
+    let mut raw: Vec<u8> = Vec::new();
+    loop {
+        raw.clear();
+        match reader.read_until(b'\n', &mut raw) {
+            Ok(0) => return None,
+            Ok(_) => {
+                while matches!(raw.last(), Some(b'\n' | b'\r')) {
+                    raw.pop();
+                }
+                let line = String::from_utf8_lossy(&raw).to_string();
+                seq += 1;
+                on_line(seq, &line);
+            }
+            Err(err) => return Some(err.to_string()),
+        }
+    }
+}
+
 /// 一次性执行的命令（注册 / 核验 / 列表 / 链校验 / 对账）。
 /// script 是相对仓库根的脚本路径，必须作为第一个参数传给 Python。
 fn run_once(
@@ -1071,30 +1119,32 @@ fn run_timeline_blocking(
     let stdout_thread = {
         let app = app.clone();
         let buffer = Arc::clone(&out_lines);
+        let warn_lines = Arc::clone(&err_lines);
         thread::spawn(move || {
             if let Some(pipe) = stdout_pipe {
                 let mut reader = BufReader::new(pipe);
-                let mut seq: u64 = 0;
-                let mut raw: Vec<u8> = Vec::new();
-                loop {
-                    raw.clear();
-                    match reader.read_until(b'\n', &mut raw) {
-                        Ok(0) | Err(_) => break,
-                        Ok(_) => {
-                            while matches!(raw.last(), Some(b'\n' | b'\r')) {
-                                raw.pop();
-                            }
-                            let line = String::from_utf8_lossy(&raw).to_string();
-                            seq += 1;
-                            let _ = app.emit(
-                                PROGRESS_EVENT,
-                                serde_json::json!({ "kind": "line", "seq": seq, "line": line }),
+                let mut emit_failed = false;
+                let read_err = read_lines(&mut reader, |seq, line| {
+                    if !emit_failed {
+                        if let Err(err) = app.emit(
+                            PROGRESS_EVENT,
+                            serde_json::json!({ "kind": "line", "seq": seq, "line": line }),
+                        ) {
+                            emit_failed = true;
+                            push_shell_note(
+                                &warn_lines,
+                                format!("进度事件发送失败：{err}（实时日志可能不刷新；完整结果仍会回传）"),
                             );
-                            if let Ok(mut guard) = buffer.lock() {
-                                guard.push(line);
-                            }
                         }
                     }
+                    if let Ok(mut guard) = buffer.lock() {
+                        guard.push(line.to_string());
+                    }
+                });
+                if let Some(err) = read_err {
+                    let note = format!("读取 stdout 失败：{err}（后续输出可能缺失）");
+                    push_shell_note(&buffer, note.clone());
+                    push_shell_note(&warn_lines, note);
                 }
             }
         })
@@ -1105,21 +1155,13 @@ fn run_timeline_blocking(
         thread::spawn(move || {
             if let Some(pipe) = stderr_pipe {
                 let mut reader = BufReader::new(pipe);
-                let mut raw: Vec<u8> = Vec::new();
-                loop {
-                    raw.clear();
-                    match reader.read_until(b'\n', &mut raw) {
-                        Ok(0) | Err(_) => break,
-                        Ok(_) => {
-                            while matches!(raw.last(), Some(b'\n' | b'\r')) {
-                                raw.pop();
-                            }
-                            let line = String::from_utf8_lossy(&raw).to_string();
-                            if let Ok(mut guard) = buffer.lock() {
-                                guard.push(line);
-                            }
-                        }
+                let read_err = read_lines(&mut reader, |_, line| {
+                    if let Ok(mut guard) = buffer.lock() {
+                        guard.push(line.to_string());
                     }
+                });
+                if let Some(err) = read_err {
+                    push_shell_note(&buffer, format!("读取 stderr 失败：{err}（后续错误信息可能缺失）"));
                 }
             }
         })
@@ -1133,10 +1175,15 @@ fn run_timeline_blocking(
 
     let exit_code = status.code();
     let was_cancelled = cancelled.load(Ordering::SeqCst);
-    let _ = app.emit(
+    if let Err(err) = app.emit(
         PROGRESS_EVENT,
         serde_json::json!({ "kind": "exit", "exitCode": exit_code, "cancelled": was_cancelled }),
-    );
+    ) {
+        push_shell_note(
+            &err_lines,
+            format!("进度结束事件发送失败：{err}（不影响本次结果回传）"),
+        );
+    }
 
     let stdout_text = out_lines
         .lock()
@@ -1728,6 +1775,77 @@ mod tests {
         clear_running(&state, id);
     }
 
+    /// 状态检查失败：必须回传 failed + 原因，不能冒充「已结束」让取消静默失效。
+    #[test]
+    fn cancel_reports_probe_failure_instead_of_already_finished() {
+        let state = TimelineState::default();
+        let python = python_binary(None, None).expect("本机至少要有一个可用的 Python 3");
+        let (id, child, cancelled) = spawn_registered(&state, &python, "import time; time.sleep(30)");
+        let kill_called = std::cell::Cell::new(false);
+        let outcome = cancel_with_ops(
+            &state,
+            |_| {
+                Err(std::io::Error::new(
+                    std::io::ErrorKind::Other,
+                    "模拟状态检查失败",
+                ))
+            },
+            |_| {
+                kill_called.set(true);
+                Ok(())
+            },
+        )
+        .expect("检查失败要作为回执返回");
+        assert_eq!(outcome.status, CancelStatus::Failed);
+        let message = outcome.message.clone().unwrap_or_default();
+        assert!(message.contains("模拟状态检查失败"), "message={message}");
+        assert!(!cancelled.load(Ordering::SeqCst), "检查失败后不能留下取消标记");
+        assert!(!kill_called.get(), "状态不明时不应继续杀进程");
+        let wire = serde_json::to_value(&outcome).expect("回执要能序列化给桥");
+        assert_eq!(wire["status"], "failed");
+        assert!(wire["message"].as_str().is_some_and(|text| !text.is_empty()));
+        let _ = child.lock().expect("子进程句柄锁").kill();
+        let _ = wait_for_child(&child);
+        clear_running(&state, id);
+    }
+
+    struct FailingReader {
+        pending: Vec<u8>,
+    }
+
+    impl std::io::Read for FailingReader {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.pending.is_empty() {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::BrokenPipe,
+                    "模拟管道读错误",
+                ));
+            }
+            let n = self.pending.len().min(buf.len());
+            buf[..n].copy_from_slice(&self.pending[..n]);
+            self.pending.drain(..n);
+            Ok(n)
+        }
+    }
+
+    /// 管道读错误要返回原因，已经读到的行照常保留；诊断行带壳前缀，不冒充引擎输出。
+    #[test]
+    fn read_lines_reports_pipe_error_without_dropping_earlier_lines() {
+        let mut reader = BufReader::new(FailingReader {
+            pending: b"first line\n".to_vec(),
+        });
+        let mut lines: Vec<String> = Vec::new();
+        let err = read_lines(&mut reader, |seq, line| lines.push(format!("#{seq} {line}")));
+        assert_eq!(lines, vec!["#1 first line".to_string()]);
+        let err = err.expect("读错误不能被当成正常 EOF");
+        assert!(err.contains("模拟管道读错误"), "{err}");
+        let notes: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+        push_shell_note(&notes, "读取 stdout 失败".to_string());
+        let notes = notes.lock().unwrap();
+        assert_eq!(notes.len(), 1);
+        assert!(notes[0].starts_with(SHELL_NOTE_PREFIX), "{:?}", notes[0]);
+    }
+
     fn sample_sources() -> Vec<SourceInfo> {
         vec![
             SourceInfo {
@@ -1840,6 +1958,178 @@ mod tests {
         assert!(
             output.status.success(),
             "时区渲染单测未通过：{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
+    /// 界面错误可观测性单测：进度监听失败要回调 onError，损坏布局要带出 loadError 而不是当成无布局。
+    #[test]
+    fn ui_progress_and_layout_errors_are_observable() {
+        let root = repo_root().expect("仓库根");
+        let module = root.join("desktop/ui/src");
+        let base = format!("file:///{}", module.to_string_lossy().replace('\\', "/"));
+        let script = r##"
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+
+const loader = `
+import { existsSync, statSync } from 'node:fs'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import path from 'node:path'
+export async function resolve(specifier, context, nextResolve) {
+  if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.startsWith('file:')) {
+    const base = path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier)
+    for (const candidate of [base, base + '.ts', base + '.tsx', path.join(base, 'index.ts'), path.join(base, 'index.tsx')]) {
+      if (existsSync(candidate) && statSync(candidate).isFile()) {
+        return nextResolve(pathToFileURL(candidate).href, context)
+      }
+    }
+  }
+  return nextResolve(specifier, context)
+}
+`;
+register(`data:text/javascript,${encodeURIComponent(loader)}`);
+
+const root = process.env.MNX_UI_SRC;
+const { onTimelineProgress } = await import(`${root}/lib/bridge.ts`);
+const { loadLayout, saveLayout } = await import(`${root}/layout/store.ts`);
+
+delete globalThis.__TAURI__;
+{
+  const errors = [];
+  const off = onTimelineProgress(() => {}, (reason) => errors.push(reason));
+  assert.equal(errors.length, 1);
+  assert.ok(errors[0].includes('事件接口不可用'), errors[0]);
+  off();
+}
+{
+  globalThis.__TAURI__ = { event: { listen: async () => { throw new Error('模拟监听失败'); } } };
+  const errors = [];
+  const off = onTimelineProgress(() => {}, (reason) => errors.push(reason));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(errors.length, 1);
+  assert.ok(errors[0].includes('模拟监听失败'), errors[0]);
+  off();
+}
+{
+  globalThis.__TAURI__ = {
+    event: {
+      listen: async (_name, handler) => {
+        handler({ payload: { kind: 'line', seq: 1, line: 'hello' } });
+        return () => {};
+      },
+    },
+  };
+  const lines = [];
+  const errors = [];
+  const off = onTimelineProgress((p) => lines.push(p.line), (reason) => errors.push(reason));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(lines, ['hello']);
+  assert.equal(errors.length, 0);
+  off();
+}
+
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (key) => (store.has(key) ? store.get(key) : null),
+  setItem: (key, value) => store.set(key, String(value)),
+  removeItem: (key) => store.delete(key),
+};
+let layoutContent = null;
+let layoutWritable = true;
+globalThis.__TAURI__ = {
+  core: {
+    invoke: async (cmd) => {
+      if (cmd === 'layout_read') {
+        return {
+          exitCode: 0,
+          stdout: '',
+          stderr: '',
+          cancelled: false,
+          data: { path: 'C:/appdata/layouts/home__default-home.json', writable: layoutWritable, content: layoutContent },
+        };
+      }
+      if (cmd === 'layout_write') {
+        return {
+          exitCode: 0,
+          stdout: '',
+          stderr: '',
+          cancelled: false,
+          data: { path: 'C:/appdata/layouts/home__default-home.json', bytes: 10 },
+        };
+      }
+      throw new Error(`unexpected command ${cmd}`);
+    },
+  },
+};
+{
+  layoutWritable = true;
+  layoutContent = '{bad json';
+  const result = await loadLayout('home', 'default-home');
+  assert.equal(result.layout, null);
+  assert.equal(result.state.backend, 'appdata');
+  assert.equal(result.state.error, null);
+  assert.ok(result.state.loadError && result.state.loadError.includes('不是合法 JSON'), String(result.state.loadError));
+}
+{
+  layoutWritable = true;
+  layoutContent = JSON.stringify({ version: 'mnx-layout/1', surface: 'home' });
+  const result = await loadLayout('home', 'default-home');
+  assert.equal(result.layout, null);
+  assert.ok(result.state.loadError && result.state.loadError.includes('grid.columns'), String(result.state.loadError));
+}
+{
+  layoutWritable = true;
+  layoutContent = JSON.stringify({
+    version: 'mnx-layout/1',
+    layout_id: 'default-home',
+    surface: 'home',
+    grid: { columns: 12 },
+    blocks: [],
+    saved_at: '2026-12-31T00:00:00+08:00',
+  });
+  const result = await loadLayout('home', 'default-home');
+  assert.ok(result.layout);
+  assert.equal(result.state.loadError, null);
+}
+{
+  layoutWritable = true;
+  layoutContent = null;
+  const result = await loadLayout('home', 'default-home');
+  assert.equal(result.layout, null);
+  assert.equal(result.state.loadError, null);
+}
+{
+  layoutWritable = false;
+  store.set('mnx-layout:home:default-home', '{bad');
+  const result = await loadLayout('home', 'default-home');
+  assert.equal(result.layout, null);
+  assert.equal(result.state.backend, 'local');
+  assert.ok(result.state.loadError && result.state.loadError.includes('不是合法 JSON'), String(result.state.loadError));
+}
+{
+  layoutWritable = true;
+  const state = await saveLayout({
+    version: 'mnx-layout/1',
+    layout_id: 'default-home',
+    surface: 'home',
+    grid: { columns: 12 },
+    blocks: [],
+    saved_at: '2026-12-31T00:00:00+08:00',
+  });
+  assert.equal(state.backend, 'appdata');
+  assert.equal(state.loadError, null);
+}
+console.log('ui error state checks passed');
+"##;
+        let output = Command::new("node")
+            .args(["--experimental-strip-types", "--input-type=module", "-e", script])
+            .env("MNX_UI_SRC", &base)
+            .output()
+            .expect("需要本机 Node 运行界面错误可观测性单测");
+        assert!(
+            output.status.success(),
+            "界面错误可观测性单测未通过：{}",
             String::from_utf8_lossy(&output.stderr)
         );
     }

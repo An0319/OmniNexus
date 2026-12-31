@@ -19,6 +19,8 @@ export interface StoreState {
   path: string | null
   /** 落盘失败原因；没失败为 null */
   error: string | null
+  /** 已有布局读不出来（损坏 / 形状不对）的原因；无旧布局或读取成功为 null */
+  loadError: string | null
 }
 
 interface LayoutReadData {
@@ -41,18 +43,25 @@ export function layoutName(surface: string, layoutId: string): string {
   return `${surface}__${layoutId}`
 }
 
-/** 只做最低限度的形状核对：解析成功且像布局，否则当没有布局。 */
-function parseLayout(text: string): LayoutDoc | null {
+/** 只做最低限度的形状核对：解析成功且像布局；失败时带回原因，不把损坏当成「没有布局」。 */
+function parseLayout(text: string): { layout: LayoutDoc | null; error: string | null } {
+  let parsed: unknown
   try {
-    const doc = JSON.parse(text) as LayoutDoc
-    if (!doc || typeof doc !== 'object') return null
-    if (typeof doc.version !== 'string' || typeof doc.surface !== 'string') return null
-    if (!doc.grid || typeof doc.grid.columns !== 'number') return null
-    if (!Array.isArray(doc.blocks)) return null
-    return doc
-  } catch {
-    return null
+    parsed = JSON.parse(text)
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err)
+    return { layout: null, error: `不是合法 JSON（${reason}）` }
   }
+  const doc = parsed as LayoutDoc
+  if (!doc || typeof doc !== 'object') return { layout: null, error: '顶层不是对象' }
+  if (typeof doc.version !== 'string' || typeof doc.surface !== 'string') {
+    return { layout: null, error: '缺少 version 或 surface' }
+  }
+  if (!doc.grid || typeof doc.grid.columns !== 'number') {
+    return { layout: null, error: '缺少 grid.columns' }
+  }
+  if (!Array.isArray(doc.blocks)) return { layout: null, error: '缺少 blocks 数组' }
+  return { layout: doc, error: null }
 }
 
 export async function loadLayout(
@@ -66,19 +75,31 @@ export async function loadLayout(
   const data = result.ok && result.exitCode === 0 ? result.data : null
 
   if (data && data.writable === true) {
-    const layout = typeof data.content === 'string' && data.content.trim() ? parseLayout(data.content) : null
+    const content = typeof data.content === 'string' && data.content.trim() ? data.content : null
+    if (content) {
+      const parsed = parseLayout(content)
+      return {
+        layout: parsed.layout,
+        state: { backend: 'appdata', path: data.path ?? null, error: null, loadError: parsed.error },
+      }
+    }
     /* 没有已存布局 = 首次打开，用壳的默认布局；落点仍是 app data。 */
-    return { layout, state: { backend: 'appdata', path: data.path ?? null, error: null } }
+    return {
+      layout: null,
+      state: { backend: 'appdata', path: data.path ?? null, error: null, loadError: null },
+    }
   }
 
   const raw = localStorage.getItem(localKey(surface, layoutId))
+  const parsed = raw ? parseLayout(raw) : { layout: null, error: null }
   return {
-    layout: raw ? parseLayout(raw) : null,
+    layout: parsed.layout,
     state: {
       backend: 'local',
       path: null,
       /* 浏览器里跑（没有 Tauri）不算失败；真失败才把原因带回界面。 */
       error: result.available === false ? null : result.message ?? result.stderr ?? null,
+      loadError: parsed.error,
     },
   }
 }
@@ -91,7 +112,7 @@ export async function saveLayout(doc: LayoutDoc): Promise<StoreState> {
 
   if (result.ok && result.exitCode === 0) {
     const data = result.data as LayoutWriteData | null
-    return { backend: 'appdata', path: data?.path ?? null, error: null }
+    return { backend: 'appdata', path: data?.path ?? null, error: null, loadError: null }
   }
 
   localStorage.setItem(localKey(doc.surface, doc.layout_id), JSON.stringify(doc))
@@ -99,5 +120,6 @@ export async function saveLayout(doc: LayoutDoc): Promise<StoreState> {
     backend: 'local',
     path: null,
     error: result.available === false ? null : result.message ?? result.stderr ?? null,
+    loadError: null,
   }
 }
