@@ -84,8 +84,8 @@ Node 版本满足 Vite 8 的要求（`^20.19.0 || >=22.12.0`）。
 
 | 命令 | 工作目录 | 结果 |
 |---|---|---|
-| `npm run build` | `desktop/ui` | 退出码 0；`✓ 26 modules transformed`；`✓ built in 454ms`；产物在 `desktop/ui/dist/`：`index.html` 412 B、`index-*.css` 65770 B、`index-*.js` 280855 B |
-| `cargo build` | `desktop/src-tauri` | 退出码 0；耗时 28.53s（增量）；产物 `target\debug\OmniNexus.exe`，13,579,264 字节 |
+| `npm run build` | `desktop/ui` | 退出码 0；`✓ 36 modules transformed`；`✓ built in 702ms`；产物在 `desktop/ui/dist/`：`index.html` 412 B、`assets/index-*.css` 69.36 kB、`assets/index-*.js` 312.24 kB |
+| `cargo build` | `desktop/src-tauri` | 退出码 0；耗时 14.23s（增量）；产物 `target\debug\OmniNexus.exe`，13,753,856 字节 |
 | `cargo run` | `desktop/src-tauri` | 打开窗口，标题「脉络 · 预注册验证流水线（F 桌面壳）」，尺寸按逻辑像素 1280×900 |
 
 窗口宽高写在 `desktop/src-tauri/tauri.conf.json` 的 `width`/`height`（1280/900），按逻辑像素解释。本机为 150% 缩放，屏幕上实际占 1920×1350 物理像素；**判据定为逻辑像素，不改 `tauri.conf.json`**，免得不同缩放的机器各写一套尺寸。
@@ -113,10 +113,10 @@ Node 版本满足 Vite 8 的要求（`^20.19.0 || >=22.12.0`）。
 | 命令 | 工作目录 | 结果 |
 |---|---|---|
 | `python desktop/tools/prepare_runtime.py` | 仓库根 | 退出码 0；下载/校验官方 zip 并装依赖；末尾打印裁剪后的空 PATH 探测结果：`python=3.12.10`、`requests=2.34.2`、`pandas=2.3.3`、`numpy=2.3.5`，并写 `resources/runtime-manifest.json` |
-| `cargo test -- --test-threads=1` | `desktop/src-tauri` | 退出码 0；19 条测试全绿（含 1 条 Windows 专用），耗时约 8.07s |
-| `npm run build` | `desktop/ui` | 退出码 0；`✓ 30 modules transformed`、`✓ built in 557ms` |
+| `cargo test -- --test-threads=1` | `desktop/src-tauri` | 退出码 0；23 条测试全绿（含 1 条 Windows 专用），耗时约 9.32s |
+| `npm run build` | `desktop/ui` | 退出码 0；`✓ 36 modules transformed`、`✓ built in 702ms` |
 
-19 条测试里与解释器/安装态相关的有：`desktop_identifier_is_formal_name`（`tauri.conf.json` 的 `identifier` 必须是 `com.omninexus.desktop`）、`probe_rejects_missing_file`、`missing_message_lists_places_and_manual_step`、`falls_back_when_explicit_path_is_missing`、`env_override_is_used`、`install_dir_scan_finds_a_working_python`、`bundled_python_is_preferred_before_system_python`（显式路径不存在时也先落到随包解释器）、`bundled_runtime_used_when_path_and_system_python_hidden`（**等价隐藏系统 Python**：PATH 置空，`LOCALAPPDATA`/`USERPROFILE`/`ProgramFiles`/`ProgramFiles(x86)`/`SystemDrive` 全指向空临时目录，仍发现随包解释器且探测通过）、`resolve_roots_separates_bundled_engine_and_workspace`（安装态引擎根与可写工作区分开，源码模式两处同根，缺引擎报错带检查位置）、`bundled_python_runs_engine_and_registry_from_install_layout`（模拟安装布局下用随包 Python 跑 `timeline.py --list-sources` 与 `registry/cli.py list`，并在 `env_clear()` 无 PATH 子进程里各再跑一遍）。
+23 条测试里与解释器/安装态相关的有：`desktop_identifier_is_formal_name`（`tauri.conf.json` 的 `identifier` 必须是 `com.omninexus.desktop`）、`probe_rejects_missing_file`、`missing_message_lists_places_and_manual_step`、`falls_back_when_explicit_path_is_missing`、`env_override_is_used`、`install_dir_scan_finds_a_working_python`、`bundled_python_is_preferred_before_system_python`（显式路径不存在时也先落到随包解释器）、`bundled_runtime_used_when_path_and_system_python_hidden`（**等价隐藏系统 Python**：PATH 置空，`LOCALAPPDATA`/`USERPROFILE`/`ProgramFiles`/`ProgramFiles(x86)`/`SystemDrive` 全指向空临时目录，仍发现随包解释器且探测通过）、`resolve_roots_separates_bundled_engine_and_workspace`（安装态引擎根与可写工作区分开，源码模式两处同根，缺引擎报错带检查位置）、`bundled_python_runs_engine_and_registry_from_install_layout`（模拟安装布局下用随包 Python 跑 `timeline.py --list-sources` 与 `registry/cli.py list`，并在 `env_clear()` 无 PATH 子进程里各再跑一遍）。
 
 没做到的一层：没有卸掉本机 Python 去真跑界面，也没有干净 Windows 电脑可双击安装；真机安装与界面点击验证归 D3-3（等价验证见下一节）。
 
