@@ -1,6 +1,6 @@
 # 数据与文档权利清单
 
-> 创建日：2026-12-04 ｜ 依据决策：`docs/架构审计.md` D18 ｜ 适用许可：GNU AGPL-3.0（代码与可执行规则集）、CC BY-SA 4.0（作者原创文档与标注数据）
+> 创建日：2026-12-04 ｜ 依据决策：`docs/决策账本.md` D18 ｜ 适用许可：GNU AGPL-3.0（代码与可执行规则集）、CC BY-SA 4.0（作者原创文档与标注数据）
 > 本文件只回答一件事：仓库里哪份文件由本项目授权、哪份不能授权。许可证全文见 `LICENSE` 与 `LICENSES/CC-BY-SA-4.0.txt`。
 
 ## 1. 审计范围与方法
@@ -16,7 +16,7 @@
 | `LICENSE`、`LICENSES/**` | 许可证文本 | 各许可证发布方 | 不适用 | 按各自许可证原文使用，不再二次授权 |
 | `NOTICE`、`DATASETS.md`、`CONTRIBUTING.md` | 项目声明与治理说明 | 项目作者 | CC BY-SA 4.0 | 项目名与商标不随许可授权；官方版本以本仓库为准 |
 | `README.md`、`README.en.md`、`ROADMAP.md`、`POSITION.md`、`DECISIONS.md` | 项目说明与治理正本 | 项目作者 | CC BY-SA 4.0 | 同上 |
-| `phase0/**/*.md`、`phase0/**/*.html`、`content/**/*.md`、`desktop/README*.md`、`desktop/ui/**/*.md` | 方法论、判据说明、复盘长文、核验记录 | 项目作者 | CC BY-SA 4.0 | 文中引用的第三方原文仍归原权利人 |
+| `phase0/**/*.md`、`phase0/**/*.html`、`本地资料/content/**/*.md`、`desktop/README*.md`、`desktop/ui/**/*.md` | 方法论、判据说明、复盘长文、核验记录 | 项目作者 | CC BY-SA 4.0 | 文中引用的第三方原文仍归原权利人 |
 | `omninexus/**`、`tools/**`、`tests/**`、`scripts/**`、`phase0/**/*.py`、`phase0/**/*.sh`、`dashboard/**`（除 `*.md`）、`desktop/ui/**`（除 `*.md`）、`desktop/src-tauri/**`、`requirements.txt`、`.github/**` | 软件代码、构建配置与依赖锁文件 | 项目作者 | AGPL-3.0-only | 含 CI 配置与依赖清单；`dashboard/public/brand/*.svg` 为品牌图形文件，按同一许可分发，不附加额外限制（`NOTICE` 第七节） |
 | `chains/*.yaml` | 链配置与预注册判定参数 | 项目作者 | AGPL-3.0-only | 属可执行配置，不按文档授权 |
 | `phase0/timeline/rulesets/*.json` | 可执行判据规则集 | 项目作者 | AGPL-3.0-only | 按 R24 属判据资产，不使用 CC 协议 |
@@ -92,7 +92,7 @@
 
 ## 6. 复核触发条件
 
-出现下列任一情形时更新本清单，并在 `docs/架构审计.md` D18 登记：
+出现下列任一情形时更新本清单，并在 `docs/决策账本.md` D18 登记：
 
 1. 新增数据集、标注批次或第三方来源。
 2. 某来源的服务条款或授权状态变化。

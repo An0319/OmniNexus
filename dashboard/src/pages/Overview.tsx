@@ -266,7 +266,7 @@ function BudgetBar() {
 export function Overview({ onOpenChain }: { onOpenChain: (chainId: string) => void }) {
   const { t } = useI18n()
   const chains = useMemo(() => buildChainViews(), [])
-  // E9 运行态（架构审计 D13）：运行时 fetch 单文件，失败回落三态（C3 第 4 态数据源）
+  // E9 运行态（决策账本 D13）：运行时 fetch 单文件，失败回落三态（C3 第 4 态数据源）
   const runState = useRunState()
   const runUnfinished = isRunUnfinished(runState)
 

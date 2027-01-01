@@ -40,7 +40,6 @@ probe_new_sources.json
 probe-output.txt
 
 # 本地密钥（绝不入库）
-openalex_key.local
 *.local
 
 # 环境变量文件（绝不入库）
@@ -57,25 +56,27 @@ openalex_key.local
 Thumbs.db
 .DS_Store
 
-# 临时脉络稿（本地思考用，永不入库）；2026-11-29 已统一收纳到 `临时文件-归档/`
+# 临时脉络稿（本地思考用，永不入库）；2026-11-29 已统一收纳到 `本地资料/临时文件-归档/`
 临时文件-*
 
 # HTML 分享包（Trae 导出的一次性副本，可再生；ERR-056 曾险被 git add -A 误加）
 .trae-html-share-packages/
 
 # 概念版预览页：非最终产物、内嵌已消耗样本的旧口径（rules_v2-zh.3）输出，
-# 公开易被误读为产物或可引用结论；仅本地留存。若日后要公开发布，删掉这两行再 git add。
-app/preview/
+# 公开易被误读为产物或可引用结论；仅本地留存。若日后要公开发布，删掉下一行再 git add。
 app/ui/
 
 # 接手者行为约束（本地文件，永不入库）
 AGENTS.md
 .trae/
 
-# 设计文档 / 思考逻辑 / 设计源文件——公开仓库不含，仅保留本地
-docs/
+# 设计文档 / 思考逻辑 / 设计源文件——公开仓库不含，仅保留本地；
+# 仅按精确路径放行必须入库的账本正本（错账卷、决策账本），不做整目录放开
+docs/*
+!docs/错账卷*.md
+!docs/决策账本.md
 design-system/
-Figma - Loading Animation - First Version/
+本地资料/Figma - Loading Animation - First Version/
 产品详细概念.md
 # 工具箱（数据源与插件管理）：本地工作台，不入库、仅本地留存
 工具箱/
@@ -84,10 +85,9 @@ Figma - Loading Animation - First Version/
 待确认-删除/
 
 # 内容工作底稿（大纲/草稿只留本地，公开仓库只含成稿）
-content/*-大纲.md
+本地资料/content/*-大纲.md
 
 # Node 构建产物
 node_modules/
-dashboard/dist/
-# 桌面壳运行日志落点（仅匹配仓库根 out/，不影响 phase0/timeline/out/ 自带忽略）
-/out/
+# 桌面壳运行日志落点（仅匹配 本地资料/out/，不影响 phase0/timeline/out/ 自带忽略）
+/本地资料/out/

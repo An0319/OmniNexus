@@ -177,7 +177,7 @@ def main() -> int:
             return 0
         print("[runtime] 版本或依赖清单已变，重建")
 
-    cache_dir = Path(os.environ.get("TEMP", str(ROOT / "out"))) / "mnx-runtime-cache"
+    cache_dir = Path(os.environ.get("TEMP", str(ROOT / "本地资料" / "out"))) / "mnx-runtime-cache"
     zip_path = cache_dir / f"python-{PYTHON_VERSION}-embed-amd64.zip"
     download_python_zip(zip_path)
     extract_runtime(zip_path)

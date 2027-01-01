@@ -1,5 +1,5 @@
 /**
- * E9 运行态装载（架构审计 D13）：运行时 fetch data/run_state.json——
+ * E9 运行态装载（决策账本 D13）：运行时 fetch data/run_state.json——
  * 全站唯一运行时 fetch 例外（M2「构建期内联、无 fetch」的已拍板豁免）。
  *
  * 语义按实情命名：Pages 有缓存延迟，所见不是实时"正在跑"，

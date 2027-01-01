@@ -155,7 +155,7 @@ export interface RunLedgerEvent {
 export type TimelineKind = 'attempt' | 'revision' | 'reset'
 
 /**
- * data/run_state.json：E9 运行态（架构审计 D13）。日更开工即写、正常收尾才覆盖
+ * data/run_state.json：E9 运行态（决策账本 D13）。日更开工即写、正常收尾才覆盖
  * finished；中途崩溃保持 started 态随快照提交上线。看板运行时 fetch 此单文件
  * （全站唯一 fetch 例外），语义是「已开工未收尾」，非实时"正在跑"。
  */
