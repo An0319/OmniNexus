@@ -1,31 +1,52 @@
-<img src="dashboard/public/brand/OmniNexus-logo.svg" alt="OmniNexus" width="96">
-
-# 脉络 · OmniNexus
-
-**把跨域传导假设变成可预注册、可复算、留账本的判定工具。** 个人自用阶段，不构成投资建议。
-
-[![测试与构建守卫](https://github.com/An0319/OmniNexus/actions/workflows/test.yml/badge.svg)](https://github.com/An0319/OmniNexus/actions/workflows/test.yml)
-[![validate · 只验证不生产](https://github.com/An0319/OmniNexus/actions/workflows/validate.yml/badge.svg)](https://github.com/An0319/OmniNexus/actions/workflows/validate.yml)
-[![T1 无人值守日更](https://github.com/An0319/OmniNexus/actions/workflows/daily-update.yml/badge.svg)](https://github.com/An0319/OmniNexus/actions/workflows/daily-update.yml)
-
-中文 | [English](README.en.md)
-
-产品定位唯一正本：[POSITION.md](POSITION.md)。
-
-[这是什么](#这是什么) · [功能](#功能) · [快速开始](#快速开始) · [数据落在哪](#数据落在哪) · [安全边界与局限](#安全边界与局限) · [许可](#许可) · [开发与测试](#开发与测试)
+<p align="center">
+  <img src="dashboard/public/brand/OmniNexus-logo-white.svg" width="88" height="88" alt="OmniNexus">
+</p>
+<h1 align="center">脉络 · OmniNexus</h1>
+<p align="center">
+  <strong>内核极简的跨域推理操作系统</strong><br>
+  给自带假设与数据、要验证跨域传导关系的人 · 目前没有外部用户<br>
+  判定线先于数据 · 失败与灰区照实保留 · 公开仓库全程可核<br>
+  定位正本见 <a href="POSITION.md">POSITION.md</a>
+</p>
+<p align="center">
+  <a href="https://github.com/An0319/OmniNexus/actions/workflows/test.yml"><img src="https://github.com/An0319/OmniNexus/actions/workflows/test.yml/badge.svg" alt="测试与构建守卫"></a>
+  <a href="https://github.com/An0319/OmniNexus/actions/workflows/validate.yml"><img src="https://github.com/An0319/OmniNexus/actions/workflows/validate.yml/badge.svg" alt="validate · 只验证不生产"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg" alt="AGPL-3.0-only"></a>
+  <a href="requirements.txt"><img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-brightgreen" alt="Python"></a>
+</p>
+<p align="center">
+  <a href="#这是什么">这是什么</a> ·
+  <a href="#给谁用">给谁用</a> ·
+  <a href="#凭什么信你">凭什么信你</a> ·
+  <a href="#功能">功能</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#安全边界与局限">安全边界与局限</a> ·
+  <a href="#开发与测试">开发与测试</a> ·
+  <a href="README.en.md">English</a>
+</p>
 
 ## 这是什么
 
-给想用公开数据自己验证「A 是否领先 B」的研究者、学生和开发者。项目目前处于个人自用阶段，没有外部用户，也不提供支持承诺。
+脉络（OmniNexus）把一条假设的验证过程变成可复核的记录，流程只有四步：在两条公开数据序列之间检验领先—滞后关联 → 把窗口、滞后范围、判定线与降级路径先写进配置 → 按冻结口径跑出判定 → 留下来源、参数、规则与运行记录供复核。
 
-流程只有四步：在两条公开数据序列之间检验领先—滞后关联 → 把窗口、滞后范围、判定线与降级路径先写进配置 → 按冻结口径跑出判定 → 留下来源、参数、规则与运行记录供复核。
-
-**不做什么**
-
+- **本地优先**：桌面壳只在本机调用 Python 流水线，看板是纯静态页面，项目没有服务器，不上传数据。
+- **预注册**：判定线在数据之前写进 `chains/*.yaml` 的 `judgement` 段并冻结；未通过、灰区、证伪都照实保留。
 - **不构成投资建议**：不输出买卖点、目标价或收益承诺，也不暗示提前量或收益；历史相关性不代表未来收益，全部内容仅供研究方法参考。
 - **不替使用者下结论**：只提供预注册判定的结果与过程记录，验证预算、方法与决策由使用者自己承担。
-- **不做事后调参**：判定线在数据之前写进 `chains/*.yaml` 的 `judgement` 段并冻结，修订必须登记并计尝试额度；未通过、灰区、证伪都照实保留。早期概念「套利引擎」「实时预期差」已退役，不再作为能力或承诺。
-- **不是后台服务，也不上传数据**：桌面壳只在本机调用 Python 流水线，看板是纯静态页面，项目没有服务器。
+
+## 给谁用
+
+给手上已有假设与公开数据、想自己跑完一轮预注册验证并留下可复核记录的人。领域不设限：现有三条预注册链都在金融领域，只作举证，不是产品边界。
+
+目前没有外部用户，也没有 Release 或安装包，桌面壳需从源码构建；界面只有中文。
+
+## 凭什么信你
+
+- **判定线先于数据**：`chains/*.yaml` 的 `judgement` 段在数据写入前注册，冻结后任何修改都必须新增 `revisions` 条目并消耗尝试额度（工具强制，不靠自觉）。
+- **失败照实保留**：阶段 0 三条链全部未通过，尝试预算 3/3 用尽；批次一临床 XBI 落在灰区、未成立，留出段未开封，见 [phase0/batch1_report.md](phase0/batch1_report.md)。
+- **没过关的数字不引用**：中文事件判据最新样本 `zh_fresh_20261213` 95 条，「作者实战直觉 vs 书面判据」一致率 71.58%（68/95）、κ 0.3903，未过 90% 第一关，本批引擎数字不得引用，见 [disagreements.md](phase0/timeline/zh_fresh_20261213/disagreements.md)（门槛见 [ROADMAP.md](ROADMAP.md) §2.2）。
+- **过程可核**：每次运行写 `data/` 快照，提交即版本化历史；CI 在 push/PR 上跑依赖方向、回归、规则集与源插件契约、快照契约、文档与定位一致性等守卫（见 [test.yml](.github/workflows/test.yml)、[validate.yml](.github/workflows/validate.yml)）。
+- **边界透明**：许可与第三方数据权利逐项写明，见 [许可](#许可)。
 
 ## 功能
 
@@ -93,23 +114,22 @@ pnpm dev    # http://localhost:5173
 
 Windows 也可直接双击 `start-dashboard.bat`。
 
-## 数据落在哪
+### 数据落在哪
 
 - **桌面壳（安装态）**：布局写 `%APPDATA%\com.omninexus.desktop\layouts\`；运行产物与账本写 `%APPDATA%\com.omninexus.desktop\workspace\`。这两处不在安装目录内（安装目录只读）。
 - **源码模式**：引擎与工作区同根，默认产物落 `phase0/timeline/out/`，账本为 `phase0/registry/registry.ledger.jsonl`。
 - **看板与日更**：快照与运行状态落仓库 `data/`，提交即版本化历史。
-- 目前是个人自用阶段，不提供旧版本迁移或兼容承诺。
 
 ## 安全边界与局限
 
 **什么时候不该用**
 
 - **想要投资建议或收益预测**：不该用。不输出买卖点、目标价或收益承诺，也不暗示提前量或收益。
-- **需要已验收的中文事件抽取准确率**：现在不该用。中文事件判据仍在预注册验证中：最新样本 `zh_fresh_20261213` 共 95 条，「作者实战直觉 vs 书面判据」一致率 71.58%（68/95）、κ 0.3903，未过 90% 第一关；出口判据 0/5 满足（2026-12-27 核验），本批引擎数字不得引用。
+- **需要已验收的中文事件抽取准确率**：现在不该用。中文事件判据仍在预注册验证中，最新样本 `zh_fresh_20261213` 未过 90% 第一关（数字与出处见[凭什么信你](#凭什么信你)），本批引擎数字不得引用。
 - **想中英文源混在一次抓取里**：不支持；一次只能选同一种语言的源，语言与规则集配套（`rulesets/zh.json` / `rulesets/en.json`）。
 - **需要后台常驻或关机期间自动核验**：不是后台服务；到期项在下次打开时补核一次。
 - **非 Windows 桌面壳，或要在干净机双击安装**：桌面壳只在 Windows 实际跑过；安装包未签名、无自动更新，干净 Windows 上的安装与界面点通尚未验证。
-- **需要稳定发行版**：没有 Release、没有 tag；版本号 `0.1.0` 只写在 `package.json` / `Cargo.toml` / `tauri.conf.json`。
+- **需要稳定发行版**：没有 Release、没有 tag。
 
 **权限与网络边界**
 
@@ -123,7 +143,6 @@ Windows 也可直接双击 `start-dashboard.bat`。
 - 阶段 0 三条预注册链全部未通过：chain01 无传导，chain10 未通过，chain20 窗口内最优 k=1、ρ +0.215 未达判定线 0.3；尝试预算 3/3 用尽，同一假设族不再开新链。
 - 批次一临床 XBI：验证段峰值 +0.2035（k=13，n=91）落在灰区、不成立；留出段未开封。见 [phase0/batch1_report.md](phase0/batch1_report.md)。
 - 界面只有中文（桌面壳与看板）；通知类插件未做；免命令行安装尚未验收。
-- T1 日更当前连续 26 天（起于 2026-12-06，最近成功 2026-12-31），此前 2026-11-15、12-04、12-05 有断更；日更只监控数据新鲜度，不判定。
 
 ## 许可
 
@@ -141,7 +160,7 @@ Windows 也可直接双击 `start-dashboard.bat`。
 
 ## 开发与测试
 
-> 以下给要改代码、跑测试或核对证据的人；产品定位唯一正本见 [POSITION.md](POSITION.md)。
+> 以下给要改代码、跑测试或核对证据的人；定位正本见 [POSITION.md](POSITION.md)。
 
 ### 仓库结构
 
@@ -158,9 +177,9 @@ schemas/      留痕、报告与布局 JSON schema
 contracts/    插件契约（判据/因子、面板、AI 操作员）
 plugins/      插件示例声明
 evidence/     外部时间戳凭证与说明
-audit/        数据迁移与脱敏摘要、SHA 映射
+本地资料/audit/    数据迁移与脱敏摘要、SHA 映射
 scripts/      画像物化脚本
-content/      证伪复盘长文
+本地资料/content/  证伪复盘长文
 ```
 
 > 设计文档、思考逻辑与内部审计记录不随公开仓库分发（`docs/`、`AGENTS.md` 等在 `.gitignore` 中，仅作者本地保留）。
@@ -168,24 +187,11 @@ content/      证伪复盘长文
 ### 判定怎么读
 
 1. **判定线先于数据**：`chains/*.yaml` 的 `judgement` 段在数据写入前注册，冻结后任何修改都必须新增 `revisions` 条目并消耗尝试额度（工具强制，不靠自觉）。
-2. **哈希链**：每次运行核对 `data/streak.json` 记录的上一提交 SHA，账本历史被改写会响亮失败（`rewritten`）。最近一次核对状态为 `gap`（记录 SHA 不是 HEAD 直接父提交，但仍在历史中，由人工提交夹层造成；核对于 2026-12-31）。
+2. **哈希链**：每次运行核对 `data/streak.json` 记录的上一提交 SHA，账本历史被改写会响亮失败（`rewritten`）；人工提交夹层记为 `gap` 并在快照里披露。
 3. **降级披露**：数据源不可用时按既有降级链兜底（akshare → 东财直连 → 指数代理 → 个股代理），并在看板「数据质量」块披露具体路径——降级不是故障遮掩。
 4. **前视诊断**：k=0 同周共动只作诊断披露，不计入可交易结论。
 
-### 当前状态（核验日 2026-12-31）
-
-| 项 | 事实 |
-|---|---|
-| 在线看板 | <https://an0319.github.io/OmniNexus/>（中文界面；英文界面未做。只读三条链快照，未接入中文事件判据流水线） |
-| 工程闭环（T1） | 2026-09-30 → 2026-10-29 曾达成连续 30 天无人值守日更（30/30）；此后 2026-11-15、12-04、12-05 有断更记录。当前连续 **26 天**，起于 2026-12-06，最近成功日 2026-12-31 |
-| 运行方式 | GitHub Actions 双 cron（UTC 00:30 / 12:30），任一班次完整成功即当日达标；作业只做数据新鲜度监控与降级披露，不判定 |
-| 阶段 0 预注册判定 | 3 条链全部未通过（明细见下）；尝试预算 3/3 用尽，同一假设族不再开新链 |
-| 批次一（临床 XBI） | 验证段窗口内峰值 +0.2035（k=13，n=91），落在灰区、未成立；留出段未开封；报告见 [phase0/batch1_report.md](phase0/batch1_report.md) |
-| 中文事件判据（当前主线） | 最新样本 `zh_fresh_20261213` 95 条，一致率 71.58%（68/95）、κ 0.3903，未过 90% 第一关，本批引擎数字不得引用；出口判据 0/5 满足（2026-12-27 核验） |
-| 已落地产物 | 内核三件套（对齐、传导、落差）、trace 留痕与缺字段拒绝器、本地 Windows 桌面壳（可启动、块可由用户拼装、NSIS 安装包可产出但未签名且未做干净机验证）、静态看板、四类插件契约与校验器；免命令行安装尚未验收 |
-| 数据快照 | 每次运行写入 `data/`，提交即版本化历史 |
-
-#### 阶段 0：三次预注册判定（历史）
+### 阶段 0：三次预注册判定（历史）
 
 | # | 链 | 假设 | 结果 |
 |---|---|---|---|
@@ -257,4 +263,3 @@ python tools/daily_update.py
 
 - 见 [CONTRIBUTING.md](CONTRIBUTING.md)：代码与可执行规则集按 GNU AGPL-3.0 授权，作者原创文档与标注数据按 CC BY-SA 4.0 授权；轻量 CLA 待首个外部 PR 时启用，启用前不接受外部代码合并。
 - 不要修改 `chains/*.yaml` 的 `judgement`、`chains/project_budget.json` 或运行账本；这些属预注册纪律资产。
-- 更新记录：暂无 Release；以后只以 GitHub Releases 为唯一来源，不另建 `CHANGELOG.md`。

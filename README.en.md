@@ -1,31 +1,52 @@
-<img src="dashboard/public/brand/OmniNexus-logo.svg" alt="OmniNexus" width="96">
-
-# OmniNexus · 脉络
-
-**Turn cross-domain transmission hypotheses into pre-registered, reproducible, ledger-backed verdicts.** A personal-use project; not investment advice.
-
-[![Tests and build guards](https://github.com/An0319/OmniNexus/actions/workflows/test.yml/badge.svg)](https://github.com/An0319/OmniNexus/actions/workflows/test.yml)
-[![validate · verify only, never produce](https://github.com/An0319/OmniNexus/actions/workflows/validate.yml/badge.svg)](https://github.com/An0319/OmniNexus/actions/workflows/validate.yml)
-[![T1 unattended daily update](https://github.com/An0319/OmniNexus/actions/workflows/daily-update.yml/badge.svg)](https://github.com/An0319/OmniNexus/actions/workflows/daily-update.yml)
-
-English | [中文](README.md)
-
-Product positioning lives in [POSITION.md](POSITION.md) (single source of truth, Chinese).
-
-[What this is](#what-this-is) · [Features](#features) · [Quick start](#quick-start) · [Where data lives](#where-data-lives) · [Security boundaries and limits](#security-boundaries-and-limits) · [License](#license) · [Development and tests](#development-and-tests)
+<p align="center">
+  <img src="dashboard/public/brand/OmniNexus-logo-white.svg" width="88" height="88" alt="OmniNexus">
+</p>
+<h1 align="center">OmniNexus · 脉络</h1>
+<p align="center">
+  <strong>内核极简的跨域推理操作系统</strong><br>
+  For people who bring their own hypothesis and public data to test cross-domain transmission · no external users yet<br>
+  Thresholds before data · failures and grey zones kept as they are · everything in the public repo is checkable<br>
+  Positioning (single source of truth): <a href="POSITION.md">POSITION.md</a>
+</p>
+<p align="center">
+  <a href="https://github.com/An0319/OmniNexus/actions/workflows/test.yml"><img src="https://github.com/An0319/OmniNexus/actions/workflows/test.yml/badge.svg" alt="Tests and build guards"></a>
+  <a href="https://github.com/An0319/OmniNexus/actions/workflows/validate.yml"><img src="https://github.com/An0319/OmniNexus/actions/workflows/validate.yml/badge.svg" alt="validate · verify only, never produce"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg" alt="AGPL-3.0-only"></a>
+  <a href="requirements.txt"><img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-brightgreen" alt="Python"></a>
+</p>
+<p align="center">
+  <a href="#what-this-is">What this is</a> ·
+  <a href="#who-it-is-for">Who it is for</a> ·
+  <a href="#why-trust-it">Why trust it</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#security-boundaries-and-limits">Security boundaries and limits</a> ·
+  <a href="#development-and-tests">Development and tests</a> ·
+  <a href="README.md">中文</a>
+</p>
 
 ## What this is
 
-For researchers, students and developers who want to test "does A lead B?" with public data. This is a personal-use project: there are no external users, and no support is promised.
+OmniNexus turns the validation of a hypothesis into a reviewable record, in four steps: test the lead–lag association between two public data series → write the window, lag range, verdict threshold and fallback path into config first → run the verdict under the frozen rules → keep sources, parameters, rules and run records for review.
 
-The workflow has four steps: test the lead–lag association between two public data series → write the window, lag range, verdict threshold and fallback path into config first → run the verdict under the frozen rules → keep sources, parameters, rules and run records for review.
-
-**What it does not do**
-
+- **Local first**: the desktop shell only calls a local Python pipeline; the dashboard is a static page; the project has no server and uploads nothing.
+- **Pre-registered**: verdict thresholds are written into the `judgement` block of `chains/*.yaml` before the data and frozen there; failures, grey zones and falsifications are kept as they are.
 - **Not investment advice**: no buy/sell calls, price targets or return promises, and no implied lead time or profit. Past correlation does not imply future returns; everything here is for research-methodology reference only.
 - **Does not decide for you**: it only provides pre-registered verdicts and process records. The validation budget, methods and decisions are yours.
-- **No post-hoc tuning**: verdict thresholds are written into the `judgement` block of `chains/*.yaml` before the data and frozen there. Any revision must be registered and consumes attempt budget; failures, grey zones and falsifications are kept as they are. Early concepts "arbitrage engine" and "real-time expectation gap" are retired and no longer capabilities or promises.
-- **Not a background service, and uploads nothing**: the desktop shell only calls a local Python pipeline; the dashboard is a static page; the project has no server.
+
+## Who it is for
+
+For people who already have a hypothesis and public data, and want to run one round of pre-registered validation and keep a reviewable record. No domain restriction: the three existing pre-registered chains are all in finance, as a demonstration rather than a product boundary.
+
+There are no external users yet, and no Release or installer; the desktop shell must be built from source. The UI is Chinese-only.
+
+## Why trust it
+
+- **Threshold before data**: the `judgement` block in `chains/*.yaml` is registered before data is written. Once frozen, any change must add a `revisions` entry and consume attempt budget (enforced by tooling, not by trust).
+- **Failures are kept as they are**: all three Stage-0 chains failed and the 3/3 attempt budget is exhausted; Batch 1 (clinical XBI) fell in the grey zone and was not established, with the holdout unopened. See [phase0/batch1_report.md](phase0/batch1_report.md).
+- **Numbers that have not passed a gate are not cited**: the latest Chinese event-criteria sample `zh_fresh_20261213` has 95 items; agreement between the author's practical intuition and the written criteria is 71.58% (68/95), κ 0.3903, below the 90% first gate, so engine numbers from this batch must not be cited. See [disagreements.md](phase0/timeline/zh_fresh_20261213/disagreements.md) (gate: [ROADMAP.md](ROADMAP.md) §2.2).
+- **Process is checkable**: every run writes snapshots under `data/`, and each commit is versioned history; CI runs guards for dependency direction, regression, ruleset and source contracts, snapshot contracts, docs and positioning consistency (see [test.yml](.github/workflows/test.yml), [validate.yml](.github/workflows/validate.yml)).
+- **Boundaries are explicit**: licensing and third-party data rights are stated item by item, see [License](#license).
 
 ## Features
 
@@ -93,23 +114,22 @@ pnpm dev    # http://localhost:5173
 
 On Windows you can also double-click `start-dashboard.bat`.
 
-## Where data lives
+### Where data lives
 
 - **Desktop shell (installed mode)**: layouts go to `%APPDATA%\com.omninexus.desktop\layouts\`; run artifacts and the ledger go to `%APPDATA%\com.omninexus.desktop\workspace\`. Neither lives inside the install directory (which is read-only).
 - **Source mode**: engine and workspace share the repository root; default outputs go to `phase0/timeline/out/`, and the ledger is `phase0/registry/registry.ledger.jsonl`.
 - **Dashboard and daily update**: snapshots and run state go to `data/`; each commit is versioned history.
-- This is a personal-use stage; no migration or compatibility promises for older versions.
 
 ## Security boundaries and limits
 
 **When you should not use it**
 
 - **You want investment advice or return forecasts**: don't use it. There are no buy/sell calls, price targets or return promises, and no implied lead time or profit.
-- **You need validated Chinese event-extraction accuracy**: don't use it yet. The Chinese event criteria are still in pre-registered validation: the latest sample `zh_fresh_20261213` has 95 items; agreement between the author's practical intuition and the written criteria is 71.58% (68/95), κ 0.3903, below the 90% first gate; 0/5 exit criteria are met (checked 2026-12-27), and engine numbers from this batch must not be cited.
+- **You need validated Chinese event-extraction accuracy**: don't use it yet. The Chinese event criteria are still in pre-registered validation; the latest sample `zh_fresh_20261213` has not passed the 90% first gate (numbers and sources under [Why trust it](#why-trust-it)), and engine numbers from this batch must not be cited.
 - **You want Chinese and English sources in one run**: not supported. A run can only use sources of one language, matched to the corresponding ruleset (`rulesets/zh.json` / `rulesets/en.json`).
 - **You need an always-on background service or offline-time verification**: it is not a background service; due items are re-checked once when you next open it.
 - **A non-Windows desktop shell, or a clean-machine double-click install**: the desktop shell has only been run on Windows; the installer is unsigned, has no auto-update, and clean-Windows installation and click-through have not been verified.
-- **You need a stable release**: there are no Releases and no tags; version `0.1.0` exists only in `package.json` / `Cargo.toml` / `tauri.conf.json`.
+- **You need a stable release**: there are no Releases and no tags.
 
 **Permissions and network boundaries**
 
@@ -123,7 +143,6 @@ On Windows you can also double-click `start-dashboard.bat`.
 - All three Stage-0 pre-registered chains failed: chain01 showed no transmission; chain10 failed; chain20's best in-window k=1 gave ρ +0.215, below the 0.3 threshold. The 3/3 attempt budget is exhausted, and no new chain is opened for that hypothesis family.
 - Batch 1 (clinical XBI): validation-window peak +0.2035 (k=13, n=91) fell in the grey zone, not established; the holdout is unopened. See [phase0/batch1_report.md](phase0/batch1_report.md).
 - The UI is Chinese-only (desktop shell and dashboard); notification plugins are not built; command-line-free installation has not been accepted yet.
-- T1 daily update currently has a 26-day streak (starting 2026-12-06, last success 2026-12-31), after breaks on 2026-11-15, 12-04 and 12-05; it only monitors data freshness and issues no verdicts.
 
 ## License
 
@@ -141,7 +160,7 @@ Please do not post vulnerability details in a public issue. Use GitHub private r
 
 ## Development and tests
 
-> For people changing code, running tests or checking evidence. Product positioning lives in [POSITION.md](POSITION.md).
+> For people changing code, running tests or checking evidence. Positioning lives in [POSITION.md](POSITION.md).
 
 ### Repository layout
 
@@ -158,9 +177,9 @@ schemas/      JSON schemas for trace, report and layout
 contracts/    plugin contracts (judge/factor, panel, AI operator)
 plugins/      example plugin declarations
 evidence/     external timestamp proof and notes
-audit/        data migration and sanitization summaries, SHA map
+本地资料/audit/    data migration and sanitization summaries, SHA map
 scripts/      profile materialization scripts
-content/      falsification retrospective long-form article
+本地资料/content/  falsification retrospective long-form article
 ```
 
 > Design documents, reasoning notes and internal audit records are not distributed with the public repository (`docs/`, `AGENTS.md` and similar files are in `.gitignore` and stay local to the author).
@@ -168,24 +187,11 @@ content/      falsification retrospective long-form article
 ### How to read a verdict
 
 1. **Threshold before data**: the `judgement` block in `chains/*.yaml` is registered before data is written. Once frozen, any change must add a `revisions` entry and consume attempt budget (enforced by tooling, not by trust).
-2. **Hash chain**: every run checks the previous commit SHA recorded in `data/streak.json`. A rewritten ledger fails loudly (`rewritten`). The latest check status is `gap` (the recorded SHA is not the direct parent of HEAD but is still in history, due to interleaved manual commits; checked 2026-12-31).
+2. **Hash chain**: every run checks the previous commit SHA recorded in `data/streak.json`. A rewritten ledger fails loudly (`rewritten`); an interleaved manual commit is recorded as `gap` and disclosed in the snapshot.
 3. **Degradation disclosure**: when a data source is unavailable, the existing fallback chain is used (akshare → Eastmoney direct → index proxy → single-stock proxy), and the exact path is disclosed in the dashboard's "data quality" block. Degradation is not a cover-up.
 4. **Look-ahead diagnostic**: same-week co-movement at k=0 is disclosed as a diagnostic only and is never counted as a tradable conclusion.
 
-### Current status (checked 2026-12-31)
-
-| Item | Fact |
-|---|---|
-| Online dashboard | <https://an0319.github.io/OmniNexus/> (Chinese UI; English UI not built. Reads the three-chain snapshots only; not connected to the Chinese event-criteria pipeline) |
-| Engineering loop (T1) | 30/30 consecutive days of unattended daily updates were reached from 2026-09-30 to 2026-10-29; breaks were recorded on 2026-11-15, 12-04 and 12-05. Current streak: **26 days**, starting 2026-12-06, last success 2026-12-31 |
-| Schedule | GitHub Actions, two cron slots (UTC 00:30 / 12:30); one fully successful run per day is enough. The job only monitors data freshness and discloses degradation; it issues no verdicts |
-| Stage-0 pre-registered verdicts | 3 chains, all failed (details below); 3/3 attempt budget used; no new chain for the same hypothesis family |
-| Batch 1 (clinical XBI) | Validation-window peak +0.2035 (k=13, n=91), in the grey zone, not established; holdout unopened; report: [phase0/batch1_report.md](phase0/batch1_report.md) |
-| Chinese event criteria (current mainline) | Latest sample `zh_fresh_20261213`, 95 items; agreement 71.58% (68/95), κ 0.3903, below the 90% first gate; engine numbers from this batch must not be cited; 0/5 exit criteria met (checked 2026-12-27) |
-| Delivered components | Kernel trio (alignment, transmission, gap), trace recording and missing-field rejection, local Windows desktop shell (launches; blocks can be composed by the user; NSIS installer can be built but is unsigned and not verified on a clean machine), static dashboard, four plugin contracts with validators; command-line-free installation not yet accepted |
-| Data snapshots | Written to `data/` on every run; each commit is versioned history |
-
-#### Stage 0: three pre-registered verdicts (historical)
+### Stage 0: three pre-registered verdicts (historical)
 
 | # | Chain | Hypothesis | Result |
 |---|---|---|---|
@@ -257,4 +263,3 @@ python tools/daily_update.py
 
 - See [CONTRIBUTING.md](CONTRIBUTING.md): code and executable rulesets are licensed under GNU AGPL-3.0; author-original documentation and annotated data under CC BY-SA 4.0. The lightweight CLA will be enabled when the first external PR arrives; until then external code merges are not accepted.
 - Do not modify the `judgement` block in `chains/*.yaml`, `chains/project_budget.json` or the run ledgers; these are pre-registration discipline assets.
-- Changelog: no Release yet; once published, GitHub Releases will be the single source, with no separate `CHANGELOG.md`.
