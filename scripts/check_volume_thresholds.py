@@ -18,8 +18,12 @@ LINE_LIMIT = 1500
 
 WATCH = [
     {
-        "path": "docs/错账-已发现的错与被推翻的判断.md",
+        "path": "docs/错账卷2-ERR-100起.md",
         "entry_re": r"^###\s+ERR-\d+",
+    },
+    {
+        "path": "docs/决策账本.md",
+        "entry_re": r"^###\s+D\d+",
     },
 ]
 

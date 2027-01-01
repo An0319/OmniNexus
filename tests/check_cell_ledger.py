@@ -3,7 +3,8 @@
 
 读两份文件（均相对仓库根，均被 .gitignore 排除、不入库）：
   - docs/清单-最终产物清单.md              验收格状态的唯一 owner（§3 清单表）
-  - docs/错账-已发现的错与被推翻的判断.md   §二十五 挂载表、§十六 第 4 节未解决清单、条目编号
+  - docs/错账卷1-ERR-001-099.md              §二十五 挂载表、§十六 第 4 节未解决清单、条目编号
+  - docs/错账卷2-ERR-100起.md                ERR-100 起条目编号
 
 模式：
   默认      结构校验：每个 ✓ 格恰有一行挂载；条目编号在账内存在；
@@ -25,7 +26,10 @@ import sys
 from pathlib import Path
 
 CHECKLIST_REL = Path("docs") / "清单-最终产物清单.md"
-LEDGER_REL = Path("docs") / "错账-已发现的错与被推翻的判断.md"
+LEDGER_RELS = [
+    Path("docs") / "错账卷1-ERR-001-099.md",
+    Path("docs") / "错账卷2-ERR-100起.md",
+]
 
 CELL_ROW_RE = re.compile(r"^\|\s*([✓✗☐])\s*\|\s*([^|]+?)\s*\|")
 ERR_ID_RE = re.compile(r"ERR-\d{3}")
@@ -122,13 +126,14 @@ def parse_mapping(text):
 
 def check(root, gate):
     checklist_path = root / CHECKLIST_REL
-    ledger_path = root / LEDGER_REL
-    for path in (checklist_path, ledger_path):
+    ledger_paths = [root / rel for rel in LEDGER_RELS]
+    for path in [checklist_path, *ledger_paths]:
         if not path.is_file():
             print(f"[ERROR] 读不到文件：{path}")
             return 2
     checklist_text = checklist_path.read_text(encoding="utf-8", errors="ignore")
-    ledger_text = ledger_path.read_text(encoding="utf-8", errors="ignore")
+    ledger_text = "\n".join(
+        path.read_text(encoding="utf-8", errors="ignore") for path in ledger_paths)
 
     cells = parse_checklist(checklist_text)
     if not cells:
