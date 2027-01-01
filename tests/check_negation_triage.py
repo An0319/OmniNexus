@@ -6,6 +6,7 @@
       §1「扫描范围」：本清单的扫描文件清单（唯一 owner，本脚本现读、不另存一份）
       §3「分型表」：每条含 编号/出处/原文摘录/分型/依据或阻碍位置/最小路径或可动路径/翻案条件
       §4「排除表」：明确排除的非否定句（疑问/成语/表头/条件从句/转述/状态术语）
+  出处支持两种指针：`路径:行号` 或 `路径` §「章节标题」（章节指针要求在所指章节内摘录只落在一行）
   - 扫描范围内的文档（按其相对路径现读）
 
 判据：
@@ -91,14 +92,42 @@ def parse_table(lines):
 
 
 def parse_source(raw):
+    """解析出处：`路径:行号` 返回 (路径, 行号, None)；`路径` §「章节标题」返回 (路径, None, 章节标题)。"""
     raw = strip_code(raw).replace("\\", "/")
-    if ":" not in raw:
-        return None, None
-    path, _, line_no = raw.rpartition(":")
-    try:
-        return path.strip(), int(line_no.strip())
-    except ValueError:
-        return path.strip(), None
+    if ":" in raw:
+        path, _, line_no = raw.rpartition(":")
+        try:
+            return path.strip(), int(line_no.strip()), None
+        except ValueError:
+            return path.strip(), None, None
+    if "§" in raw:
+        path, _, section = raw.partition("§")
+        path = path.strip().strip("`").strip()
+        section = section.strip().strip("「」").strip()
+        if path and section:
+            return path, None, section
+    return None, None, None
+
+
+def resolve_section_lines(lines, section):
+    """按章节标题定位正文（标题行本身不含在正文内），返回 [(行号, 行)]；找不到或命中多个标题返回 None。"""
+    heads = []
+    for idx, line in enumerate(lines, 1):
+        match = re.match(r"^(#{1,6})\s+(.*)$", line.strip())
+        if match:
+            heads.append((idx, len(match.group(1)), match.group(2).strip()))
+    hits = [h for h in heads if section in h[2]]
+    if len(hits) != 1:
+        return None
+    start, level, _ = hits[0]
+    body = []
+    for idx in range(start + 1, len(lines) + 1):
+        line = lines[idx - 1]
+        match = re.match(r"^(#{1,6})\s+", line.strip())
+        if match and len(match.group(1)) <= level:
+            break
+        body.append((idx, line))
+    return body
 
 
 def load_scope(sections):
@@ -155,6 +184,27 @@ def check(root):
 
     failures = []
 
+    def locate(rel, lineno, section, raw_src, excerpt, label):
+        """把出处解析为行号：行号指针直接校验范围；章节指针要求在所指章节内摘录只落在一行。"""
+        if section is not None:
+            body = resolve_section_lines(files[rel], section)
+            if body is None:
+                failures.append(f"{label} 的出处章节不存在或不唯一：{raw_src}")
+                return None
+            cands = [(n, line) for n, line in body if excerpt in line]
+            if len(cands) != 1:
+                failures.append(
+                    f"{label} 的原文摘录在 {rel} §{section} 命中 {len(cands)} 行，应恰为 1 行：{excerpt}")
+                return None
+            lineno = cands[0][0]
+        if lineno is None:
+            failures.append(f"{label} 出处分无法解析：{raw_src}")
+            return None
+        if lineno < 1 or lineno > len(files[rel]):
+            failures.append(f"{label} 出处行号越界：{rel}:{lineno}")
+            return None
+        return lineno
+
     def attribute(rel, lineno, excerpt, label, excerpt_kind):
         line = hits.get((rel, lineno))
         if line is None:
@@ -201,17 +251,17 @@ def check(root):
         if rid in seen_ids or not rid:
             failures.append(f"分型表编号为空或重复：{rid}")
         seen_ids.add(rid)
-        rel, lineno = parse_source(raw_src)
-        if rel is None or lineno is None:
+        rel, lineno, section = parse_source(raw_src)
+        if rel is None:
             failures.append(f"{rid} 出处分无法解析：{raw_src}")
             continue
         if rel not in files:
             failures.append(f"{rid} 出处不在扫描范围：{rel}")
             continue
-        if lineno < 1 or lineno > len(files[rel]):
-            failures.append(f"{rid} 出处行号越界：{rel}:{lineno}")
-            continue
         excerpt = strip_code(raw_excerpt)
+        lineno = locate(rel, lineno, section, raw_src, excerpt, rid)
+        if lineno is None:
+            continue
         if kind not in TYPES:
             failures.append(f"{rid} 分型不合法：{kind}")
             continue
@@ -245,14 +295,14 @@ def check(root):
             continue
         if reason.strip() in PLACEHOLDERS:
             failures.append(f"{xid} 的排除理由为空或占位符")
-        rel, lineno = parse_source(raw_src)
-        if rel is None or lineno is None or rel not in files:
+        rel, lineno, section = parse_source(raw_src)
+        if rel is None or rel not in files:
             failures.append(f"{xid} 出处无法解析或不在扫描范围：{raw_src}")
             continue
-        if lineno < 1 or lineno > len(files[rel]):
-            failures.append(f"{xid} 出处行号越界：{rel}:{lineno}")
-            continue
         excerpt = strip_code(raw_excerpt)
+        lineno = locate(rel, lineno, section, raw_src, excerpt, xid)
+        if lineno is None:
+            continue
         code_ok, _ = attribute(rel, lineno, excerpt, xid, code)
         if code_ok is not None:
             ex_counts[code] += 1

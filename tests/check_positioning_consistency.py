@@ -6,18 +6,24 @@
   2. 正例：其它文件写指向 POSITION.md 的指针（含 "POSITION.md" 字样）→ 通过。
   3. 反例一（异文）：任何 Markdown 文件里出现该主句的完整表述（含「可热插拔插件」），
      归一化（NFKC + 去空白/标点）后与基准不一致 → 失败，打印文件:行号与首个差异位置。
-  4. 反例二（第二 owner）：任何 Markdown 文件把 docs/架构审计.md D11 写成定位权威
+  4. 反例二（第二 owner）：任何 Markdown 文件把 docs/决策账本.md D11 写成定位权威
      （「以 D11 为准」「D11 是唯一 owner」「产品定义只认 D11」等）→ 失败，打印文件:行与实际句。
   5. 反例三（未标注全文副本）：出现与 POSITION.md 主句逐字相同的整句，但所在段落没有
      「历史引用」标记、文件头也没有指向 POSITION.md 的阅读约定 → 失败。
   6. 引用面自定义定义：「定位：」「定位 =」后接自定义定义（只在 POSITION_DOCS 枚举的
      6 个文件里检查）→ 失败；指向 POSITION.md 的指针、引号内引述不算定义。
+  7. 文件头指针：声明或复述产品定位的文件（出现主句起始串、「信号台」「判得准赚钱」
+     「定位主句」「定位唯一正本」「主用户」「跨域信息套利引擎」「实时预期差」或
+     「产品定位是/为/：/＝/见/唯一」之一），其文件头 HEAD_LINES 行内必须出现指向
+     POSITION.md 的指针 → 否则失败。
+     已知局限：只能查「有没有指针」，查不出「指针后面仍写旧话」；标记是枚举式，
+     未列出的新复述措辞不会被识别。
 
 合法豁免（逐条可解释，不为全绿放宽到无效）：
   - 紧邻「历史引用」标记的段落；
   - 文件头带「阅读约定」且指向 POSITION.md 的历史正文（如 docs/复盘-产品定位漂移.md）；
   - DECISIONS.md 的「原文」列（账本存档，允许复制整句）；
-  - 临时文件-归档/ 与 临时文件-*（工作底稿，不属于对外引用面）。
+  - 本地资料/临时文件-归档/ 与 临时文件-*（工作底稿，不属于对外引用面）。
 
 覆盖边界：docs/、AGENTS.md、产品详细概念.md 被 .gitignore 排除，公开库不存在。
   缺失时显式打印跳过原因，不静默通过；本机存在时照常全量扫描。
@@ -46,7 +52,7 @@ BASELINE = "POSITION.md"
 # 承载定位表述的引用面：下列 6 个文件只允许写指针；规则 6 只在这些文件里检查，
 # 避免把「元素定位」「战略定位」这类同词异义误判为第二句产品定位。
 POSITION_DOCS = {"README.md", "README.en.md", "ROADMAP.md", "AGENTS.md",
-                 "docs/架构审计.md", "docs/决策-形态选择.md"}
+                 "docs/架构审计.md", "docs/决策账本.md", "docs/决策-形态选择.md"}
 
 # 被 .gitignore 排除、公开库不存在的私有文档；缺失时打印跳过原因。
 PRIVATE_DOCS = ("AGENTS.md", "产品详细概念.md", "docs")
@@ -66,7 +72,7 @@ HEAD_MARK = "阅读约定"
 
 # 第二 owner 表述：把 D11 当定位权威。只在同一条分句内判断，避免跨句误伤。
 # 「为准 / 只认 / owner」本身就指向归属；「权威」必须与定位主语同句，避免把
-# 「架构审计是项目事实唯一权威（D11 等）」这类事实层表述误判为定位权威。
+# 「架构审计/决策账本是项目事实/决策的唯一权威（D11 等）」这类事实层表述误判为定位权威。
 OWNER_RE = re.compile(r"唯一\s*[Oo]wner|定位\s*[Oo]wner|定义\s*[Oo]wner")
 POS_SUBJECT_RE = re.compile(r"定位|产品定义|产品口径")
 CLAUSE_RE = re.compile(r"[^。；\n]+")
@@ -78,6 +84,19 @@ SKIP_PREFIX = "临时文件-"
 
 # 「定位：」「定位 =」式自定义定义。
 DEF_RE = re.compile(r"定位\s*[：:=]")
+
+# 规则 7：声明或复述产品定位的标记；出现任一项即要求文件头有指向 POSITION.md 的指针。
+RESTATE_MARKERS = (
+    START,
+    "信号台",
+    "判得准赚钱",
+    "定位主句",
+    "定位唯一正本",
+    "主用户",
+    "跨域信息套利引擎",
+    "实时预期差",
+)
+RESTATE_DEF_RE = re.compile(r"产品定位\s*(?:是|为|：|＝|=|见|唯一)")
 # 引号内属引述，不是定义。
 QUOTE_RES = [re.compile(r"「[^」]*」"), re.compile(r"“[^”]*”")]
 
@@ -135,6 +154,19 @@ def has_head_convention(lines: list[str]) -> bool:
     """文件头是否带指向 POSITION.md 的「阅读约定」，是则整文件属历史正文。"""
     head = "\n".join(lines[:HEAD_LINES])
     return BASELINE in head and HEAD_MARK in head
+
+
+def has_head_pointer(lines: list[str]) -> bool:
+    """文件头若干行内是否出现指向 POSITION.md 的指针。"""
+    return BASELINE in "\n".join(lines[:HEAD_LINES])
+
+
+def restatement_hit(lines: list[str]) -> int | None:
+    """返回首个声明或复述产品定位的行号；无则返回 None。"""
+    for i, line in enumerate(lines, 1):
+        if any(m in line for m in RESTATE_MARKERS) or RESTATE_DEF_RE.search(line):
+            return i
+    return None
 
 
 def is_second_owner(line: str) -> bool:
@@ -200,6 +232,14 @@ def check(root: Path, canonical: str) -> tuple[list[str], int, list[str]]:
         if has_head_convention(lines):
             exemptions.append(f"{rel}：文件头阅读约定，整文件按历史正文豁免")
             continue
+
+        # 规则 7：声明或复述定位的文件，文件头必须有指向 POSITION.md 的指针。
+        if not has_head_pointer(lines):
+            hit = restatement_hit(lines)
+            if hit is not None:
+                errors.append(
+                    f"{rel}:{hit}：声明或复述产品定位，但文件头 {HEAD_LINES} 行内没有指向 {BASELINE} 的指针\n"
+                    f"    实际：{lines[hit - 1].strip()}")
 
         # 规则 4：第二 owner 表述。
         for i, line in enumerate(lines, 1):

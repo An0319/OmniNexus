@@ -62,6 +62,9 @@ jobs:
       - name: 文档一致性守卫
         run: python tests/run_docs_consistency_test.py
 
+      - name: 定位口径一致性守卫
+        run: python tests/check_positioning_consistency.py
+
       - name: 规则集契约校验（C2）
         run: python tests/check_ruleset_contract.py
 
