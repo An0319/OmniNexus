@@ -29,6 +29,8 @@ from urllib.parse import quote_plus
 
 import requests
 
+import plugin_state
+
 UA = "OmniNexus-timeline/0.1 (+https://github.com/an0319/OmniNexus)"
 TIMEOUT = 30
 RULESET_DIR = Path(__file__).resolve().parent / "rulesets"
@@ -343,13 +345,155 @@ def rss_items(text: str) -> list[dict]:
 SOURCES_DIR = Path(__file__).resolve().parent / "sources"
 SOURCE_LANGS = ("zh", "en")
 SOURCE_STATUSES = ("active", "retired")
+SOURCE_REQUIRED_KEYS = (
+    "id", "name", "lang", "endpoint", "method", "response",
+    "fields", "time", "url_kind", "dedupe_key",
+)
+SOURCE_OUTPUT_REQUIRED = (
+    "source_id", "title", "link", "url_kind", "date", "excerpt",
+    "excerpt_kind", "source_name", "fetched_at_utc", "subject_hint", "action_hint", "object",
+)
 
 
-def source_meta_registry() -> tuple[dict, dict]:
+def _collect_field_refs(value, out: list) -> None:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key == "field" and isinstance(child, str) and child:
+                out.append(child)
+            else:
+                _collect_field_refs(child, out)
+    elif isinstance(value, list):
+        for child in value:
+            _collect_field_refs(child, out)
+
+
+def _gate_source_declaration(path: Path, source_id: str) -> dict:
+    """加载前门禁：只读声明 JSON 与引用字段（不导入任何代码）。"""
+    spec = plugin_state.read_declaration(path)
+    plugin_state.check_protocol(spec, source_id, "source")
+    plugin_state.default_enabled_of(spec, source_id, "source")
+    for key in SOURCE_REQUIRED_KEYS:
+        if key not in spec:
+            raise plugin_state.PluginRejected(
+                plugin_state.PLUGIN_CONTRACT_INVALID, "源声明缺少必填键 " + key, source_id, "source",
+            )
+    if spec.get("id") != source_id:
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_CONTRACT_INVALID, "id 与文件名不一致：" + str(spec.get("id")), source_id, "source",
+        )
+    if spec.get("lang") not in SOURCE_LANGS:
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_CONTRACT_INVALID,
+            "lang 必须是 zh 或 en，实际 " + str(spec.get("lang")), source_id, "source",
+        )
+    status = spec.get("status", "active")
+    if status not in SOURCE_STATUSES:
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_CONTRACT_INVALID,
+            "status 必须是 active 或 retired，实际 " + str(status), source_id, "source",
+        )
+    if spec.get("method") not in {"GET", "POST"}:
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_CONTRACT_INVALID, "method 只允许 GET 或 POST", source_id, "source",
+        )
+    fields = spec.get("fields")
+    if not isinstance(fields, dict) or not fields:
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_CONTRACT_INVALID, "fields 必须是非空对象", source_id, "source",
+        )
+    for name in SOURCE_OUTPUT_REQUIRED:
+        if name not in fields:
+            raise plugin_state.PluginRejected(
+                plugin_state.PLUGIN_CONTRACT_INVALID,
+                "fields 缺少契约必填输出字段 " + name, source_id, "source",
+            )
+    if fields.get("url_kind") != {"var": "url_kind"}:
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_CONTRACT_INVALID,
+            "fields.url_kind 必须写 {\"var\": \"url_kind\"}", source_id, "source",
+        )
+    if fields.get("date") != {"time": True}:
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_CONTRACT_INVALID,
+            "fields.date 必须写 {\"time\": true}", source_id, "source",
+        )
+    time_cfg = spec.get("time")
+    if not isinstance(time_cfg, dict) or time_cfg.get("field") != "date":
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_CONTRACT_INVALID, "time.field 必须为 date", source_id, "source",
+        )
+    response = spec.get("response")
+    if not isinstance(response, dict) or not isinstance(response.get("format"), str):
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_CONTRACT_INVALID, "response 必须含字符串 format", source_id, "source",
+        )
+    dedupe_key = spec.get("dedupe_key")
+    keys = [dedupe_key] if isinstance(dedupe_key, str) else dedupe_key
+    if not isinstance(keys, list) or not keys or not all(isinstance(k, str) and k for k in keys):
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_CONTRACT_INVALID, "dedupe_key 必须是字符串或非空字符串数组", source_id, "source",
+        )
+    for key in keys:
+        if key not in fields:
+            raise plugin_state.PluginRejected(
+                plugin_state.PLUGIN_CONTRACT_INVALID,
+                "dedupe_key 引用了未声明字段 " + key, source_id, "source",
+            )
+    for name in spec.get("skip_if_empty") or []:
+        if not isinstance(name, str) or name not in fields:
+            raise plugin_state.PluginRejected(
+                plugin_state.PLUGIN_CONTRACT_INVALID,
+                "skip_if_empty 引用了未声明字段 " + str(name), source_id, "source",
+            )
+    flt = spec.get("filter") or {}
+    if isinstance(flt, dict):
+        for name in flt.get("match_query") or []:
+            if name not in fields:
+                raise plugin_state.PluginRejected(
+                    plugin_state.PLUGIN_CONTRACT_INVALID,
+                    "filter.match_query 引用了未声明字段 " + str(name), source_id, "source",
+                )
+        for key in ("include_pattern", "exclude_pattern"):
+            pattern = flt.get(key)
+            if isinstance(pattern, str):
+                try:
+                    re.compile(pattern)
+                except re.error as exc:
+                    raise plugin_state.PluginRejected(
+                        plugin_state.PLUGIN_CONTRACT_INVALID,
+                        "filter.%s 正则无法编译：%s" % (key, exc), source_id, "source",
+                    ) from exc
+    for field_spec in fields.values():
+        refs: list = []
+        _collect_field_refs(field_spec, refs)
+        for ref in refs:
+            if ref not in fields:
+                raise plugin_state.PluginRejected(
+                    plugin_state.PLUGIN_CONTRACT_INVALID,
+                    "fields 引用了未声明字段 " + ref, source_id, "source",
+                )
+    item_pattern = response.get("item_pattern")
+    if isinstance(item_pattern, str):
+        try:
+            re.compile(item_pattern, re.S)
+        except re.error as exc:
+            raise plugin_state.PluginRejected(
+                plugin_state.PLUGIN_CONTRACT_INVALID,
+                "response.item_pattern 正则无法编译：%s" % exc, source_id, "source",
+            ) from exc
+    return spec
+
+
+def _source_enabled(source_id: str, spec: dict, state_path=None) -> bool:
+    state = plugin_state.load_state(state_path)
+    return plugin_state.resolve_enabled(source_id, spec, state)
+
+
+def source_meta_registry(state_path=None) -> tuple[dict, dict]:
     """读取 sources/*.json 的元数据（id/name/lang/url_kind/status），不构建取数函数。
 
     源清单的唯一 owner 是这些声明文件；桌面壳与 --list-sources 都从这里取，
-    不在别处另存一份名单。
+    不在别处另存一份名单。协议不支持或被启停表禁用的源不进入清单。
     """
     metas: dict = {}
     errors: dict = {}
@@ -358,16 +502,10 @@ def source_meta_registry() -> tuple[dict, dict]:
     for path in sorted(SOURCES_DIR.glob("*.json")):
         source_id = path.stem
         try:
-            spec = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(spec, dict):
-                raise ValueError("顶层必须是 JSON 对象")
-            if spec.get("id") != source_id:
-                raise ValueError("id 与文件名不一致：" + str(spec.get("id")))
-            if spec.get("lang") not in SOURCE_LANGS:
-                raise ValueError("lang 必须是 zh 或 en，实际 " + str(spec.get("lang")))
+            spec = _gate_source_declaration(path, source_id)
+            if not _source_enabled(source_id, spec, state_path=state_path):
+                continue
             status = spec.get("status", "active")
-            if status not in SOURCE_STATUSES:
-                raise ValueError("status 必须是 active 或 retired，实际 " + str(status))
             metas[source_id] = {
                 "id": source_id,
                 "name": str(spec.get("name") or source_id),
@@ -375,14 +513,16 @@ def source_meta_registry() -> tuple[dict, dict]:
                 "url_kind": spec.get("url_kind"),
                 "status": status,
             }
+        except plugin_state.PluginRejected as exc:
+            errors[source_id] = exc.code + ": " + exc.message
         except Exception as exc:  # noqa: BLE001 - 单源隔离
-            errors[source_id] = type(exc).__name__ + ": " + str(exc)
+            errors[source_id] = plugin_state.PLUGIN_CONTRACT_INVALID + ": " + type(exc).__name__ + ": " + str(exc)
     return metas, errors
 
 
-def list_sources() -> list[dict]:
-    """可选源清单：退役源与损坏声明不进入列表；中文源排在前面。"""
-    metas, _errors = source_meta_registry()
+def list_sources(state_path=None) -> list[dict]:
+    """可选源清单：退役源、损坏声明与启停表禁用的源不进入列表；中文源排在前面。"""
+    metas, _errors = source_meta_registry(state_path=state_path)
     rows = [m for m in metas.values() if m["status"] != "retired"]
     return sorted(rows, key=lambda m: (0 if m["lang"] == "zh" else 1, m["id"]))
 
@@ -748,8 +888,18 @@ def _make_fetcher(spec: dict):
     return _fetcher
 
 
-def load_source_registry() -> tuple[dict, dict]:
-    """按目录加载 sources/*.json；单个源声明损坏只隔离该源，不拖垮其它源。"""
+def _make_broken_fetcher(source_id: str, msg: str):
+    def _broken(query, start, end, limit, cfg=None, _msg=msg, _sid=source_id):
+        raise SourceLoadError("源声明加载失败 " + _sid + ": " + _msg)
+
+    return _broken
+
+
+def load_source_registry(state_path=None) -> tuple[dict, dict]:
+    """按目录加载 sources/*.json；单个源声明损坏只隔离该源，不拖垮其它源。
+
+    加载前先过协议/必填字段/引用字段门禁；被启停表禁用的源不注册取数能力。
+    """
     registry: dict = {}
     errors: dict = {}
     if not SOURCES_DIR.is_dir():
@@ -757,29 +907,18 @@ def load_source_registry() -> tuple[dict, dict]:
     for path in sorted(SOURCES_DIR.glob("*.json")):
         source_id = path.stem
         try:
-            spec = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(spec, dict):
-                raise ValueError("顶层必须是 JSON 对象")
-            if not spec.get("id"):
-                raise ValueError("缺少 id")
-            if spec["id"] != source_id:
-                raise ValueError("id 与文件名不一致：" + str(spec["id"]))
-            for key in ("endpoint", "method", "response", "fields", "time", "url_kind"):
-                if key not in spec:
-                    raise ValueError("缺少必需键 " + key)
-            if spec.get("lang") not in SOURCE_LANGS:
-                raise ValueError("lang 必须是 zh 或 en，实际 " + str(spec.get("lang")))
-            if spec.get("status", "active") not in SOURCE_STATUSES:
-                raise ValueError("status 必须是 active 或 retired，实际 " + str(spec.get("status")))
+            spec = _gate_source_declaration(path, source_id)
+            if not _source_enabled(source_id, spec, state_path=state_path):
+                continue
             registry[source_id] = _make_fetcher(spec)
-        except Exception as exc:  # noqa: BLE001 - 单源隔离
-            msg = type(exc).__name__ + ": " + str(exc)
+        except plugin_state.PluginRejected as exc:
+            msg = exc.code + ": " + exc.message
             errors[source_id] = msg
-
-            def _broken(query, start, end, limit, cfg=None, _msg=msg, _sid=source_id):
-                raise SourceLoadError("源声明加载失败 " + _sid + ": " + _msg)
-
-            registry[source_id] = _broken
+            registry[source_id] = _make_broken_fetcher(source_id, msg)
+        except Exception as exc:  # noqa: BLE001 - 单源隔离
+            msg = plugin_state.PLUGIN_CONTRACT_INVALID + ": " + type(exc).__name__ + ": " + str(exc)
+            errors[source_id] = msg
+            registry[source_id] = _make_broken_fetcher(source_id, msg)
     return registry, errors
 
 

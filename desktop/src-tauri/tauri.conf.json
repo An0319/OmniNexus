@@ -34,6 +34,7 @@
     ],
     "resources": {
       "../../phase0/timeline/timeline.py": "engine/phase0/timeline/timeline.py",
+      "../../phase0/timeline/plugin_state.py": "engine/phase0/timeline/plugin_state.py",
       "../../phase0/timeline/rulesets": "engine/phase0/timeline/rulesets",
       "../../phase0/timeline/sources": "engine/phase0/timeline/sources",
       "../../phase0/registry/*.py": "engine/phase0/registry",

@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
   "kind": "panel",
   "id": "example_panel",
   "name": "示例插件面板",

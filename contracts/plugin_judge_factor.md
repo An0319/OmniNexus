@@ -1,6 +1,6 @@
 # 契约 · 判据与因子插件（v1）
 
-> 创建日：2026-12-30 ｜ 依据代际：C3 清单外插件品类补齐（与 R24 判据与引擎解耦同一条尺子） ｜ 最后实质修订：2026-12-30
+> 创建日：2026-12-30 ｜ 依据代际：C3 清单外插件品类补齐（与 R24 判据与引擎解耦同一条尺子）；T7 补协议版本化、外置启停表与宿主失败隔离 ｜ 最后实质修订：2027-01-02
 > 适用范围：`plugins/*.json` 中 `kind=judge` 与 `kind=factor` 的声明、`phase0/timeline/plugin_host.py` 的通用宿主、`tests/check_plugin_contracts.py` 的静态校验。
 > 目的：新增一个判据插件或因子插件 = 新增声明文件（因子另加实现文件），引擎 `phase0/timeline/timeline.py` 与 `omninexus/core.py` 一行不动；判据始终是规则集数据，不进入共用层代码。
 
@@ -31,6 +31,8 @@
 
 | 字段 | 类型 | 必填 | 语义 |
 |---|---|---|---|
+| `protocol` | string | 是 | 固定为 `"mnx-plugin/1"`；底座只认受支持协议列表，缺失或不支持一律拒绝 `PLUGIN_PROTOCOL_UNSUPPORTED`，不设旧版兼容分支。 |
+| `default_enabled` | bool | 是 | 启停表 `plugin-state.json` 未记录该项时的默认启用值。 |
 | `schema_version` | int | 是 | 声明格式版本，当前为 `1`。 |
 | `kind` | string | 是 | 固定为 `"judge"`。 |
 | `id` | string | 是 | 唯一标识，必须等于文件名 stem。 |
@@ -59,7 +61,7 @@
 
 节选自 `plugins/example_judge.json`。由此可核：动作判定读 `phase0/timeline/rulesets/zh.json` 的 `actions` 与 `action_patterns`；过滤拒绝读同文件的 `filters[].key` / `filters[].pattern` 与 `reject_codes`；门槛读 `gates.*`；样本核验读 `samples.*`。
 
-**运行语义**：`phase0/timeline/plugin_host.py` 的 `judge_provenance(plugin_path)` 解析每条 `decisions[].reads` 并返回对应规则集路径与项；`evaluate_judge(plugin_path, item, start, end)` 读取声明所引用的规则集，构造 `timeline.Ruleset`，再以声明 `entry` 绑定的 `timeline.build_event(item, start, end, ruleset=rs)` 执行并返回事件、原因与来源映射。声明损坏、规则集缺失、字段路径解析不到时抛 `PluginContractError`，不设静默默认值。
+**运行语义**：`phase0/timeline/plugin_host.py` 的 `judge_provenance(plugin_path)` 解析每条 `decisions[].reads` 并返回对应规则集路径与项；`evaluate_judge(plugin_path, item, start, end)` 读取声明所引用的规则集，构造 `timeline.Ruleset`，再以声明 `entry` 绑定的 `timeline.build_event(item, start, end, ruleset=rs)` 执行并返回事件、原因与来源映射。门禁/加载阶段（`gate_plugin`、`load_judge_ruleset`）声明损坏、规则集缺失、字段路径解析不到时抛 `PluginContractError`（带拒绝码），不设静默默认值；执行入口 `evaluate_judge` 捕获这些失败与超时，返回 `(None, "<错误码>: <摘要>", provenance含 error_code)`，由 `PluginRun` 记入拒绝记录并继续其它插件。
 
 ## 3. 因子插件声明（`kind: "factor"`）与实现
 
@@ -67,6 +69,8 @@
 
 | 字段 | 类型 | 必填 | 语义 |
 |---|---|---|---|
+| `protocol` | string | 是 | 固定为 `"mnx-plugin/1"`；缺失或不支持拒绝 `PLUGIN_PROTOCOL_UNSUPPORTED`。 |
+| `default_enabled` | bool | 是 | 启停表未记录该项时的默认启用值。 |
 | `schema_version` | int | 是 | 当前为 `1`。 |
 | `kind` | string | 是 | 固定为 `"factor"`。 |
 | `id` | string | 是 | 唯一标识，等于文件名 stem。 |
@@ -86,7 +90,16 @@
 - 不写死语言分支；数值公式的全部参数在声明 `params` 中给出默认值，不在代码里另存第二份。
 - 失败时抛 `ValueError` 并写明原因；宿主捕获后返回 `{"ok": false, "error_code": "FACTOR_ERROR", "message": ...}`，不编造输出。
 
-**运行语义**：`plugin_host.run_factor(plugin_path, inputs, params=None)` 按声明校验输入与输出键，合并 `params` 默认值后调用实现函数，成功返回 `{"ok": true, "factor_id": <id>, "result": {...}}`；声明或用例形状不符返回 `FACTOR_CONTRACT_ERROR`，计算失败返回 `FACTOR_ERROR`。`run_factor_examples(plugin_path)` 逐条跑声明里的 `examples` 并比对 `expect`。
+**运行语义**：`plugin_host.run_factor(plugin_path, inputs, params=None)` 按声明校验输入与输出键，合并 `params` 默认值后调用实现函数，成功返回 `{"ok": true, "factor_id": <id>, "result": {...}}`；声明或用例形状不符返回 `PLUGIN_CONTRACT_INVALID`，计算失败返回 `FACTOR_ERROR`，超时返回 `PLUGIN_TIMEOUT`，其它执行异常返回 `PLUGIN_RUNTIME_ERROR`。`run_factor_examples(plugin_path)` 逐条跑声明里的 `examples` 并比对 `expect`。
+
+## 3.1 协议、启停表与失败隔离（T7）
+
+- **协议**：四类插件声明统一顶层 `protocol`，共用模块 `phase0/timeline/plugin_state.py` 的 `SUPPORTED_PROTOCOLS` 是唯一列表（当前仅 `mnx-plugin/1`）；缺失或不支持返回 `PLUGIN_PROTOCOL_UNSUPPORTED`，不加载该插件，其余插件继续。
+- **启停表**：独立文件 `plugin-state.json`，结构 `{"protocol":"mnx-plugin/1","plugins":{"<plugin_id>":{"enabled":false}}}`；只记录用户改过的项，未记录时读声明的 `default_enabled`；绝不写回插件声明。开发态落 `phase0/timeline/out/plugin-state.json`，安装态落 `%APPDATA%\com.omninexus.desktop\workspace\plugin-state.json`，路径解析统一走 `plugin_state.plugin_state_path()`。被禁用的插件返回 `PLUGIN_DISABLED`，不导入代码、不执行。
+- **加载前门禁**：`plugin_host.gate_plugin()` 只读声明 JSON，校验 `protocol`、必填字段、引用的规则集/实现/入口文件是否存在及 `decisions[].reads` 是否可解析；门禁阶段只做 AST 解析，不导入任何代码。
+- **执行隔离**：判据/因子调用包统一默认超时 `DEFAULT_CALL_TIMEOUT_S = 5.0` 秒（`plugin_state.DEFAULT_CALL_TIMEOUT_S`，可显式传入 `timeout_s` 覆盖）与异常捕获；失败只把该插件标记 `failed` 并记一条含 `plugin_id` / `kind` / `error_code` / `message` 的拒绝记录，其它插件继续；`PluginRun` 在同一次运行内对已 `failed` 的插件不再重试。
+- **拒绝码**：`PLUGIN_PROTOCOL_UNSUPPORTED`、`PLUGIN_CONTRACT_INVALID`、`PLUGIN_DISABLED`、`PLUGIN_TIMEOUT`、`PLUGIN_RUNTIME_ERROR`。
+- **面板隔离**：面板声明失败只进入面板失败记录，不影响数据链与判定产出。
 
 ## 4. 正反例与校验命令
 

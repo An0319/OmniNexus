@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "protocol": "mnx-plugin/0",
+  "default_enabled": true,
+  "kind": "judge",
+  "id": "bad_protocol_judge",
+  "name": "反例：协议版本不受支持",
+  "ruleset": "phase0/timeline/rulesets/zh.json",
+  "entry": "phase0/timeline/timeline.py:build_event",
+  "decisions": [
+    {"id": "action_detect", "reads": ["actions"]}
+  ]
+}

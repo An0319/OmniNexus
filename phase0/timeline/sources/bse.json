@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
   "id": "bse",
   "name": "北京证券交易所",
   "lang": "zh",

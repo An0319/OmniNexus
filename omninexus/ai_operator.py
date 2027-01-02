@@ -15,6 +15,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from phase0.timeline import plugin_state  # noqa: E402
+
 MAX_STDERR = 400
 ALLOWED_TRANSPORTS = {"stdio_command"}
 ALLOWED_FAILURE_POLICY = {
@@ -47,18 +52,16 @@ def _repo_path(rel: str) -> Path:
     return target
 
 
-def load_operator(path: str | Path) -> tuple[dict, Path]:
+def load_operator(path: str | Path, *, state_path: str | Path | None = None) -> tuple[dict, Path]:
     plugin_path = Path(path)
     if not plugin_path.is_absolute():
         plugin_path = (ROOT / plugin_path).resolve()
     try:
-        spec = json.loads(plugin_path.read_text(encoding="utf-8"))
-    except OSError as exc:
-        raise OperatorLoadError("读取操作员声明失败：%s" % exc) from exc
-    except json.JSONDecodeError as exc:
-        raise OperatorLoadError("操作员声明不是合法 JSON：%s" % exc) from exc
-    if not isinstance(spec, dict):
-        raise OperatorLoadError("操作员声明顶层必须是 JSON 对象")
+        spec = plugin_state.read_declaration(plugin_path)
+    except plugin_state.PluginRejected as exc:
+        raise OperatorLoadError(exc.message) from exc
+    plugin_state.check_protocol(spec, plugin_path.stem, "ai_operator")
+    plugin_state.default_enabled_of(spec, plugin_path.stem, "ai_operator")
     if spec.get("kind") != "ai_operator":
         raise OperatorLoadError("kind 必须为 ai_operator")
     if spec.get("schema_version") != 1:
@@ -67,6 +70,13 @@ def load_operator(path: str | Path) -> tuple[dict, Path]:
         raise OperatorLoadError("id 与文件名 stem 不一致")
     if not isinstance(spec.get("name"), str) or not spec["name"]:
         raise OperatorLoadError("缺少 name")
+    state = plugin_state.load_state(state_path)
+    if not plugin_state.resolve_enabled(spec["id"], spec, state):
+        raise plugin_state.PluginRejected(
+            plugin_state.PLUGIN_DISABLED,
+            "操作员在 plugin-state.json 中被禁用：" + spec["id"],
+            spec["id"], "ai_operator",
+        )
     if spec.get("transport") not in ALLOWED_TRANSPORTS:
         raise OperatorLoadError("transport 只允许 stdio_command")
     command = spec.get("command")
@@ -81,7 +91,9 @@ def load_operator(path: str | Path) -> tuple[dict, Path]:
             if token not in {"{python}", "{repo}"}:
                 raise OperatorLoadError("未知占位符：" + token)
             continue
-        _repo_path(token)
+        target = _repo_path(token)
+        if not target.is_file():
+            raise OperatorLoadError("command 指向的文件不存在：" + token)
     timeout_s = spec.get("timeout_s")
     if isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float)) or timeout_s <= 0 or timeout_s > 300:
         raise OperatorLoadError("timeout_s 必须是 (0, 300] 内的数字")
@@ -176,13 +188,12 @@ def _check_task(task: dict, spec: dict) -> str | None:
     return None
 
 
-def run_task(operator_path: str | Path, task: dict) -> dict:
-    try:
-        spec, _path = load_operator(operator_path)
-    except OperatorLoadError as exc:
-        return _failure(None, task.get("task_id") if isinstance(task, dict) else None, "OP_LOAD", str(exc))
-    operator_id = spec["id"]
-    task_id = task.get("task_id") if isinstance(task, dict) else None
+def gate_operator(path: str | Path, *, state_path: str | Path | None = None) -> tuple[dict, Path]:
+    """加载前门禁：只读声明 JSON 与引用文件，不导入任何代码。"""
+    return load_operator(path, state_path=state_path)
+
+
+def _run_task_loaded(spec: dict, operator_id: str, task: dict, task_id) -> dict:
     problem = _check_task(task, spec)
     if problem:
         return _failure(operator_id, task_id, "OP_PERMISSION_DENIED", problem)
@@ -232,6 +243,24 @@ def run_task(operator_path: str | Path, task: dict) -> dict:
     if not isinstance(error_code, str) or not error_code or not isinstance(message, str):
         return _failure(operator_id, task_id, "OP_BAD_OUTPUT", "失败输出缺少 error_code / message")
     return {"ok": False, "operator_id": operator_id, "task_id": task_id, "error_code": error_code, "message": message}
+
+
+def run_task(operator_path: str | Path, task: dict, *, state_path: str | Path | None = None) -> dict:
+    task_id = task.get("task_id") if isinstance(task, dict) else None
+    try:
+        spec, _path = load_operator(operator_path, state_path=state_path)
+    except plugin_state.PluginRejected as exc:
+        return _failure(None, task_id, exc.code, exc.message)
+    except OperatorLoadError as exc:
+        return _failure(None, task_id, "OP_LOAD", str(exc))
+    operator_id = spec["id"]
+    try:
+        return _run_task_loaded(spec, operator_id, task, task_id)
+    except Exception as exc:  # noqa: BLE001 - 执行期失败隔离
+        return _failure(
+            operator_id, task_id, plugin_state.PLUGIN_RUNTIME_ERROR,
+            "%s: %s" % (type(exc).__name__, exc),
+        )
 
 
 def main(argv: list[str] | None = None) -> int:

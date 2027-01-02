@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
   "kind": "factor",
   "id": "bad_factor",
   "name": "反例：因子声明带 lang 且实现文件不存在",

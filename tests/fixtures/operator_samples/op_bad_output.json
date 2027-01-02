@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
   "kind": "ai_operator",
   "id": "op_bad_output",
   "name": "夹具：成功输出缺少 result 的操作员",

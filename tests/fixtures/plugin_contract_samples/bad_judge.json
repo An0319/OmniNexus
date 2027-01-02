@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
   "kind": "judge",
   "id": "bad_judge",
   "name": "反例：判据声明带 lang 且 reads 指向不存在项",

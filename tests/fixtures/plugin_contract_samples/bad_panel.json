@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
   "kind": "panel",
   "id": "bad_panel",
   "name": "反例：面板携带判定线且尺寸非法",

@@ -47,6 +47,7 @@ OPS = {"clean", "truncate", "strip", "str", "min", "empty_to_null", "epoch", "da
 TIMEZONES = {"embedded", "UTC", "Asia/Shanghai", "unmarked"}
 FORMATS = {"json", "jsonp_assign", "jsonp_call", "xml_rss", "html_list"}
 METHODS = {"GET", "POST"}
+PLUGIN_PROTOCOL = "mnx-plugin/1"
 
 _ENGINE_LINES = None
 
@@ -349,6 +350,13 @@ class Validator:
 
         if "schema_version" in data and not is_int(data["schema_version"]):
             self.fail("$.schema_version", "schema_version 必须是数字；契约当前为 1")
+        if data.get("protocol") != PLUGIN_PROTOCOL:
+            self.fail(
+                "$.protocol",
+                "必须为 %s（缺失或不支持时宿主拒绝 PLUGIN_PROTOCOL_UNSUPPORTED）" % PLUGIN_PROTOCOL,
+            )
+        if not isinstance(data.get("default_enabled"), bool):
+            self.fail("$.default_enabled", "必须是布尔（启停表未记录时读取）")
 
         if "id" in data:
             if self.check_string("$.id", data["id"], "源唯一标识", nonempty=True):

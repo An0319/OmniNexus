@@ -1,6 +1,6 @@
 # 契约 · 数据源插件（取数层，v1）
 
-> 创建日：2026-12-28 ｜ 依据代际：取数层插件化（R24 判据与引擎解耦的同一条尺子） ｜ 最后实质修订：2026-12-28
+> 创建日：2026-12-28 ｜ 依据代际：取数层插件化（R24 判据与引擎解耦的同一条尺子）；T7 补协议版本、外置启停表与加载前门禁 ｜ 最后实质修订：2027-01-02
 > 适用范围：`phase0/timeline/sources/*.json` 与 `phase0/timeline/timeline.py` 的通用取数加载器。
 > 目的：新增一个数据源 = 新增一份声明 JSON，引擎 `phase0/timeline/timeline.py` 一行不动；单个源声明损坏或抓取失败不得拖垮其它源。
 
@@ -12,7 +12,7 @@
 | 每个源的声明（endpoint/字段映射/时间口径/url_kind/dedupe_key） | `phase0/timeline/sources/<id>.json`（本契约只规定形状与必填项） |
 | `url_kind` 到 `data_quality` 的映射 | `rulesets/*.json` 的 `data_quality.by_url_kind` |
 | 声明与输出字段的静态校验 | `tests/check_source_contract.py`（本契约是它的判据文本） |
-| 取数输出回归基准 | `tests/fixtures/sources/<id>/snapshot.json` + `tests/replay_sources.py` |
+| 取数输出回归基准与链重放输入（唯一份） | `tests/fixtures/sources/<id>/snapshot.json`（必须带真实 `fetched_at_utc`，占位符使快照不可重放）+ `tests/replay_sources.py` |
 
 本契约不复制 `schema.md` 的事件字段表；两者冲突时以 `schema.md` 为准。
 
@@ -20,10 +20,12 @@
 
 每份声明是一个 UTF-8 JSON 对象，放在 `phase0/timeline/sources/<id>.json`。引擎按目录加载，按文件名 stem 作为注册键 `id`。
 
-**必填字段**（缺任一，`load_source_registry()` 把该源隔离为加载失败，不影响其它源）：
+**必填字段**（缺任一，`load_source_registry()` 把该源隔离为加载失败，不影响其它源；加载前门禁只读声明 JSON 与引用字段，不导入任何代码；启停表路径解析与拒绝码口径见 `contracts/plugin_judge_factor.md` §3.1）：
 
 | 字段 | 类型 | 语义 |
 |---|---|---|
+| `protocol` | string | 固定为 `"mnx-plugin/1"`；缺失或不支持时拒绝码 `PLUGIN_PROTOCOL_UNSUPPORTED`，该源不加载，其它源继续。 |
+| `default_enabled` | bool | 启停表 `plugin-state.json` 未记录该项时的默认启用值；`enabled: false` 的源不注册取数能力、不出现在 `--list-sources`。 |
 | `id` | string | 源唯一标识，必须等于文件名 stem；也是 `FETCHERS` 的注册键与默认 `source_id`。 |
 | `name` | string | 人类可读名称（诊断/清单用）。 |
 | `lang` | string | 源内容语言，只允许 `zh` 或 `en`；判据语言必须与所选源组语言一致，一次运行只允许同一语言的源。源清单的唯一 owner 是声明文件，桌面壳通过 `timeline.py --list-sources` 读取，不另存名单。 |
@@ -161,5 +163,5 @@
 ## 5. 与本轮实现的关系
 
 - 引擎新增的只有通用加载、请求、解析、归一、字段映射与去重键声明；具体源实现全部在 `sources/<id>.json`。
-- 取数输出回归锁：`tests/replay_sources.py` 读 `tests/fixtures/sources/<id>/response.*` 离线重放，与 `snapshot.json` 逐字节比对；同 fixture 重放两次必须一致。
+- 取数输出回归锁：`tests/replay_sources.py` 读 `tests/fixtures/sources/<id>/response.*` 离线重放，与唯一基准 `snapshot.json` 逐字节比对；同 fixture 重放两次必须一致。快照必须带真实抓取时间（`fetched_at_utc`），占位符使快照不可重放；`snapshot.json` 同时直接作为链测试 `timeline.py --replay` 的输入，不另存第二份。
 - 未改判据、规则集、`chains/*.yaml`、账本与冻结批次。

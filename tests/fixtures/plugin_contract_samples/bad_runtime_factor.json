@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
+  "kind": "factor",
+  "id": "bad_runtime_factor",
+  "name": "反例：执行期抛异常",
+  "implementation": "tests/fixtures/plugin_contract_samples/bad_runtime_factor.py",
+  "function": "compute",
+  "inputs": [
+    {"name": "values", "type": "number[]", "required": true}
+  ],
+  "params": [
+    {"name": "window", "type": "integer", "default": 3, "min": 1}
+  ],
+  "outputs": [
+    {"name": "values", "type": "number[]"}
+  ],
+  "examples": [
+    {
+      "id": "boom",
+      "input": {"inputs": {"values": [1, 2, 3]}, "params": {"window": 2}},
+      "expect": {"values": []}
+    }
+  ]
+}

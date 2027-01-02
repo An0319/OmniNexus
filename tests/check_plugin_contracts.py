@@ -29,21 +29,25 @@ TIMELINE_PY = ROOT / "phase0" / "timeline" / "timeline.py"
 PLUGIN_HOST_PY = ROOT / "phase0" / "timeline" / "plugin_host.py"
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 KINDS = {"judge", "factor", "panel", "ai_operator"}
+PLUGIN_PROTOCOL = "mnx-plugin/1"
 
-JUDGE_ALLOWED = {"schema_version", "kind", "id", "name", "description", "ruleset", "entry", "decisions"}
+JUDGE_ALLOWED = {
+    "protocol", "default_enabled", "schema_version", "kind", "id", "name", "description",
+    "ruleset", "entry", "decisions",
+}
 JUDGE_RULESET_COPY = {"lang", "actions", "action_patterns", "gates", "reject_codes", "samples", "filters"}
 
 FACTOR_ALLOWED = {
-    "schema_version", "kind", "id", "name", "description", "implementation", "function",
-    "inputs", "params", "outputs", "examples",
+    "protocol", "default_enabled", "schema_version", "kind", "id", "name", "description",
+    "implementation", "function", "inputs", "params", "outputs", "examples",
 }
 FACTOR_TYPES = {"number[]", "number", "integer", "string", "boolean"}
 FACTOR_ALLOWED_IMPORTS = {"__future__", "math", "statistics", "decimal", "fractions", "typing", "numpy", "pandas"}
 FACTOR_FORBIDDEN_CALLS = {"open", "write_text", "write_bytes", "unlink", "remove", "rename", "replace", "mkdir", "system"}
 
 PANEL_ALLOWED = {
-    "schema_version", "kind", "id", "name", "description", "surface",
-    "min_w", "min_h", "default_w", "default_h", "content",
+    "protocol", "default_enabled", "schema_version", "kind", "id", "name", "description",
+    "surface", "min_w", "min_h", "default_w", "default_h", "content",
 }
 PANEL_SURFACES = {"home", "judgments", "any"}
 PANEL_FORBIDDEN = {
@@ -57,8 +61,9 @@ PANEL_ITEM_KEYS = {
 }
 
 OPERATOR_ALLOWED = {
-    "schema_version", "kind", "id", "name", "description", "transport", "command",
-    "permissions", "timeout_s", "input_contract", "output_contract", "failure_policy",
+    "protocol", "default_enabled", "schema_version", "kind", "id", "name", "description",
+    "transport", "command", "permissions", "timeout_s", "input_contract", "output_contract",
+    "failure_policy",
 }
 OPERATOR_PLACEHOLDERS = {"{python}", "{repo}"}
 OPERATOR_REQUIRED_TASK = {"task_id", "op", "path", "read_only"}
@@ -202,6 +207,20 @@ class Validator:
                 return False
         return True
 
+    def _check_common_header(self, file_rel: str, spec: dict) -> None:
+        if spec.get("protocol") != PLUGIN_PROTOCOL:
+            self.fail(
+                file_rel, "$.protocol",
+                "必须为 %s（缺失或不支持时宿主拒绝 PLUGIN_PROTOCOL_UNSUPPORTED）" % PLUGIN_PROTOCOL,
+            )
+        if not isinstance(spec.get("default_enabled"), bool):
+            self.fail(file_rel, "$.default_enabled", "必须是布尔（启停表未记录时读取）")
+
+    def _require_keys(self, file_rel: str, spec: dict, keys: tuple) -> None:
+        for key in keys:
+            if key not in spec:
+                self.fail(file_rel, "$." + key, "缺少必填字段")
+
     def validate_judge(self, file_rel: str, spec: dict, stem: str) -> None:
         for key in spec:
             if key not in JUDGE_ALLOWED:
@@ -209,6 +228,8 @@ class Validator:
                     self.fail(file_rel, "$." + key, "判据副本键不得进入插件声明（唯一 owner 是规则集，R3/R24）")
                 else:
                     self.fail(file_rel, "$." + key, "契约外字段")
+        self._check_common_header(file_rel, spec)
+        self._require_keys(file_rel, spec, ("schema_version", "kind", "id", "name", "ruleset", "entry", "decisions"))
         if spec.get("schema_version") != 1:
             self.fail(file_rel, "$.schema_version", "必须为 1")
         if spec.get("id") != stem or not ID_PATTERN.match(str(spec.get("id", ""))):
@@ -318,6 +339,8 @@ class Validator:
         for key in spec:
             if key not in FACTOR_ALLOWED:
                 self.fail(file_rel, "$." + key, "契约外字段" + ("（因子不按语言分支，R24）" if key in {"lang", "language"} else ""))
+        self._check_common_header(file_rel, spec)
+        self._require_keys(file_rel, spec, ("schema_version", "kind", "id", "name", "implementation", "function", "inputs", "outputs", "examples"))
         if spec.get("schema_version") != 1:
             self.fail(file_rel, "$.schema_version", "必须为 1")
         if spec.get("id") != stem or not ID_PATTERN.match(str(spec.get("id", ""))):
@@ -501,6 +524,7 @@ class Validator:
         for key in spec:
             if key not in PANEL_ALLOWED:
                 self.fail(file_rel, "$." + key, "契约外字段")
+        self._check_common_header(file_rel, spec)
         self._check_panel_forbidden(file_rel, "$", spec)
         if spec.get("schema_version") != 1:
             self.fail(file_rel, "$.schema_version", "必须为 1")
@@ -591,6 +615,7 @@ class Validator:
         for key in spec:
             if key not in OPERATOR_ALLOWED:
                 self.fail(file_rel, "$." + key, "契约外字段")
+        self._check_common_header(file_rel, spec)
         if spec.get("schema_version") != 1:
             self.fail(file_rel, "$.schema_version", "必须为 1")
         if spec.get("id") != stem or not ID_PATTERN.match(str(spec.get("id", ""))):

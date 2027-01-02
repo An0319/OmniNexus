@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
+  "kind": "judge",
+  "id": "bad_missing_required",
+  "name": "反例：缺少必填字段 ruleset",
+  "entry": "phase0/timeline/timeline.py:build_event",
+  "decisions": [
+    {"id": "action_detect", "reads": ["actions"]}
+  ]
+}

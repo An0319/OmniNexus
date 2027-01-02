@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
   "kind": "ai_operator",
   "id": "bad_operator",
   "name": "反例：操作员声明带写/网络权限与绝对路径命令",

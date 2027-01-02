@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
   "id": "yahoo_finance",
   "name": "Yahoo Finance",
   "lang": "en",

@@ -22,6 +22,8 @@ interface PanelPluginContent {
 }
 
 interface PanelPluginDecl {
+  protocol?: string
+  default_enabled?: boolean
   schema_version?: number
   kind?: string
   id?: string
@@ -36,6 +38,7 @@ interface PanelPluginDecl {
 
 const PANEL_ID = /^[a-z0-9][a-z0-9_-]*$/
 const SURFACES = new Set(['home', 'judgments', 'any'])
+const PLUGIN_PROTOCOL = 'mnx-plugin/1'
 
 /* 构建期静态收集；新增 plugins/*.json 即被发现，无需改这里。 */
 const modules = import.meta.glob('../../../../plugins/*.json', { eager: true }) as Record<
@@ -51,6 +54,8 @@ function parseDecl(entry: { default?: unknown }): PanelPluginDecl | null {
   const raw = entry && typeof entry === 'object' && 'default' in entry ? entry.default : entry
   if (!raw || typeof raw !== 'object') return null
   const decl = raw as PanelPluginDecl
+  if (decl.protocol !== PLUGIN_PROTOCOL) return null
+  if (typeof decl.default_enabled !== 'boolean') return null
   if (decl.kind !== 'panel' || decl.schema_version !== 1) return null
   if (typeof decl.id !== 'string' || !PANEL_ID.test(decl.id)) return null
   if (typeof decl.name !== 'string' || decl.name.length === 0) return null
@@ -112,6 +117,7 @@ export function withPluginPanels(base: PanelMap, surface: string): PanelMap {
   const merged: PanelMap = { ...base }
   for (const decl of pluginDecls) {
     const id = decl.id as string
+    if (decl.default_enabled === false) continue
     if (decl.surface !== 'any' && decl.surface !== surface) continue
     if (Object.prototype.hasOwnProperty.call(merged, id)) continue
     const spec: PanelSpec = {

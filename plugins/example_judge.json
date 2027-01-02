@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "protocol": "mnx-plugin/1",
+  "default_enabled": true,
   "kind": "judge",
   "id": "example_judge",
   "name": "示例判据插件（绑定中文规则集）",

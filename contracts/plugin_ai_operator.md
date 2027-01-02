@@ -1,6 +1,6 @@
 # 契约 · AI 操作员插件（v1）
 
-> 创建日：2026-12-30 ｜ 依据代际：C3 清单外插件品类补齐（AI 操作员只做只读任务，结果回内核） ｜ 最后实质修订：2026-12-30
+> 创建日：2026-12-30 ｜ 依据代际：C3 清单外插件品类补齐（AI 操作员只做只读任务，结果回内核）；T7 补协议版本、启停表与失败隔离 ｜ 最后实质修订：2027-01-02
 > 适用范围：`plugins/*.json` 中 `kind=ai_operator` 的声明、`omninexus/ai_operator.py` 的通用加载与执行器、`tests/check_plugin_contracts.py` 的静态校验。
 > 目的：换一个 AI 操作员只换一份声明（或换一个符合本契约的适配器命令），`omninexus/ai_operator.py` 一行不动；只读权限、输入、输出与失败处理都由契约机器检查。
 
@@ -22,6 +22,8 @@
 
 | 字段 | 类型 | 必填 | 语义 |
 |---|---|---|---|
+| `protocol` | string | 是 | 固定为 `"mnx-plugin/1"`；缺失或不支持返回 `PLUGIN_PROTOCOL_UNSUPPORTED`。 |
+| `default_enabled` | bool | 是 | 启停表 `plugin-state.json` 未记录该项时的默认启用值。 |
 | `schema_version` | int | 是 | 当前为 `1`。 |
 | `kind` | string | 是 | 固定为 `"ai_operator"`。 |
 | `id` | string | 是 | 唯一标识，等于文件名 stem。 |
@@ -69,11 +71,16 @@
 
 执行器校验输出形状后返回给调用方：成功为 `{"ok": true, "operator_id": <id>, "task_id": <task_id>, "result": {...}}`，失败为 `{"ok": false, "operator_id": <id>, "task_id": <task_id>, "error_code": "...", "message": "..."}`。任何未通过形状校验的输出都按 `OP_BAD_OUTPUT` fail closed，不得把原始文本当结果返回。
 
+**T7 门禁与启停**：`gate_operator()` 只读声明 JSON 与引用文件（`command` 指向的文件存在、权限路径存在），门禁阶段不导入任何代码；启停表 `plugin-state.json` 与协议/超时默认值口径见 `contracts/plugin_judge_factor.md` §3.1（唯一 owner 是 `phase0/timeline/plugin_state.py`）。操作员单次超时以声明 `timeout_s` 为准（必填，≤ 300 秒）。
+
 ## 4. 失败处理（机器判据）
 
 | 错误码 | 触发 | 行为 |
 |---|---|---|
-| `OP_LOAD` | 声明缺失 / JSON 损坏 / 必需键缺失 / 权限或失败策略非法 | 不启动适配器，返回失败对象 |
+| `PLUGIN_PROTOCOL_UNSUPPORTED` | 声明缺失 `protocol` 或协议不在受支持列表 | 不导入代码、不启动适配器，返回失败对象 |
+| `PLUGIN_DISABLED` | 启停表 `plugin-state.json` 中该项 `enabled: false` | 不导入代码、不启动适配器，返回失败对象 |
+| `PLUGIN_RUNTIME_ERROR` | 执行期未预期异常 | 返回失败对象，由宿主记拒绝记录并继续其它插件 |
+| `OP_LOAD` | 声明缺失 / JSON 损坏 / 必需键缺失 / 权限或失败策略非法 / `command` 引用的文件不存在 | 不启动适配器，返回失败对象 |
 | `OP_PERMISSION_DENIED` | 任务未标 `read_only: true`、请求写/网络、路径不在白名单或含 `..`、绝对路径 | 不启动适配器，直接拒绝 |
 | `OP_TIMEOUT` | 适配器超过 `timeout_s` | 终止子进程，返回 `failure_policy.timeout`（fail_closed） |
 | `OP_NONZERO_EXIT` | 适配器退出码非 0 | 返回 `failure_policy.nonzero_exit`（fail_closed），`message` 带 stderr 截断 |

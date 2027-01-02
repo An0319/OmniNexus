@@ -6,6 +6,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -14,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from omninexus import ai_operator  # noqa: E402
+from phase0.timeline import plugin_state  # noqa: E402
 
 TARGET = "data/align_check.csv"
 TASK = {
@@ -66,6 +68,24 @@ class TestAiOperatorDrill(unittest.TestCase):
         bad = ai_operator.run_task("tests/fixtures/plugin_contract_samples/bad_operator.json", TASK)
         self.assertFalse(bad["ok"])
         self.assertEqual(bad["error_code"], "OP_LOAD")
+
+    def test_protocol_and_state_table_are_enforced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            state_path = tmp_dir / "plugin-state.json"
+            decl = json.loads((ROOT / OPERATOR_A).read_text(encoding="utf-8"))
+            bad_protocol = dict(decl, protocol="mnx-plugin/0")
+            bad_path = tmp_dir / "example_operator_a.json"
+            bad_path.write_text(json.dumps(bad_protocol, ensure_ascii=False), encoding="utf-8")
+            rejected = ai_operator.run_task(bad_path, TASK, state_path=state_path)
+            self.assertFalse(rejected["ok"])
+            self.assertEqual(rejected["error_code"], plugin_state.PLUGIN_PROTOCOL_UNSUPPORTED)
+            plugin_state.set_plugin_enabled("example_operator_a", False, state_path)
+            disabled = ai_operator.run_task(OPERATOR_A, TASK, state_path=state_path)
+            self.assertFalse(disabled["ok"])
+            self.assertEqual(disabled["error_code"], plugin_state.PLUGIN_DISABLED)
+            other = ai_operator.run_task(OPERATOR_B, TASK, state_path=state_path)
+            self.assertTrue(other["ok"], other)
 
     def test_runtime_failure_policies(self):
         bad_exit = ai_operator.run_task(FIXTURE_OPS + "/op_bad_exit.json", TASK)
