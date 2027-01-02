@@ -1,7 +1,7 @@
 {
-  "run_id": "2027-01-02T08:51:12Z",
-  "started_utc": "2027-01-02T08:51:12Z",
+  "run_id": "2027-01-02T09:38:06Z",
+  "started_utc": "2027-01-02T09:38:06Z",
   "slot": "adhoc",
-  "finished_utc": "2027-01-02T08:54:05Z",
-  "status": "ok"
+  "finished_utc": "2027-01-02T09:41:20Z",
+  "status": "failed"
 }
