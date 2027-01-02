@@ -179,7 +179,7 @@ plugins/      插件示例声明
 evidence/     外部时间戳凭证与说明
 本地资料/audit/    数据迁移与脱敏摘要、SHA 映射（该文件不入库、外部不可核）
 scripts/      画像物化脚本
-本地资料/content/  证伪复盘长文
+content/      证伪复盘长文
 ```
 
 > 设计文档、思考逻辑与内部审计记录不随公开仓库分发（`docs/`、`AGENTS.md` 等在 `.gitignore` 中，仅作者本地保留）。

@@ -179,7 +179,7 @@ plugins/      example plugin declarations
 evidence/     external timestamp proof and notes
 本地资料/audit/    data migration and sanitization summaries, SHA map（该文件不入库、外部不可核）
 scripts/      profile materialization scripts
-本地资料/content/  falsification retrospective long-form article
+content/      falsification retrospective long-form article
 ```
 
 > Design documents, reasoning notes and internal audit records are not distributed with the public repository (`docs/`, `AGENTS.md` and similar files are in `.gitignore` and stay local to the author).
