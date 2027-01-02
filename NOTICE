@@ -66,7 +66,7 @@ Git 历史，各版本以其所在提交的 LICENSE 为准。
 - 自本干净库起，590 条 fresh/benchmark 样本与 14 条第三方 `lead` 不保存正文，只保留 SHA-256 与规范化长度；58 条标题派生串与 8 条空串按原样保留并标注来源类型。
 - 全量存证包（含剥离前正文）仅本地留存，不随仓库分发；其 SHA-256 为 `1bfe3a755903ee1290b49d25006f1cc32e8cd55f4c63567f92ef01b27097339b`。
 - 外部时间戳：已向公共日历服务器提交该指纹（pending 状态），尚未完成最终区块链锚定。
-- 迁移断点见 `data/streak.json` 的 `migration_breakpoint`；旧到新 SHA 映射见 `本地资料/audit/sha_migration_map.json`。
+- 迁移断点见 `data/streak.json` 的 `migration_breakpoint`；旧到新 SHA 映射见 `本地资料/audit/sha_migration_map.json`（该文件不入库、外部不可核）。
 - 代码与文档的许可不覆盖第三方新闻正文与 `data/` 行情快照；本项目不对其主张权利。
 
 ## 七、名称与标识

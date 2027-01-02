@@ -233,7 +233,7 @@ def _git(*args: str) -> str | None:
 
 
 def _check_hash_chain(doc: dict, stamp: str) -> tuple[bool, list[str]]:
-    """E1 哈希链（决策账本 D12）：核对上次记录的 SHA 与当前 HEAD 的父提交。
+    """E1 哈希链（决策账本 D12；该文件不入库、外部不可核）：核对上次记录的 SHA 与当前 HEAD 的父提交。
 
     三种判据：
       ok        —— 记录 SHA == HEAD 的父提交（无夹层提交，链连续）；
@@ -362,7 +362,7 @@ def main() -> int:
     today = now.date().isoformat()
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # E9 运行态（决策账本 D13）：开工即写 run_state.json。有 started 无 finished
+    # E9 运行态（决策账本 D13；该文件不入库、外部不可核）：开工即写 run_state.json。有 started 无 finished
     # 即「已开工未收尾」——中途崩溃时本文件保持此态，随快照提交（if: always()）
     # 推送上线，暴露卡死/中断的运行。只有正常走到结尾才覆盖为 finished。
     run_state = {"run_id": stamp, "started_utc": stamp,

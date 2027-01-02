@@ -6,7 +6,7 @@
   2. 正例：其它文件写指向 POSITION.md 的指针（含 "POSITION.md" 字样）→ 通过。
   3. 反例一（异文）：任何 Markdown 文件里出现该主句的完整表述（含「可热插拔插件」），
      归一化（NFKC + 去空白/标点）后与基准不一致 → 失败，打印文件:行号与首个差异位置。
-  4. 反例二（第二 owner）：任何 Markdown 文件把 docs/决策账本.md D11 写成定位权威
+  4. 反例二（第二 owner）：任何 Markdown 文件把 docs/决策账本.md（该文件不入库、外部不可核）D11 写成定位权威
      （「以 D11 为准」「D11 是唯一 owner」「产品定义只认 D11」等）→ 失败，打印文件:行与实际句。
   5. 反例三（未标注全文副本）：出现与 POSITION.md 主句逐字相同的整句，但所在段落没有
      「历史引用」标记、文件头也没有指向 POSITION.md 的阅读约定 → 失败。
@@ -53,6 +53,7 @@ BASELINE = "POSITION.md"
 # 避免把「元素定位」「战略定位」这类同词异义误判为第二句产品定位。
 POSITION_DOCS = {"README.md", "README.en.md", "ROADMAP.md", "AGENTS.md",
                  "docs/架构审计.md", "docs/决策账本.md", "docs/决策-形态选择.md"}
+# 其中 docs/ 下文档（含 docs/决策账本.md）不入库、外部不可核；缺失时按 PRIVATE_DOCS 跳过。
 
 # 被 .gitignore 排除、公开库不存在的私有文档；缺失时打印跳过原因。
 PRIVATE_DOCS = ("AGENTS.md", "产品详细概念.md", "docs")
@@ -72,7 +73,7 @@ HEAD_MARK = "阅读约定"
 
 # 第二 owner 表述：把 D11 当定位权威。只在同一条分句内判断，避免跨句误伤。
 # 「为准 / 只认 / owner」本身就指向归属；「权威」必须与定位主语同句，避免把
-# 「架构审计/决策账本是项目事实/决策的唯一权威（D11 等）」这类事实层表述误判为定位权威。
+# 「架构审计/决策账本（不入库、外部不可核）是项目事实/决策的唯一权威（D11 等）」这类事实层表述误判为定位权威。
 OWNER_RE = re.compile(r"唯一\s*[Oo]wner|定位\s*[Oo]wner|定义\s*[Oo]wner")
 POS_SUBJECT_RE = re.compile(r"定位|产品定义|产品口径")
 CLAUSE_RE = re.compile(r"[^。；\n]+")

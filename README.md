@@ -177,7 +177,7 @@ schemas/      留痕、报告与布局 JSON schema
 contracts/    插件契约（判据/因子、面板、AI 操作员）
 plugins/      插件示例声明
 evidence/     外部时间戳凭证与说明
-本地资料/audit/    数据迁移与脱敏摘要、SHA 映射
+本地资料/audit/    数据迁移与脱敏摘要、SHA 映射（该文件不入库、外部不可核）
 scripts/      画像物化脚本
 本地资料/content/  证伪复盘长文
 ```

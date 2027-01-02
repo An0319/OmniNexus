@@ -16,13 +16,14 @@ ROOT = Path(__file__).resolve().parent.parent
 ENTRY_LIMIT = 200
 LINE_LIMIT = 1500
 
+# 注：下列两份文件不入库、外部不可核，仅作者本机留存；缺失时跳过。
 WATCH = [
     {
-        "path": "docs/错账卷2-ERR-100起.md",
+        "path": "docs/错账卷2-ERR-100起.md",  # 该文件不入库、外部不可核
         "entry_re": r"^###\s+ERR-\d+",
     },
     {
-        "path": "docs/决策账本.md",
+        "path": "docs/决策账本.md",  # 该文件不入库、外部不可核
         "entry_re": r"^###\s+D\d+",
     },
 ]

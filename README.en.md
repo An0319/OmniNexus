@@ -177,7 +177,7 @@ schemas/      JSON schemas for trace, report and layout
 contracts/    plugin contracts (judge/factor, panel, AI operator)
 plugins/      example plugin declarations
 evidence/     external timestamp proof and notes
-本地资料/audit/    data migration and sanitization summaries, SHA map
+本地资料/audit/    data migration and sanitization summaries, SHA map（该文件不入库、外部不可核）
 scripts/      profile materialization scripts
 本地资料/content/  falsification retrospective long-form article
 ```

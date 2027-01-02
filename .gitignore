@@ -68,13 +68,11 @@ app/ui/
 
 # 接手者行为约束（本地文件，永不入库）
 AGENTS.md
+接手必读.md
 .trae/
 
-# 设计文档 / 思考逻辑 / 设计源文件——公开仓库不含，仅保留本地；
-# 仅按精确路径放行必须入库的账本正本（错账卷、决策账本），不做整目录放开
-docs/*
-!docs/错账卷*.md
-!docs/决策账本.md
+# 设计文档 / 思考逻辑 / 设计源文件——公开仓库不含，仅保留本地
+docs/
 design-system/
 本地资料/Figma - Loading Animation - First Version/
 产品详细概念.md
@@ -91,3 +89,7 @@ design-system/
 node_modules/
 # 桌面壳运行日志落点（仅匹配 本地资料/out/，不影响 phase0/timeline/out/ 自带忽略）
 /本地资料/out/
+# 本地审计底稿（不入库，仅本地留存）
+本地资料/audit/
+# 本地备份包（不入库，仅本地留存）
+*.bundle
