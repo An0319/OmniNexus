@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from omninexus import ai_operator  # noqa: E402
-from phase0.timeline import plugin_state  # noqa: E402
+from omninexus import plugin_state  # noqa: E402
 
 TARGET = "data/align_check.csv"
 TASK = {

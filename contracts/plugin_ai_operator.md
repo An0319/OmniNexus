@@ -71,7 +71,7 @@
 
 执行器校验输出形状后返回给调用方：成功为 `{"ok": true, "operator_id": <id>, "task_id": <task_id>, "result": {...}}`，失败为 `{"ok": false, "operator_id": <id>, "task_id": <task_id>, "error_code": "...", "message": "..."}`。任何未通过形状校验的输出都按 `OP_BAD_OUTPUT` fail closed，不得把原始文本当结果返回。
 
-**T7 门禁与启停**：`gate_operator()` 只读声明 JSON 与引用文件（`command` 指向的文件存在、权限路径存在），门禁阶段不导入任何代码；启停表 `plugin-state.json` 与协议/超时默认值口径见 `contracts/plugin_judge_factor.md` §3.1（唯一 owner 是 `phase0/timeline/plugin_state.py`）。操作员单次超时以声明 `timeout_s` 为准（必填，≤ 300 秒）。
+**T7 门禁与启停**：`gate_operator()` 只读声明 JSON 与引用文件（`command` 指向的文件存在、权限路径存在），门禁阶段不导入任何代码；启停表 `plugin-state.json` 与协议/超时默认值口径见 `contracts/plugin_judge_factor.md` §3.1（唯一 owner 是 `omninexus/plugin_state.py`）。操作员单次超时以声明 `timeout_s` 为准（必填，≤ 300 秒）。
 
 ## 4. 失败处理（机器判据）
 

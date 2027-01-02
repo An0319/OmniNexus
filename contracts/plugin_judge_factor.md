@@ -94,7 +94,7 @@
 
 ## 3.1 协议、启停表与失败隔离（T7）
 
-- **协议**：四类插件声明统一顶层 `protocol`，共用模块 `phase0/timeline/plugin_state.py` 的 `SUPPORTED_PROTOCOLS` 是唯一列表（当前仅 `mnx-plugin/1`）；缺失或不支持返回 `PLUGIN_PROTOCOL_UNSUPPORTED`，不加载该插件，其余插件继续。
+- **协议**：四类插件声明统一顶层 `protocol`，共用模块 `omninexus/plugin_state.py` 的 `SUPPORTED_PROTOCOLS` 是唯一列表（当前仅 `mnx-plugin/1`）；缺失或不支持返回 `PLUGIN_PROTOCOL_UNSUPPORTED`，不加载该插件，其余插件继续。
 - **启停表**：独立文件 `plugin-state.json`，结构 `{"protocol":"mnx-plugin/1","plugins":{"<plugin_id>":{"enabled":false}}}`；只记录用户改过的项，未记录时读声明的 `default_enabled`；绝不写回插件声明。开发态落 `phase0/timeline/out/plugin-state.json`，安装态落 `%APPDATA%\com.omninexus.desktop\workspace\plugin-state.json`，路径解析统一走 `plugin_state.plugin_state_path()`。被禁用的插件返回 `PLUGIN_DISABLED`，不导入代码、不执行。
 - **加载前门禁**：`plugin_host.gate_plugin()` 只读声明 JSON，校验 `protocol`、必填字段、引用的规则集/实现/入口文件是否存在及 `decisions[].reads` 是否可解析；门禁阶段只做 AST 解析，不导入任何代码。
 - **执行隔离**：判据/因子调用包统一默认超时 `DEFAULT_CALL_TIMEOUT_S = 5.0` 秒（`plugin_state.DEFAULT_CALL_TIMEOUT_S`，可显式传入 `timeout_s` 覆盖）与异常捕获；失败只把该插件标记 `failed` 并记一条含 `plugin_id` / `kind` / `error_code` / `message` 的拒绝记录，其它插件继续；`PluginRun` 在同一次运行内对已 `failed` 的插件不再重试。

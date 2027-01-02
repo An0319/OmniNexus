@@ -21,7 +21,7 @@ for entry in (str(ROOT), str(TESTS_DIR), str(ROOT / "phase0" / "timeline")):
 import check_plugin_contracts as checker  # noqa: E402
 import check_ruleset_samples as samples_runner  # noqa: E402
 import plugin_host  # noqa: E402
-import plugin_state  # noqa: E402
+from omninexus import plugin_state  # noqa: E402
 import timeline  # noqa: E402
 
 VALIDATOR = TESTS_DIR / "check_plugin_contracts.py"

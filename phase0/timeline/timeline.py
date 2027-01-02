@@ -29,7 +29,11 @@ from urllib.parse import quote_plus
 
 import requests
 
-import plugin_state
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from omninexus import plugin_state  # noqa: E402
 
 UA = "OmniNexus-timeline/0.1 (+https://github.com/an0319/OmniNexus)"
 TIMEOUT = 30

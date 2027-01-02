@@ -191,7 +191,7 @@ cargo install tauri-cli --version "^2" --locked
 - 窗口标题 `app.windows[0].title` 仍是「脉络 · 预注册验证流水线（F 桌面壳）」，界面文案未改。
 - `identifier` 为 `com.omninexus.desktop`：它是 AppData 目录名（`%APPDATA%\com.omninexus.desktop\`，`layouts\` 与 `workspace\` 都在其下）；不设兼容别名、不双写旧目录。
 - `bundle.active` 为 `true`，`targets` 为 `"nsis"`，`bundle.icon` 列出已入库的四份位图：`icons/32x32.png`、`icons/128x128.png`、`icons/128x128@2x.png`、`icons/icon.ico`。
-- `bundle.resources` 以映射方式随包：`../../phase0/timeline/timeline.py`、`../../phase0/timeline/rulesets`、`../../phase0/timeline/sources`、`../../phase0/registry/*.py` → 安装目录 `engine/phase0/...`；`resources/python` → `python/`；`resources/runtime-manifest.json` → `runtime-manifest.json`。引擎源码直接取仓库单一份，不另复制副本。
+- `bundle.resources` 以映射方式随包：`../../phase0/timeline/timeline.py`、`../../phase0/timeline/rulesets`、`../../phase0/timeline/sources`、`../../phase0/registry/*.py`、`../../omninexus/plugin_state.py` → 安装目录 `engine/phase0/...` 与 `engine/omninexus/...`；`resources/python` → `python/`；`resources/runtime-manifest.json` → `runtime-manifest.json`。引擎源码直接取仓库单一份，不另复制副本。
 
 边界：
 

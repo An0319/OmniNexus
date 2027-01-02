@@ -14,11 +14,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+from omninexus import plugin_state
 
-from phase0.timeline import plugin_state  # noqa: E402
+ROOT = Path(__file__).resolve().parent.parent
 
 MAX_STDERR = 400
 ALLOWED_TRANSPORTS = {"stdio_command"}

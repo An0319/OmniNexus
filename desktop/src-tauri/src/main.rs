@@ -1605,6 +1605,10 @@ mod tests {
             &repo.join("phase0/registry"),
             &engine.join("phase0/registry"),
         );
+        std::fs::create_dir_all(engine.join("omninexus")).unwrap();
+        for rel in ["omninexus/__init__.py", "omninexus/plugin_state.py"] {
+            std::fs::copy(repo.join(rel), engine.join(rel)).unwrap();
+        }
         let workspace = temp.join("workspace");
         std::fs::create_dir_all(&workspace).unwrap();
         let roots = resolve_roots(None, Some(&resource), Some(workspace.clone())).unwrap();

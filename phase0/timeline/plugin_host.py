@@ -6,7 +6,7 @@
 - 判据全部来自插件声明引用的规则集，每条判定读规则集哪一项由 decisions[].reads 声明并在此解析；
 - 新增判据/因子插件只新增声明（因子另加实现），本文件与 timeline.py / core.py 不必改动。
 
-T7 增量（共用模块 phase0/timeline/plugin_state.py）：
+T7 增量（共用模块 omninexus/plugin_state.py）：
 - 协议字段 protocol 只认 mnx-plugin/1，缺失/不支持统一拒绝 PLUGIN_PROTOCOL_UNSUPPORTED；
 - 外置启停表 plugin-state.json 决定启用与否，未记录时读声明 default_enabled；
 - 加载前门禁只读声明 JSON（校验 protocol、必填字段、引用文件），不导入任何代码；
@@ -28,7 +28,7 @@ for entry in (str(TIMELINE_DIR), str(ROOT)):
     if entry not in sys.path:
         sys.path.insert(0, entry)
 
-import plugin_state  # noqa: E402
+from omninexus import plugin_state  # noqa: E402
 import timeline  # noqa: E402
 
 JUDGE_KEYS = ("protocol", "default_enabled", "schema_version", "kind", "id", "name", "ruleset", "entry", "decisions")

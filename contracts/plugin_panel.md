@@ -60,7 +60,7 @@
 - 同名冲突时页面内建面板优先（避免插件覆盖壳的红线块）；未知或损坏声明被跳过，未知 `panel` 按既有 `unknown-panel` 问题报出，不静默丢块。
 - 渲染函数只把 Declarative `content` 画成 DOM（列表 / 键值 / 文本），不发起 fetch、不读取判定线、不含语言分支。
 - 新增面板步骤：把 `plugins/<id>.json` 放进目录 → 运行 `python tests/check_plugin_contracts.py` → `npm run build`（在 `desktop/ui`）→ 界面编辑态「加块」列表出现该面板，加入后布局块 `panel` 写为该 `id` 并渲染 `content`。`desktop/ui/src/App.tsx` 不改。
-- 宿主门禁 `plugin_host.gate_panel()` 只读声明 JSON，校验 `protocol`、`default_enabled`、必填字段、禁带判定线键与启停表状态（不导入任何代码）；面板失败只记入该插件的失败/拒绝记录，不得影响数据链与判定产出。启停表路径解析与拒绝码见 `contracts/plugin_judge_factor.md` §3.1（唯一 owner 是 `phase0/timeline/plugin_state.py`）。
+- 宿主门禁 `plugin_host.gate_panel()` 只读声明 JSON，校验 `protocol`、`default_enabled`、必填字段、禁带判定线键与启停表状态（不导入任何代码）；面板失败只记入该插件的失败/拒绝记录，不得影响数据链与判定产出。启停表路径解析与拒绝码见 `contracts/plugin_judge_factor.md` §3.1（唯一 owner 是 `omninexus/plugin_state.py`）。
 
 ## 4. 正反例与校验命令
 
