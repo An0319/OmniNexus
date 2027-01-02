@@ -2,6 +2,8 @@
 """定位唯一正本守卫：POSITION.md 是唯一基准，其它文件只能写指针。
 
 规则（2026-12-03「定位一源四引」收口；2026-12-04 补三类拦截）：
+  0. 公开树边界：被跟踪的文件清单（git ls-files）不得出现私人路径 docs/、本地资料/、接手必读.md；
+     命中或取不到清单即失败退出。只看跟踪清单，不遍历磁盘（本地私有目录存在不等于被跟踪）。
   1. 基准：仓库根 POSITION.md 必须存在，且能解析出定位主句；缺失即失败，不静默跳过。
   2. 正例：其它文件写指向 POSITION.md 的指针（含 "POSITION.md" 字样）→ 通过。
   3. 反例一（异文）：任何 Markdown 文件里出现该主句的完整表述（含「可热插拔插件」），
@@ -40,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 import unicodedata
 from pathlib import Path
@@ -57,6 +60,10 @@ POSITION_DOCS = {"README.md", "README.en.md", "ROADMAP.md", "AGENTS.md",
 
 # 被 .gitignore 排除、公开库不存在的私有文档；缺失时打印跳过原因。
 PRIVATE_DOCS = ("AGENTS.md", "产品详细概念.md", "docs")
+
+# 公开树边界：私人路径只认这三类，不扩大为通用扫描。
+PRIVATE_TRACKED_PREFIXES = ("docs/", "本地资料/")
+PRIVATE_TRACKED_FILES = {"接手必读.md"}
 
 # 定位主句的固定起始串；到第一个句号结束，避免把正文里的部分引用误当主句。
 START = "内核极简且稳定的跨域推理操作系统"
@@ -117,6 +124,32 @@ def first_diff(actual: str, expected: str) -> str:
     if len(actual) != len(expected):
         return f"长度不同：{len(actual)} vs {len(expected)}"
     return "（无差异）"
+
+
+def tracked_files(root: Path) -> list[str] | None:
+    """返回被跟踪的文件清单（git ls-files -z）；git 不可用或失败返回 None（调用方按失败处理）。"""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z"],
+            capture_output=True, timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    return [p for p in proc.stdout.decode("utf-8", errors="replace").split("\0") if p]
+
+
+def find_private_tracked(paths: list[str]) -> list[str]:
+    """从跟踪文件清单中筛出私人路径（docs/、本地资料/、接手必读.md）。"""
+    hits: list[str] = []
+    for raw in paths:
+        rel = raw.replace("\\", "/")
+        if rel.startswith("./"):
+            rel = rel[2:]
+        if rel.startswith(PRIVATE_TRACKED_PREFIXES) or rel in PRIVATE_TRACKED_FILES:
+            hits.append(rel)
+    return hits
 
 
 def load_baseline(root: Path) -> tuple[str | None, str | None]:
@@ -303,6 +336,19 @@ def main(argv: list[str] | None = None) -> int:
     if not root.is_dir():
         print(f"[positioning] 目录不存在：{root}", flush=True)
         return 2
+
+    # 规则 0：被跟踪的文件清单不得出现私人路径（只看跟踪清单，不遍历磁盘）。
+    tracked = tracked_files(root)
+    if tracked is None:
+        print("[positioning] 失败：取不到被跟踪的文件清单（git ls-files 失败），按失败处理", flush=True)
+        return 1
+    private_hits = find_private_tracked(tracked)
+    if private_hits:
+        print("[positioning] 失败：被跟踪的文件清单出现私人路径（docs/、本地资料/、接手必读.md）",
+              flush=True)
+        for rel in private_hits:
+            print("  ✗ " + rel, flush=True)
+        return 1
 
     # 公开库不含私有文档：缺失时显式说明跳过原因，不静默通过。
     for rel in PRIVATE_DOCS:
