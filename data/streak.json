@@ -5,7 +5,7 @@
   "current_streak": 28,
   "started_utc_date": "2026-12-06",
   "last_success_utc_date": "2027-01-02",
-  "last_run_utc": "2027-01-02T09:38:06Z",
+  "last_run_utc": "2027-01-02T10:00:34Z",
   "days": [
     {
       "utc_date": "2026-09-30",
@@ -1136,7 +1136,7 @@
     {
       "utc_date": "2027-01-02",
       "status": "success",
-      "runs": 3,
+      "runs": 4,
       "chains": {
         "chain01": "ok",
         "chain10": "ok",
@@ -1176,14 +1176,14 @@
     }
   ],
   "hash_chain": {
-    "checked_utc": "2027-01-02T09:38:06Z",
-    "head": "e523de905e25135928de051f538f220266f1f293",
-    "head_parent": "f90bdf7288a5ce12f17773cc2cf0eb8d0bbbb4b3",
-    "expected": "9769d1ebdfca6b87165e99ba44d5d1b958b5ffe8",
+    "checked_utc": "2027-01-02T10:00:34Z",
+    "head": "8f95505f568a2b4918e41dbb358b095ea76a54b5",
+    "head_parent": "d5252bbed551e69e139d6435f6dd506b5381b1fb",
+    "expected": "e523de905e25135928de051f538f220266f1f293",
     "status": "rewritten",
     "note": "记录 SHA 不在当前 git 历史中：账本历史疑似被改写"
   },
-  "last_commit_sha": "e523de905e25135928de051f538f220266f1f293",
+  "last_commit_sha": "8f95505f568a2b4918e41dbb358b095ea76a54b5",
   "migration_breakpoint": {
     "legacy_head": "9dcd1b32c042e7799344f382019ca6f0d81f9cd3",
     "new_head": "7d32b17da95aab3de89db3b96c73b0c973f6d4b4",
