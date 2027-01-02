@@ -6,7 +6,10 @@ import ast
 import json
 import subprocess
 import sys
+import tempfile
+import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +21,8 @@ for entry in (str(ROOT), str(TESTS_DIR), str(ROOT / "phase0" / "timeline")):
 import check_plugin_contracts as checker  # noqa: E402
 import check_ruleset_samples as samples_runner  # noqa: E402
 import plugin_host  # noqa: E402
+import plugin_state  # noqa: E402
+import timeline  # noqa: E402
 
 VALIDATOR = TESTS_DIR / "check_plugin_contracts.py"
 BAD_DIR = "tests/fixtures/plugin_contract_samples"
@@ -61,6 +66,8 @@ class TestPluginContractValidator(unittest.TestCase):
                 "$.timeout_s",
                 "$.failure_policy.timeout",
             ],
+            "bad_protocol_judge.json": ["$.protocol", "PLUGIN_PROTOCOL_UNSUPPORTED"],
+            "bad_missing_required.json": ["$.ruleset", "缺少必填字段"],
         }
         for filename, needles in cases.items():
             rel = "%s/%s" % (BAD_DIR, filename)
@@ -139,6 +146,145 @@ class TestJudgeFactorDrills(unittest.TestCase):
         self.assertEqual(decl["content"]["type"], "list")
         loader_ts = (ROOT / "desktop" / "ui" / "src" / "layout" / "pluginPanels.ts").read_text(encoding="utf-8")
         self.assertIn("import.meta.glob('../../../../plugins/*.json'", loader_ts)
+
+
+class TestPluginProtocolStateIsolation(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.state_path = Path(self._tmp.name) / "plugin-state.json"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_bad_fixtures_are_blocked_or_isolated_whole_chain_still_ok(self):
+        run = plugin_host.PluginRun(state_path=self.state_path, timeout_s=2.0)
+        protocol = run.gate("%s/bad_protocol_judge.json" % BAD_DIR, "judge")
+        self.assertFalse(protocol["ok"])
+        self.assertEqual(protocol["error_code"], plugin_state.PLUGIN_PROTOCOL_UNSUPPORTED)
+        missing = run.gate("%s/bad_missing_required.json" % BAD_DIR, "judge")
+        self.assertFalse(missing["ok"])
+        self.assertEqual(missing["error_code"], plugin_state.PLUGIN_CONTRACT_INVALID)
+        runtime = run.run_factor("%s/bad_runtime_factor.json" % BAD_DIR, {"values": [1, 2, 3]}, {"window": 2})
+        self.assertFalse(runtime["ok"])
+        self.assertEqual(runtime["error_code"], plugin_state.PLUGIN_RUNTIME_ERROR)
+        rejects_before = len(run.rejects)
+        retried = run.run_factor("%s/bad_runtime_factor.json" % BAD_DIR, {"values": [1, 2, 3]}, {"window": 2})
+        self.assertTrue(retried.get("skipped"))
+        self.assertEqual(len(run.rejects), rejects_before)
+        good_factor = run.run_factor("plugins/example_factor.json", {"values": [1, 2, 3, 4]}, {"window": 2})
+        self.assertTrue(good_factor["ok"], good_factor)
+        sample = next(
+            s for s in json.loads((ROOT / "phase0" / "timeline" / "rulesets" / "zh.json").read_text(encoding="utf-8"))["samples"]["positive"]
+            if s["expect"].get("is_event") is True
+        )
+        good_judge = run.run_judge(
+            "plugins/example_judge.json",
+            samples_runner.sample_item(sample["text"]),
+            samples_runner.START,
+            samples_runner.END,
+        )
+        self.assertTrue(good_judge["ok"], good_judge)
+        good_panel = run.run_panel("plugins/example_panel.json")
+        self.assertTrue(good_panel["ok"], good_panel)
+        result = run.result()
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["plugins"]["bad_protocol_judge"]["status"], "failed")
+        self.assertEqual(result["plugins"]["bad_missing_required"]["status"], "failed")
+        self.assertEqual(result["plugins"]["bad_runtime_factor"]["status"], "failed")
+        self.assertEqual(result["plugins"]["example_factor"]["status"], "ok")
+        self.assertEqual(result["plugins"]["example_judge"]["status"], "ok")
+        for reject in result["rejects"]:
+            self.assertTrue(reject["plugin_id"])
+            self.assertTrue(reject["message"])
+        self.assertTrue(any(r["plugin_id"] == "bad_protocol_judge" and r["error_code"] == plugin_state.PLUGIN_PROTOCOL_UNSUPPORTED for r in result["rejects"]))
+        self.assertTrue(any(r["plugin_id"] == "bad_missing_required" and r["error_code"] == plugin_state.PLUGIN_CONTRACT_INVALID for r in result["rejects"]))
+        self.assertTrue(any(r["plugin_id"] == "bad_runtime_factor" and r["error_code"] == plugin_state.PLUGIN_RUNTIME_ERROR for r in result["rejects"]))
+
+    def test_timeout_is_isolated_with_default_written_in_contract(self):
+        with unittest.mock.patch.object(
+            plugin_host, "_load_factor_module",
+            return_value=lambda inputs, params: time.sleep(0.5),
+        ):
+            out = plugin_host.run_factor(
+                "plugins/example_factor.json", {"values": [1, 2, 3]}, {"window": 2},
+                timeout_s=0.05, state_path=self.state_path,
+            )
+        self.assertFalse(out["ok"])
+        self.assertEqual(out["error_code"], plugin_state.PLUGIN_TIMEOUT)
+        contract = (ROOT / "contracts" / "plugin_judge_factor.md").read_text(encoding="utf-8")
+        self.assertIn(str(plugin_state.DEFAULT_CALL_TIMEOUT_S), contract)
+
+    def test_disable_builtin_plugin_removes_capability_and_keeps_others(self):
+        plugin_state.set_plugin_enabled("example_factor", False, self.state_path)
+        disabled = plugin_host.run_factor(
+            "plugins/example_factor.json", {"values": [1, 2, 3]}, {"window": 2},
+            state_path=self.state_path,
+        )
+        self.assertFalse(disabled["ok"])
+        self.assertEqual(disabled["error_code"], plugin_state.PLUGIN_DISABLED)
+        good_judge = plugin_host.load_plugin("plugins/example_judge.json", state_path=self.state_path)
+        self.assertEqual(good_judge[0]["id"], "example_judge")
+        plugin_state.set_plugin_enabled("cninfo", False, self.state_path)
+        metas, errors = timeline.source_meta_registry(state_path=self.state_path)
+        self.assertNotIn("cninfo", metas)
+        self.assertIn("bse", metas)
+        self.assertEqual(errors, {})
+        registry, _errors = timeline.load_source_registry(state_path=self.state_path)
+        self.assertNotIn("cninfo", registry)
+        self.assertIn("bse", registry)
+        listed = timeline.list_sources(state_path=self.state_path)
+        self.assertNotIn("cninfo", [row["id"] for row in listed])
+        self.assertIn("bse", [row["id"] for row in listed])
+
+    def test_source_protocol_gate_isolates_bad_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src_dir = Path(tmp)
+            good = json.loads((ROOT / "phase0" / "timeline" / "sources" / "bse.json").read_text(encoding="utf-8"))
+            (src_dir / "bse.json").write_text(json.dumps(good, ensure_ascii=False), encoding="utf-8")
+            bad = json.loads(json.dumps(good))
+            bad["id"] = "bad_protocol_source"
+            bad["protocol"] = "mnx-plugin/0"
+            (src_dir / "bad_protocol_source.json").write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+            with unittest.mock.patch.object(timeline, "SOURCES_DIR", src_dir):
+                metas, errors = timeline.source_meta_registry(state_path=self.state_path)
+                self.assertIn("bse", metas)
+                self.assertNotIn("bad_protocol_source", metas)
+                self.assertIn(plugin_state.PLUGIN_PROTOCOL_UNSUPPORTED, errors["bad_protocol_source"])
+                registry, reg_errors = timeline.load_source_registry(state_path=self.state_path)
+                self.assertIn("bse", registry)
+                self.assertIn(plugin_state.PLUGIN_PROTOCOL_UNSUPPORTED, reg_errors["bad_protocol_source"])
+                with self.assertRaises(timeline.SourceLoadError):
+                    registry["bad_protocol_source"]("q", None, None, 1)
+
+    def test_panel_failure_does_not_affect_data_chain(self):
+        run = plugin_host.PluginRun(state_path=self.state_path)
+        panel = run.run_panel("%s/bad_panel.json" % BAD_DIR)
+        self.assertFalse(panel["ok"])
+        self.assertEqual(panel["error_code"], plugin_state.PLUGIN_CONTRACT_INVALID)
+        self.assertEqual(run.result()["status"], "ok")
+        out_dir = Path(self._tmp.name) / "out"
+        proc = subprocess.run(
+            [
+                sys.executable, str(ROOT / "phase0" / "timeline" / "timeline.py"),
+                "--replay", str(ROOT / "tests" / "fixtures" / "sources" / "arxiv" / "snapshot.json"),
+                "--lang", "en", "--start", "2026-12-01", "--end", "2026-12-31",
+                "--out-dir", str(out_dir),
+            ],
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=120,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        payload = json.loads((out_dir / "events.json").read_text(encoding="utf-8"))
+        self.assertEqual(payload["status"], "ok")
+        events = payload["events"]
+        rejects = payload["rejects"]
+        stats = payload["meta"]["stats"]
+        self.assertGreaterEqual(len(events), 5, "arxiv 夹具 5 条应全部被接受，链才走通")
+        self.assertEqual(stats["events"], len(events))
+        self.assertGreaterEqual(stats["events"], 5)
+        self.assertEqual(stats["reject_reasons"], {})
+        self.assertEqual(rejects, [])
+        self.assertEqual(payload["meta"]["sources_stats"]["arxiv"]["accepted"], len(events))
+        self.assertEqual(payload["meta"]["sources_stats"]["arxiv"]["rejected"], 0)
 
 
 if __name__ == "__main__":

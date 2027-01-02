@@ -1,16 +1,18 @@
 # -*- coding: utf-8 -*-
-"""数据源取数回归锁：离线重放 tests/fixtures/sources/<id>/response.*，比对规范化快照。
+"""数据源取数回归锁：离线重放 tests/fixtures/sources/<id>/response.*，产出/比对真实时间戳快照。
 
 用法：
     python tests/replay_sources.py                 # 重放全部源，与 snapshot.json 逐字节比对
     python tests/replay_sources.py --only bse      # 只重放指定源
-    python tests/replay_sources.py --write         # 用当前代码重写 snapshot.json（基准生成用）
+    python tests/replay_sources.py --write         # 用当前代码重写唯一基准 snapshot.json（带真实 fetched_at_utc，可直接供链重放）
 
 约定：
 - 重放器 monkeypatch requests.get/post，读 fixture 的原始响应字节，绝不发真实网络请求；
-- 规范化快照：每条 raw item 的 fetched_at_utc 替换为固定标记 REPLAY_FIXED_UTC，
-  其余字段原样，按 sort_keys=True + indent=2 + ensure_ascii=False 序列化；
-- 默认模式对每个源重放两次，两次快照必须逐字节一致（幂等），且等于基准 snapshot.json；
+- fetched_at_utc 冻结为 fixture meta.json 的 captured_at_utc（真实 ISO8601 UTC 抓取时刻）；
+  快照必须带真实抓取时间，占位符使快照不可重放；
+- snapshot.json 是唯一基准：既作本脚本的逐字节比对基准，也作链测试
+  （timeline.py --replay）的输入；
+- 默认模式对每个源重放两次，两次输出必须逐字节一致（幂等），且等于 snapshot.json；
 - 健康度声明（fixture 的 meta.json 必填 health 字段）：
   * 正常源写 {"min_items": N}：重放条数必须 >= N，否则 FAIL（防止「锁住 0 条坏行为」）；
   * 已知坏源写 {"known_broken": true, "reason": "..."}：输出显式 [WARN] known_broken，
@@ -39,8 +41,6 @@ if str(TIMELINE_DIR) not in sys.path:
 
 import timeline  # noqa: E402
 
-FIXED_UTC = "REPLAY_FIXED_UTC"
-
 
 class FixtureMissing(Exception):
     pass
@@ -56,18 +56,18 @@ def _make_response(meta_req: dict, body: bytes) -> requests.Response:
     return resp
 
 
-def _normalize(items: list[dict]) -> list[dict]:
-    out = []
-    for item in items:
-        row = dict(item)
-        if "fetched_at_utc" in row:
-            row["fetched_at_utc"] = FIXED_UTC
-        out.append(row)
-    return out
+def _check_fetched_at_utc(items: list[dict], source_id: str) -> None:
+    for idx, item in enumerate(items):
+        value = item.get("fetched_at_utc")
+        if not isinstance(value, str) or timeline.parse_date(value) is None:
+            raise ValueError(
+                "%s 第 %d 条 fetched_at_utc 不是可解析的真实 UTC 时间：%r"
+                % (source_id, idx + 1, value)
+            )
 
 
 def _snapshot_text(items: list[dict]) -> str:
-    return json.dumps(_normalize(items), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    return json.dumps(items, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
 def _load_fixture(source_id: str):
@@ -89,10 +89,14 @@ def _load_fixture(source_id: str):
 
 def replay_once(source_id: str) -> str:
     meta, responses = _load_fixture(source_id)
+    captured_at = meta.get("captured_at_utc")
+    if not isinstance(captured_at, str) or timeline.parse_date(captured_at) is None:
+        raise FixtureMissing("fixture meta.json 缺少合法 captured_at_utc：%s" % source_id)
     queue = list(responses)
     calls = []
     orig_get = requests.get
     orig_post = requests.post
+    orig_now_utc = timeline.now_utc
 
     def take(method):
         if not queue:
@@ -113,6 +117,7 @@ def replay_once(source_id: str) -> str:
 
     requests.get = fake_get
     requests.post = fake_post
+    timeline.now_utc = lambda: captured_at
     try:
         rs = timeline.load_ruleset(meta["lang"])
         items = timeline.FETCHERS[source_id](
@@ -125,8 +130,10 @@ def replay_once(source_id: str) -> str:
     finally:
         requests.get = orig_get
         requests.post = orig_post
+        timeline.now_utc = orig_now_utc
     if queue:
         raise AssertionError("fixture 中有 %d 个响应未被请求" % len(queue))
+    _check_fetched_at_utc(items, source_id)
     return _snapshot_text(items)
 
 
@@ -162,7 +169,7 @@ def _first_diff(a: str, b: str) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default=None)
-    ap.add_argument("--write", action="store_true", help="重写基准 snapshot.json")
+    ap.add_argument("--write", action="store_true", help="重写唯一基准 snapshot.json（带真实 fetched_at_utc）")
     args = ap.parse_args(argv)
 
     if args.only:
